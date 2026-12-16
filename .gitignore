@@ -1,0 +1,5 @@
+*.png
+images/chev.svg
+images/nav.svg
+.DS_Store
+Thumbs.db

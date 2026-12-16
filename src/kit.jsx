@@ -542,7 +542,9 @@ export function OrderTimeline({
           key={s}
         >
           <span className="stage-dot">
-            {i < index && <Icon name="check" size={14} />}
+            {(i < index || (i === index && i === items.length - 1)) && (
+              <Icon name="check" size={14} />
+            )}
           </span>
           {s}
         </li>

@@ -2441,11 +2441,7 @@ function TrackingPage({ order: o }) {
                 </div>
                 <div>
                   <small>Дата заказа</small>
-                  <b>
-                    {new Date(o.created).toLocaleDateString("ru-RU", {
-                      dateStyle: "long",
-                    })}
-                  </b>
+                  <b>{orderDate(o.created)}</b>
                 </div>
               </div>
               {
@@ -2458,6 +2454,11 @@ function TrackingPage({ order: o }) {
               }
               <small>
                 Обновлено:{" "}
+                {new Date(o.updated || o.created).toDateString() ===
+                new Date().toDateString()
+                  ? "сегодня"
+                  : orderDate(o.updated || o.created)}{" "}
+                в{" "}
                 {new Date(o.updated || o.created).toLocaleTimeString("ru-RU", {
                   hour: "2-digit",
                   minute: "2-digit",

@@ -2457,3 +2457,49 @@ hr,
     padding-block: 20px;
   }
 }
+.timeline .current:last-child .stage-dot {
+  color: var(--fg-on-accent);
+  background: var(--bg-accent);
+  border-color: var(--br-selected);
+  box-shadow: none;
+}
+.timeline .current:not(:last-child) .stage-dot {
+  outline: 2px solid var(--br-selected);
+}
+.timeline .current:not(:last-child):after {
+  background: var(--bg-accent);
+}
+@media (max-width: 640px) {
+  body[data-page="tracking"] .stack > .panel:first-child .row.tracking-meta {
+    margin: 0;
+    gap: 16px;
+  }
+  body[data-page="tracking"] .tracking-meta h3,
+  body[data-page="tracking"] .tracking-meta b {
+    line-height: 20px;
+    margin-block: 4px 0;
+  }
+  body[data-page="tracking"] .tracking-meta b {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  body[data-page="tracking"] .stack > .panel:first-child .timeline {
+    margin: 12px 0 2px 6px;
+  }
+  body[data-page="tracking"] .split > .stack > .panel.support-row {
+    gap: 12px;
+  }
+  body[data-page="tracking"] .support-row small {
+    margin-top: 0;
+  }
+}
+@media (max-width: 640px) {
+  body[data-page="tracking"] .split > .stack > .panel:first-child {
+    padding-bottom: 20px;
+  }
+}
+@media (max-width: 640px) {
+  body[data-page="tracking"] .stack > .panel:first-child .timeline + small {
+    margin-top: 14px;
+  }
+}

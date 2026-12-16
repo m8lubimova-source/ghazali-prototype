@@ -1980,7 +1980,7 @@ body[data-page="success"] .order-card {
   justify-content: space-between;
 }
 body[data-page="success"] .success-links a {
-  min-height: 64px;
+  min-height: 56px;
 }
 @media (min-width: 961px) {
   footer {

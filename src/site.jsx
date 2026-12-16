@@ -1059,25 +1059,25 @@ function chips() {
   let html = Object.entries(filters)
     .sort(([a], [b]) => rank(a) - rank(b))
     .filter(([, v]) => v)
-    .map(([k, v]) =>
-      btn(
-        "drop:" + k,
-        <>
-          {labels[k]
-            ? k === "f01"
-              ? "до " + money(Number(v))
-              : labels[k] + " " + v
-            : {
-                room: rooms,
-                style: styles,
-                shape: shapes,
-                size: sizes,
-              }[k.slice(0, -1)]?.[+k.at(-1)]}
-          {icon("close")}
-        </>,
-        "primary",
-      ),
-    );
+    .map(([k, v]) => {
+      const label = labels[k]
+        ? k === "f01"
+          ? "до " + money(Number(v))
+          : labels[k] + " " + v
+        : { room: rooms, style: styles, shape: shapes, size: sizes }[
+            k.slice(0, -1)
+          ]?.[+k.at(-1)];
+      return (
+        <Kit.Chip
+          key={k}
+          variant="applied"
+          aria-label={"Убрать фильтр " + label}
+          data-a={"drop:" + k}
+        >
+          {label}
+        </Kit.Chip>
+      );
+    });
   return html.length ? (
     <div className="flex applied-filters">
       {html}

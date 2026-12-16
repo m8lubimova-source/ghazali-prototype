@@ -118,3 +118,21 @@
 :root {
   --icon-chevron-down: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23767676%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20class%3D%22lucide%20lucide-chevron-down%22%20aria-hidden%3D%22true%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E");
 }
+
+:root {
+  --control-surface: #edf1f6;
+  --control-hover: #e2e9f2;
+  --control-pressed: #d4dfee;
+  --control-focus: #e1eeff;
+  --control-selected: #dcebff;
+  --control-selected-hover: #cfe3ff;
+  --control-indicator: #b4c2d3;
+  --control-indicator-hover: #91a7c2;
+  --control-disabled: #f2f4f7;
+  --control-error: #fde8e9;
+  --control-accent: var(--bg-accent);
+  --control-accent-hover: var(--bg-accent-hover);
+  --control-accent-pressed: var(--bg-accent-pressed);
+  --control-on-accent: var(--fg-on-accent);
+  --control-muted: #56667a;
+}

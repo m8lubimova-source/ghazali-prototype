@@ -1,0 +1,637 @@
+/* Общие состояния интерактивных элементов Ghazali. */
+body
+  :where(
+    input:not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="file"],
+      [type="hidden"]
+    ),
+    textarea,
+    select,
+    .ui-search,
+    .ui-options,
+    .ui-upload,
+    .choice,
+    .ui-chip,
+    .icon-filled,
+    .buy .heart,
+    .ui-pages button,
+    .cities button,
+    .i-tabs a,
+    .i-toc button,
+    .providers button,
+    .add-tile,
+    .ui-stepper,
+    .pickup-card,
+    .zoom-map button,
+    .size-list button[role="option"],
+    .pickup-heading .soft,
+    .soft.filter,
+    .success-links .soft
+  ) {
+  --fill: var(--control-surface);
+  background-color: var(--fill) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none;
+}
+body :is(.ui-search, .point-search, .search-bar) > input,
+body .ui-search input[type="search"],
+body .ui-upload input {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+body :is(.point-search, .search-bar):has(input),
+body .point-search input {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+body .point-search {
+  background: var(--control-surface);
+  border-radius: 12px;
+}
+body :is(.soft.filter, .success-links .soft, .pickup-heading .soft) {
+  --fill: var(--control-selected);
+  color: var(--fg-accent);
+}
+body
+  :where(
+    input,
+    textarea,
+    select,
+    .ui-search,
+    .ui-upload,
+    .choice,
+    .ui-chip,
+    .icon-filled,
+    .buy .heart,
+    .ui-pages button,
+    .cities button,
+    .i-tabs a,
+    .i-toc button,
+    .providers button,
+    .add-tile,
+    .zoom-map button,
+    .size-list button,
+    .soft.filter,
+    .pickup-heading .soft,
+    .success-links .soft
+  ):hover {
+  --fill: var(--control-hover);
+}
+body
+  :where(
+    input,
+    textarea,
+    select,
+    .ui-search,
+    .ui-upload,
+    .choice,
+    .ui-chip,
+    .icon-filled,
+    .buy .heart,
+    .ui-pages button,
+    .cities button,
+    .i-tabs a,
+    .i-toc button,
+    .providers button,
+    .add-tile,
+    .zoom-map button,
+    .size-list button,
+    .soft.filter,
+    .pickup-heading .soft,
+    .success-links .soft
+  ):active {
+  --fill: var(--control-pressed);
+}
+body :is(input, textarea, select):focus,
+body :is(.ui-search, .point-search):focus-within {
+  --fill: var(--control-focus);
+  background-color: var(--control-focus) !important;
+}
+body
+  :is(input, textarea, select):is(
+    [aria-invalid="true"],
+    :user-invalid,
+    .invalid
+  ),
+body .ui-upload:has([aria-invalid="true"]) {
+  --fill: var(--control-error);
+  background-color: var(--control-error) !important;
+}
+body
+  :is(
+    input,
+    textarea,
+    select,
+    .choice,
+    .ui-chip,
+    .icon-filled,
+    .ui-pages button,
+    .size-list button
+  ):disabled {
+  --fill: var(--control-disabled);
+}
+body :is(input, textarea)::placeholder {
+  color: var(--control-muted);
+  opacity: 1;
+}
+body
+  :is(
+    .choice,
+    .cities button,
+    .i-tabs a,
+    .i-toc button,
+    .providers button,
+    .ui-chip,
+    .size-list button,
+    .buy .heart,
+    .icon-filled
+  ):is(
+    [aria-pressed="true"],
+    [aria-current],
+    [aria-selected="true"],
+    .sel,
+    .active,
+    .chosen
+  ) {
+  --fill: var(--control-selected);
+  outline: none;
+}
+body
+  :is(
+    .choice,
+    .cities button,
+    .i-tabs a,
+    .i-toc button,
+    .providers button,
+    .ui-chip,
+    .size-list button
+  ):is(
+    [aria-pressed="true"],
+    [aria-current],
+    [aria-selected="true"],
+    .sel,
+    .active,
+    .chosen
+  ):hover {
+  --fill: var(--control-selected-hover);
+}
+body .choice.chosen,
+body .cities .chosen {
+  background-color: var(--fill) !important;
+}
+body .ui-pages [aria-current],
+body .ui-chip.chip-filter[aria-pressed="true"] {
+  --fill: var(--control-accent);
+  color: var(--control-on-accent);
+}
+body .ui-stepper button {
+  background: var(--bg-surface);
+}
+body .ui-stepper button:hover:not(:disabled) {
+  background: var(--control-selected);
+}
+body .ui-stepper button:active:not(:disabled) {
+  background: var(--control-selected-hover);
+}
+body .tick input[type="checkbox"],
+body #filters .tick input[type="checkbox"],
+body .tick input[type="radio"],
+body .choice::before {
+  appearance: none;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: var(--control-indicator) !important;
+}
+body .tick input[type="radio"],
+body .choice::before {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  flex: none;
+  padding: 0;
+}
+body .tick:hover input:not(:disabled),
+body #filters .tick:hover input[type="checkbox"],
+body .choice:hover::before {
+  background: var(--control-indicator-hover) !important;
+}
+body .tick input[type="checkbox"]:checked,
+body #filters .tick input[type="checkbox"]:checked {
+  background: var(--control-accent) !important;
+}
+body .tick:hover input[type="checkbox"]:checked,
+body #filters .tick:hover input[type="checkbox"]:checked {
+  background: var(--control-accent-hover) !important;
+}
+body .choice.chosen::before,
+body .choice[aria-pressed="true"]::before,
+body .tick input[type="radio"]:checked {
+  background: radial-gradient(
+    circle,
+    var(--control-on-accent) 3.8px,
+    var(--control-accent) 4.3px
+  ) !important;
+}
+body .tick input:disabled,
+body .choice:disabled::before {
+  background: var(--control-disabled) !important;
+}
+body .tick input[type="checkbox"]:disabled:checked {
+  background: var(--control-indicator) !important;
+}
+body .filter-sheet #filters > fieldset:nth-of-type(n + 2) .tick {
+  background: var(--control-surface) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+body .filter-sheet #filters > fieldset:nth-of-type(n + 2) .tick:has(:checked) {
+  background: var(--control-selected) !important;
+  color: var(--fg-accent);
+}
+body .tabs button {
+  border-color: transparent !important;
+  border-radius: 8px;
+  padding-inline: 8px;
+}
+body .tabs button:is(.active, [aria-selected="true"]) {
+  background: var(--control-selected);
+  color: var(--fg-accent);
+}
+body .tabs button:hover {
+  background: var(--control-hover);
+}
+body .thumbs button,
+body button.chosen {
+  outline: 0;
+}
+body .thumbs button:is(.chosen, [aria-pressed="true"]),
+body .thumbs button:hover {
+  position: relative;
+}
+body .thumbs button:is(.chosen, [aria-pressed="true"], :hover)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--control-accent);
+  opacity: 0.22;
+  pointer-events: none;
+}
+body .thumbs button:hover:not(.chosen):not([aria-pressed="true"])::after {
+  opacity: 0.1;
+}
+body
+  :is(
+    a,
+    button,
+    input,
+    textarea,
+    select,
+    summary,
+    [tabindex]:not([tabindex="-1"])
+  ):focus-visible {
+  outline: 3px solid var(--br-focus) !important;
+  outline-offset: 2px;
+}
+body .size-list button[role="option"] {
+  min-height: 56px;
+  padding-block: 6px;
+}
+body .hero :is(.primary, .soft),
+body .buy .primary,
+body .success-links a,
+body .ui-lg:is(.primary, .soft) {
+  min-height: 56px;
+  padding-block: 12px;
+  line-height: 24px;
+}
+
+/* Активные фильтры и карточка каталога */
+#main > .applied-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#main > .applied-filters button,
+body .ui-chip.chip-applied {
+  font:
+    500 14px/20px inter,
+    sans-serif;
+}
+body .ui-chip.chip-applied {
+  --fill: var(--control-accent);
+  color: var(--control-on-accent);
+  gap: 6px;
+  border: 0;
+  border-radius: 8px;
+  min-height: 32px;
+  padding: 6px 10px 6px 12px;
+  white-space: nowrap;
+  letter-spacing: normal;
+}
+body .ui-chip.chip-applied:hover {
+  --fill: var(--control-accent-hover);
+}
+body .ui-chip.chip-applied:active {
+  --fill: var(--control-accent-pressed);
+}
+body .chip-applied > span {
+  display: inline-block;
+  width: 10px;
+  font: inherit;
+}
+#main > .applied-filters .blue {
+  margin-left: 8px;
+  padding: 0;
+  min-height: 20px;
+  white-space: nowrap;
+}
+#results .product-card {
+  border: 0;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  align-self: start;
+  min-width: 0;
+}
+#results .product-card .crop {
+  aspect-ratio: 225/260;
+}
+#results .product-card .crop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#results .product-card > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 16px;
+}
+#results .product-card .card-price {
+  font:
+    600 20px/26px inter,
+    sans-serif;
+  color: var(--fg-primary);
+  margin: 0;
+}
+#results .product-card .card-name {
+  font:
+    500 14px/20px inter,
+    sans-serif;
+  color: var(--fg-secondary);
+  margin: 4px 0 0;
+}
+#results .product-card .tag {
+  justify-self: start;
+  min-width: 70px;
+  text-align: center;
+  border-radius: 8px;
+  font:
+    600 12px/14px inter,
+    sans-serif;
+  padding: 4px 8px;
+  margin: 16px 0 0;
+}
+#results .product-card .soft {
+  border: 0;
+  font:
+    600 14px/20px inter,
+    sans-serif;
+  border-radius: 12px;
+  padding: 12px;
+  min-height: 44px;
+  margin: 16px 0 0;
+}
+#results .product-card .heart {
+  width: 36px;
+  height: 36px;
+  top: 10px;
+  right: 10px;
+}
+#results .product-card .heart svg {
+  stroke-width: 2;
+}
+@media (min-width: 641px) and (max-width: 960px) {
+  #results .product-card .crop {
+    aspect-ratio: 232/220;
+  }
+}
+@media (max-width: 640px) {
+  #results .product-card .crop {
+    aspect-ratio: 167.5/174;
+  }
+  #results .product-card > div {
+    padding: 12px;
+  }
+  #results .product-card .card-price {
+    font-size: 18px;
+    line-height: 24px;
+  }
+  #results .product-card .card-name {
+    margin: 0;
+  }
+  #results .product-card .tag {
+    margin: 8px 0 0;
+  }
+  #results .product-card .heart {
+    width: 32px;
+    height: 32px;
+    top: 8px;
+    right: 8px;
+  }
+  #results .product-card .soft {
+    display: none;
+  }
+}
+
+body[data-page="reviews"] #main > .panel > .flex button,
+body .tick:has(input[type="radio"]),
+body .filter-sheet #filters .size-filters label {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  background: var(--control-surface);
+}
+body[data-page="reviews"] #main > .panel > .flex button:hover,
+body .tick:has(input[type="radio"]):hover {
+  background: var(--control-hover);
+}
+body[data-page="reviews"] #main > .panel > .flex button.primary,
+body .tick:has(input[type="radio"]:checked),
+body .filter-sheet #filters .size-filters label:has(:checked) {
+  background: var(--control-selected);
+  color: var(--fg-accent);
+}
+body .size-list > a.blue {
+  border: 0;
+}
+body .ui-pages button[aria-current] {
+  background-color: var(--control-accent) !important;
+  color: var(--fg-on-accent);
+}
+body :is(.i-toc button, .i-tabs a):is([aria-current], .sel) {
+  color: var(--fg-accent);
+}
+body .filter-sheet #filters .tick:has(:focus-visible) {
+  outline: 2px solid var(--br-focus) !important;
+  outline-offset: 2px;
+}
+body .filter-sheet #filters .tick .check-box input {
+  outline: none !important;
+}
+#main > .applied-filters .chip-applied {
+  letter-spacing: 0.08px;
+}
+#main > .applied-filters .blue {
+  letter-spacing: 0.05px;
+}
+body .buy .heart {
+  width: 56px;
+  height: 56px;
+}
+
+/* Поля с единицами измерения и подсказками внутри */
+#filters .price-filter,
+#filters .dimension-filter > span,
+#filters .size-filters label,
+.search-bar > div:has(input),
+.zoom-map,
+.size-list {
+  border-color: transparent !important;
+  box-shadow: none;
+}
+#filters .price-filter,
+#filters .dimension-filter > span,
+#filters .size-filters label,
+.search-bar > div:has(input) {
+  background: var(--control-surface);
+}
+#filters .price-filter:hover,
+#filters .dimension-filter > span:hover,
+#filters .size-filters label:hover {
+  background: var(--control-hover);
+}
+#filters .price-filter:focus-within,
+#filters .dimension-filter > span:focus-within,
+.search-bar > div:focus-within {
+  background: var(--control-focus);
+}
+#filters input[type="number"],
+.search-bar > div input,
+.point-search input {
+  background: transparent !important;
+  outline: none !important;
+}
+#filters .price-filter:has(:focus-visible),
+#filters .dimension-filter > span:has(:focus-visible),
+.search-bar > div:has(:focus-visible),
+.point-search:has(:focus-visible) {
+  outline: 2px solid var(--br-focus);
+  outline-offset: 2px;
+}
+#filters .size-filters label:has(:checked) {
+  background: var(--control-selected);
+  color: var(--fg-accent);
+}
+#filters .quick-prices button {
+  color: var(--fg-accent);
+  border-radius: 8px;
+}
+body .zoom-strip button[aria-pressed="true"] {
+  position: relative;
+  outline: 0;
+}
+body .zoom-strip button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--control-accent);
+  opacity: 0.22;
+  border-radius: inherit;
+}
+body .size-list [role="listbox"] {
+  display: grid;
+  gap: 4px;
+}
+body .fav-bar .primary {
+  flex-shrink: 0;
+  white-space: nowrap;
+  min-height: 48px;
+  padding-block: 12px;
+}
+@media (min-width: 641px) and (max-width: 960px) {
+  body .fav-bar .primary {
+    font-size: 16px;
+    padding-inline: 16px;
+  }
+  body .fav-bar {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 640px) {
+  body .tabs button {
+    white-space: nowrap;
+    min-height: 40px;
+    padding-block: 8px;
+    flex-shrink: 0;
+  }
+  body .size-list button[role="option"] {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  body .size-list button[role="option"] small {
+    font-size: 12px;
+    line-height: 16px;
+  }
+}
+
+body .filter-sheet h3[tabindex="-1"]:focus {
+  outline: none;
+}
+body .choice:disabled::before {
+  background: var(--control-indicator) !important;
+  opacity: 0.5;
+}
+body .choice:disabled {
+  --fill: var(--control-disabled);
+}
+#main .applied-filters [data-a^="drop:f"] {
+  font-variant-numeric: tabular-nums;
+}
+#main .applied-filters .chip-applied:focus-visible {
+  outline-offset: 2px;
+}
+body .zoom-strip button[aria-pressed="true"]:focus-visible {
+  outline-color: var(--fg-on-accent) !important;
+}
+body .size-list button[role="option"]:focus-visible {
+  outline-offset: -3px;
+}
+body .ui-chip.chip-applied:disabled {
+  --fill: var(--control-disabled);
+  color: var(--control-muted);
+}
+@media (forced-colors: active) {
+  body
+    :is(
+      .tick input,
+      .choice,
+      .ui-chip,
+      select,
+      textarea,
+      input,
+      .primary,
+      .soft
+    ) {
+    outline: 1px solid ButtonText;
+  }
+  body .tick input:checked,
+  body .choice.chosen {
+    outline: 2px solid Highlight;
+  }
+}

@@ -80,7 +80,7 @@ svg.lucide {
 }
 .ui-lg.primary,
 .ui-lg.soft {
-  min-height: 64px;
+  min-height: 56px;
   font-size: 18px;
 }
 .ui-sm.soft,
@@ -111,7 +111,7 @@ svg.lucide {
 .ui-chip,
 .ui-upload,
 .ui-options,
-.icon-outline {
+.icon-filled {
   background: var(--bg-surface);
   border: 1px solid var(--br-default);
   border-radius: 12px;
@@ -1526,7 +1526,7 @@ dialog:has(#city) h2 {
   gap: 12px;
 }
 .success-links a {
-  min-height: 64px;
+  min-height: 56px;
 }
 [data-page="lookup"] main {
   padding-bottom: 72px;
@@ -1717,8 +1717,8 @@ body:is([data-page="cart"], [data-page="favorites"])
   display: flex;
   width: 100%;
   gap: 12px;
-  padding: 10px 12px;
-  min-height: 64px;
+  padding: 6px 12px;
+  min-height: 56px;
   align-items: center;
   border-radius: 12px;
   font-size: 16px;

@@ -342,9 +342,9 @@ nav a:hover,
 .hero .primary,
 .hero .soft,
 .buy .primary {
-  min-height: 64px;
+  min-height: 56px;
   font-size: 18px;
-  padding: 16px 24px;
+  padding: 12px 24px;
 }
 .reading > img {
   aspect-ratio: 1.6;

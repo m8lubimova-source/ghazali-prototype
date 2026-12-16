@@ -213,7 +213,12 @@ export function IconButton({
   return (
     <button
       type="button"
-      className={cx("ico", "icon-" + variant, "ui-" + size, className)}
+      className={cx(
+        "ico",
+        "icon-" + (variant === "outline" ? "filled" : variant),
+        "ui-" + size,
+        className,
+      )}
       aria-label={label}
       aria-pressed={active}
       {...p}
@@ -431,7 +436,11 @@ export function Chip({
       {...p}
     >
       {children}
-      {onRemove && <Icon name="close" size={16} />}
+      {variant === "applied" ? (
+        <span aria-hidden="true">×</span>
+      ) : (
+        onRemove && <Icon name="close" size={16} />
+      )}
     </button>
   );
 }
@@ -564,7 +573,7 @@ export function OrderStatus({ status }) {
 }
 export function ProductCard({ product: p, favorite, onFavorite, canAdd }) {
   return (
-    <article className="card">
+    <article className="card product-card">
       <a className="crop" href={p.href}>
         <img src={p.image} alt={p.title} loading="lazy" />
       </a>
@@ -580,8 +589,10 @@ export function ProductCard({ product: p, favorite, onFavorite, canAdd }) {
         onClick={onFavorite}
       />
       <div>
-        <strong>{p.price}</strong>
-        <a href={p.href}>{p.title}</a>
+        <strong className="card-price">{p.price}</strong>
+        <a className="card-name" href={p.href}>
+          {p.title}
+        </a>
         <Tag>{p.size}</Tag>
         {canAdd ? (
           <Button variant="secondary" data-a={"toCart:" + p.id} size="sm">

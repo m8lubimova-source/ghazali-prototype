@@ -1725,3 +1725,15 @@ small a.blue,
 .panel a.blue {
   text-underline-offset: 3px;
 }
+.selected-size{display:none}
+#toast.undo{pointer-events:auto}
+#toast.undo button{padding:5px 8px;text-decoration:underline;color:white}
+@media(max-width:640px){
+ .buy{flex-wrap:wrap;gap:4px 10px}
+ .buy .selected-size{display:flex;justify-content:space-between;align-items:center;width:100%;font-size:13px;min-height:28px}
+ .selected-size span{color:var(--blue)}
+ .buy .primary{flex:1}
+ .buy .heart{width:52px;height:52px}
+ .buy>b{max-width:70%}
+ .purchase:has(.selected-size) select{scroll-margin-bottom:130px}
+}

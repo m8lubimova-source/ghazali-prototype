@@ -401,7 +401,7 @@ function purchase() {
     sizes.map((v) => v + " см"),
     size,
   )}</label><label>Форма${choices("shape", shapes, shape)}</label></div>
-<div class="buy">${sold ? "<b>Этот размер закончился</b>" : btn("add", S.bag.some((i) => i.id === id && i.size === size && i.shape === shape) ? "В корзине →" : "В корзину", "primary")}${fav(id)}</div>
+<div class="buy"><button type="button" class="selected-size" data-a="chooseSize">${sizes[size]} см · ${shapes[shape]} <span>Изменить</span></button>${sold ? "<b>Этот размер закончился</b>" : btn("add", S.bag.some((i) => i.id === id && i.size === size && i.shape === shape) ? "В корзине →" : "В корзину", "primary")}${fav(id)}</div>
 <div class="tabs">${["Описание", "Доставка", "Возврат", "Оплата"].map((s, i) => btn("tab:" + i, s, product.tab === i ? "active" : "")).join("")}</div>
 <div>${
     [
@@ -1283,10 +1283,26 @@ document.addEventListener("click", (e) => {
         updateBag();
         break;
       }
-    case "remove":
-      S.bag.splice(i, 1);
-      updateBag();
+    case "chooseSize":
+      $('.purchase select').focus({preventScroll:true});
+      $('.purchase select').scrollIntoView({block:'center'});
       break;
+    case "remove": {
+      const [removed]=S.bag.splice(i, 1);
+      updateBag();
+      clearTimeout(notice);
+      const msg=$('#toast');
+      msg.innerHTML=esc(goods[removed.id].name)+' · Ковёр удалён <button type="button">Вернуть</button>';
+      msg.className='on undo';
+      msg.querySelector('button').onclick=()=>{
+        let current=S.bag.find(x=>x.id===removed.id&&x.size===removed.size&&x.shape===removed.shape);
+        if(current)current.qty=Math.min(3,current.qty+removed.qty);
+        else S.bag.splice(i,0,removed);
+        updateBag();toast('Ковёр возвращён в корзину')
+      };
+      notice=setTimeout(()=>msg.className='',7000)
+      break;
+    }
     case "method":
       c.method = i;
       render();

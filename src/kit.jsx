@@ -374,7 +374,7 @@ export function Checkbox({ label, count, ...p }) {
     <label className="tick">
       <input type="checkbox" {...p} />
       {label}
-      {count != null && <small>{count}</small>}
+      {count != null && <small>({count})</small>}
     </label>
   );
 }
@@ -471,18 +471,24 @@ export function Tabs({ items, value, onChange }) {
   );
 }
 export function Pagination({ page, pageCount, onChange }) {
+  const start = Math.min(Math.max(1, page - 1), Math.max(1, pageCount - 2));
+  const pages = Array.from({ length: pageCount }, (_, i) => i + 1).filter(
+    (n) => n === 1 || n === pageCount || (n >= start && n < start + 3),
+  );
   return (
     <div className="ui-pages">
-      {Array.from({ length: pageCount }, (_, i) => (
-        <button
-          type="button"
-          key={i}
-          aria-current={page === i + 1 ? "page" : undefined}
-          onClick={() => onChange?.(i + 1)}
-          data-a={"page:" + (i + 1)}
-        >
-          {i + 1}
-        </button>
+      {pages.map((n, i) => (
+        <React.Fragment key={n}>
+          {n - pages[i - 1] > 1 && <span>...</span>}
+          <button
+            type="button"
+            aria-current={page === n ? "page" : undefined}
+            onClick={() => onChange?.(n)}
+            data-a={"page:" + n}
+          >
+            {n}
+          </button>
+        </React.Fragment>
       ))}
     </div>
   );

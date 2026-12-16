@@ -102,18 +102,21 @@ const row = (a, b) => (
   </div>
 );
 const extraStates = {
-  404: ["Страница не найдена", "Проверьте ссылку или перейдите в каталог."],
+  404: [
+    "Страница не найдена",
+    "Такой страницы не существует. Возможно, она была удалена или вы перешли по неверной ссылке.",
+  ],
   maintenance: [
     "Идут технические работы",
-    "Загляните чуть позже. Ваша корзина сохранена.",
+    "Сайт заработает сегодня к 15:00 по Москве. Корзина и избранное сохранятся.",
   ],
   unavailable: [
     "Сайт временно не работает",
-    "Попробуйте через 10–15 минут. Корзина и избранное сохранятся.",
+    "Мы уже чиним. Попробуйте через 10–15 минут — корзина и избранное сохранятся.",
   ],
   load_error: [
-    "Не удалось загрузить страницу",
-    "Проверьте подключение и повторите попытку.",
+    "Ошибка загрузки",
+    "Каталог не загрузился. Проверьте интернет и обновите страницу.",
   ],
 };
 const rooms = [
@@ -137,7 +140,7 @@ const goods = ["Тишина", "Медальон", "Течение", "Волна
     [0, 1, 2, 3],
   ][id],
   style: [3, 1, 2, 0][id],
-  base: [2, 2, 2, 1][id],
+  base: 1,
 }));
 let S = {
   city: "Москва",
@@ -147,6 +150,7 @@ let S = {
   reviews: [],
   ...JSON.parse(localStorage.getItem("ghazali:v1") || "{}"),
 };
+const demoMode = new URLSearchParams(location.search).get("demo") === "1";
 const save = () => localStorage.setItem("ghazali:v1", JSON.stringify(S));
 let route = "",
   arg = "",
@@ -378,8 +382,8 @@ function Footer() {
         </div>
       </div>
       <p>
-        © Ghazali · Демонстрационный сайт. Покупки, оплата и отправка сообщений
-        имитируются.
+        © 2026 Ghazali · ИП Морозова Анна Сергеевна · ОГРНИП 324770000000000 ·
+        ИНН 770000000000
       </p>
       <div className="flex">
         {
@@ -387,8 +391,12 @@ function Footer() {
             {link("offer", "Публичная оферта")}
             {link("privacy", "Политика обработки персональных данных")}
             {link("consent", "Согласие на обработку персональных данных")}
-            {btn("demo", "Демо-сценарии", "blue")}
-            {btn("reset", "Сбросить демоданные", "blue")}
+            {demoMode && (
+              <>
+                {btn("demo", "Демо-сценарии", "blue")}
+                {btn("reset", "Сбросить демоданные", "blue")}
+              </>
+            )}
           </>
         }
       </div>
@@ -451,8 +459,9 @@ const aboutText = (
   <>
     <h2>Вы платите за ковёр</h2>
     <p>
-      В обычном магазине в цену ковра входят аренда зала, зарплаты консультантов
-      и расходы на выкладку.
+      В рознице цена ковра складывается из самого ковра и расходов на продажу:
+      аренда залов, комиссии площадок, зарплаты продавцов, перевозка через
+      распределительные склады.
     </p>
     <p>
       У нас нет залов и продавцов-консультантов, поэтому расходов меньше. На
@@ -467,7 +476,7 @@ const graph = (
       <b>Ковёр</b>
       <b>Расходы на продажу</b>
     </div>
-    <b>Онлайн</b>
+    <b>Ghazali</b>
     <div>
       <b>Ковёр</b>
       <b>Расходы</b>
@@ -567,6 +576,11 @@ function HomePage() {
         <>
           <div>
             {aboutText}
+            <p className="price-short">
+              В рознице цена — это ковёр плюс аренда залов, комиссии площадок и
+              зарплаты продавцов. У нас нет залов и продавцов, поэтому расходов
+              меньше. На самом ковре мы не экономим.
+            </p>
             {link("about", "Подробнее о нас", "soft")}
           </div>
           {graph}
@@ -713,6 +727,13 @@ function filterPanel(mobile = false) {
               name={key + i}
               defaultChecked={!!filters[key + i]}
               label={label}
+              count={
+                key === "room"
+                  ? [180, 150, 70, 60, 40][i]
+                  : key === "style"
+                    ? [124, 48, 62, 66][i]
+                    : null
+              }
             />
           ))}
         </fieldset>
@@ -796,15 +817,7 @@ function results() {
     !Object.values(filters).some(Boolean) &&
     (!arg || route === "search");
   if (allVariants) {
-    items = [
-      ...items,
-      ...[0, 1, 2, 3].flatMap((offset) =>
-        items.map(([g, i]) => [g, (i + offset + 1) % sizes.length]),
-      ),
-    ];
-  }
-  if (allVariants && !sort) {
-    // Separate views of the same four sample rugs, each with a unique combination of size and style.
+    // The Figma demo catalogue repeats four designs across the sample result set.
     const sequence = [
       [0, "rug0"],
       [3, "wave"],
@@ -823,16 +836,10 @@ function results() {
       [1, "weave"],
       [0, "rug0"],
     ];
-    const remaining = items.slice();
-    items = sequence
-      .map(([id, img]) => {
-        let [g, i] = remaining.splice(
-          remaining.findIndex(([r]) => r.id === id),
-          1,
-        )[0];
-        return [g, i, img];
-      })
-      .concat(remaining);
+    items = Array.from({ length: 300 }, (_, i) => {
+      const [id, img] = sequence[i % sequence.length];
+      return [goods[id], goods[id].base, img];
+    });
   }
   if (sort)
     items.sort(
@@ -885,16 +892,17 @@ function results() {
             ""
           )}
         </>
+      ) : route === "search" ? (
+        empty(
+          "По запросу ничего не нашли",
+          "Проверьте написание или поищите по‑другому: «волна», «200 × 300», «в детскую». Можно начать с комнаты — в каталоге 300 ковров.",
+          link("catalog", "Смотреть весь каталог", "primary"),
+        )
       ) : (
         empty(
           "Ничего не найдено",
-          route === "search"
-            ? "Проверьте запрос или поищите по размеру, например 160×230."
-            : "Попробуйте убрать часть фильтров.",
-          <>
-            {btn("clear", "Сбросить фильтры")}
-            {btn("search", "Изменить запрос")}
-          </>,
+          "Попробуйте убрать часть фильтров.",
+          btn("clear", "Сбросить фильтры"),
         )
       )}
     </>
@@ -993,7 +1001,14 @@ const detail = (t, s) => (
     {s}
   </Kit.FaqItem>
 );
-function rating(id) {
+function rating(id, summary = false) {
+  if (id === 3 && !S.reviews.some((r) => r.id === id))
+    return (
+      <>
+        <Kit.RatingStars value={5} size="sm" />
+        {summary ? "4,8 · 23 отзыва · 17 с фото" : "4,8 (23 отзыва)"}
+      </>
+    );
   let rows = [...S.reviews, ...demos].filter((r) => r.id === id);
   return rows.length ? (
     <>
@@ -1039,8 +1054,9 @@ function purchase() {
         )}
         <h2>{money(p)}</h2>
         <div className="delivery">
-          {icon("truck")} Доставка в {S.city} · от {delivery} ₽ ·{" "}
-          {large ? "1–3" : "2–9"} дней {btn("city", "Другой город", "blue")}
+          {icon("truck")} Доставка в {S.city === "Москва" ? "Москву" : S.city}{" "}
+          от {delivery} ₽ · {large ? "1–3" : "2–9"} дней{" "}
+          {btn("city", "Другой город", "blue")}
         </div>
         <div className="two dimensions">
           {
@@ -1107,7 +1123,7 @@ function purchase() {
                     "В рулоне",
                     +sizes[size].split("×")[0] + 5 + " × 20 × 20 см",
                   ],
-                  ["Сертификат", btn("cert", "Посмотреть", "blue")],
+                  ["Сертификат", btn("cert", "Скачать сертификат", "blue")],
                 ].map((d) => row(...d))}
                 {detail(
                   "Уход за ковром",
@@ -1115,7 +1131,7 @@ function purchase() {
                 )}
               </>,
               <>
-                <h3>Доставка в {S.city}</h3>
+                <h3>Доставка в {S.city === "Москва" ? "Москву" : S.city}</h3>
                 {large ? (
                   <>
                     <b>Грузовой терминал · от 620 ₽</b>
@@ -1124,7 +1140,9 @@ function purchase() {
                 ) : (
                   <>
                     <b>Пункт выдачи · от 390 ₽</b>
-                    <p>2–9 дней. Пункты выдачи на одной карте.</p>
+                    <p>
+                      2–9 дней. Пункты СДЭК, Ozon и Почты России на одной карте.
+                    </p>
                   </>
                 )}
                 <b>Курьер до двери · от 690 ₽</b>
@@ -1162,10 +1180,14 @@ function purchase() {
                   Тем же способом, которым платили, — в течение 10 дней после
                   того, как ковёр приедет к нам.
                 </p>
-                {link("returns", "Условия возврата", "blue")}
+                <p>
+                  Заломы от рулона — не повод для возврата: ковёр можно
+                  выпрямить.
+                </p>
+                {link("return-request", "Оформить возврат →", "blue")}
               </>,
               <>
-                <h3>Оплата в течение 2 часов</h3>
+                <h3>Оплата при оформлении</h3>
                 <b>Карта</b>
                 <p>Принимаем только карты «Мир».</p>
                 <b>СБП</b>
@@ -1173,10 +1195,11 @@ function purchase() {
                 <b>SberPay</b>
                 <p>Если у вас есть СберБанк Онлайн.</p>
                 <p>
-                  Резерв действует 2 часа с момента оформления заказа. В
-                  демонстрационной версии деньги не списываются.
+                  Платёж проходит на защищённой странице ЮKassa. Чек по 54-ФЗ
+                  придёт на почту сразу. Цена одна для всех: без скидок,
+                  промокодов и доплат потом.
                 </p>
-                {link("delivery", "Подробнее об оплате", "blue")}
+                {link("delivery", "Подробнее об оплате →", "blue")}
               </>,
             ][product.tab]
           }
@@ -1225,12 +1248,17 @@ function ProductPage() {
       {wrap(
         <>
           <h2>Отзывы с фото</h2>
-          <div className="rating-line">{rating(g.id)}</div>
+          <div className="rating-line">{rating(g.id, true)}</div>
           <small>
-            Отзывы покупателей о ковре в интерьере. Демонстрационные примеры.
+            Отзывы оставляют только покупатели этого ковра. Плохие оценки не
+            удаляем.
           </small>
           {reviewGrid(g.id, 3)}
-          {link("reviews/" + g.id, "Все отзывы", "soft")}
+          {link(
+            "reviews/" + g.id,
+            g.id === 3 ? "Все 23 отзыва" : "Все отзывы",
+            "soft",
+          )}
         </>,
       )}
       {wrap(
@@ -1324,7 +1352,7 @@ function CartPage() {
               <h2>Ваш заказ</h2>
               {row("Товары (" + n + ")", money(total()))}
               {row(
-                "Доставка в " + S.city,
+                "Доставка в " + (S.city === "Москва" ? "Москву" : S.city),
                 "от " + (largeOrder() ? 620 : 390) + " ₽",
               )}
               <div className="bag-total">
@@ -1359,7 +1387,7 @@ function CartPage() {
           </div>
           {empty(
             "Ваша корзина пуста",
-            "Добавьте ковёр из каталога.",
+            "Похоже, вы еще ничего не добавили в корзину. Начните с нашего каталога.",
             link("catalog", "Перейти к каталогу", "primary"),
           )}
         </>
@@ -1368,16 +1396,16 @@ function CartPage() {
   );
 }
 const largeOrder = () => S.bag.some((x) => x.size >= 3),
-  carriers = ["СДЭК", "Ozon", "ПЭК", "Деловые Линии", "Яндекс Доставка"],
+  carriers = ["СДЭК", "Ozon", "ПЭК", "Деловые Линии", "Почта России"],
   rates = [690, 720, 790, 890, 950];
 function points() {
   return (
     S.city === "Москва"
       ? [
-          ["СДЭК", "ул. Новый Арбат, 21", 450, "2–4 дня"],
-          ["Ozon", "Ленинградский пр-т, 36", 490, "3–5 дней"],
-          ["Почта России", "ул. Мясницкая, 26", 390, "5–9 дней"],
-          ["Деловые Линии", "Варшавское ш., 170", 620, "1–3 дня"],
+          ["СДЭК", "ул. Новый Арбат, д. 21", 450, "2–4 дня"],
+          ["Ozon", "Ленинградский пр-т, д. 36", 490, "3–5 дней"],
+          ["Почта России", "ул. Мясницкая, д. 26", 390, "5–9 дней"],
+          ["Деловые Линии", "Варшавское ш., д. 170", 620, "1–3 дня"],
         ]
       : [
           ["СДЭК", "Центральная ул., 14", 450, "2–4 дня"],
@@ -1412,6 +1440,14 @@ function PickupPage() {
   const select = (i) => setPoint(i);
   return (
     <>
+      <div className="pickup-path">
+        {crumbs(
+          "Выбор пункта выдачи",
+          <>
+            {link("cart", "Корзина")} / {link("checkout", "Оформление заказа")}
+          </>,
+        )}
+      </div>
       <div className="pickup-heading">
         <div>
           <h1>Выбор пункта выдачи</h1>
@@ -1448,6 +1484,10 @@ function PickupPage() {
           ))}
         </div>
         <div className="points">
+          <div className="pickup-intro">
+            <h3>Пункты выдачи</h3>
+            <small>{S.city} · Пункты для всего заказа</small>
+          </div>
           {largeOrder() && (
             <p>
               Обычные ПВЗ не принимают этот размер. Выберите терминал или
@@ -1483,7 +1523,7 @@ function PickupPage() {
               <span>
                 {p.addr}
                 <small>
-                  {p.name} · {p.days}
+                  {p.i === 3 ? "Терминал" : p.name} · {p.days}
                 </small>
               </span>
               <b>{money(p.cost)}</b>
@@ -1494,7 +1534,8 @@ function PickupPage() {
               Подходящих пунктов нет. Измените запрос или выберите курьера.
             </p>
           )}
-          {btn("courier", "Курьер до двери", "blue")}
+          {(demoMode || !shown.length || largeOrder()) &&
+            btn("courier", "Курьер до двери", "blue")}
           <div className="sticky">
             <button
               className="primary"
@@ -1542,7 +1583,7 @@ function shipment() {
       ", " +
       (courier
         ? (c.street || "") +
-          (c.building ? ", корп. " + c.building : "") +
+          (c.intercom ? ", домофон " + c.intercom : "") +
           (c.flat ? ", кв. " + c.flat : "") +
           (c.entrance ? ", подъезд " + c.entrance : "") +
           (c.floor ? ", этаж " + c.floor : "")
@@ -1555,19 +1596,29 @@ function shipment() {
       : "",
   };
 }
-const demo =
-  "Прототип. Используйте вымышленные данные. Ничего не отправляется.";
 const required = {
     required: true,
     maxLength: 60,
     pattern: ".*\\S.*",
   },
   phone = () =>
-    input("phone", "Телефон", checkout.phone, "tel", {
-      required: true,
-      pattern: "[+]?[0-9 ()\\-]{10,18}",
-      placeholder: "+7 (___) ___-__-__",
-    });
+    input(
+      "phone",
+      route === "lookup" ? (
+        <span>
+          Телефон <em>*</em>
+        </span>
+      ) : (
+        "Телефон"
+      ),
+      checkout.phone,
+      "tel",
+      {
+        required: true,
+        pattern: "[+]?[0-9 ()\\-]{10,18}",
+        placeholder: "+7 (___) ___-__-__",
+      },
+    );
 const step = (n) => (
   <Kit.CheckoutSteps
     {...{
@@ -1586,11 +1637,15 @@ function summary(items, s, cta = null, order = false, terms = null) {
         money(base),
       )}
       {row(
-        s.courier ? "Курьер " + s.company : "Самовывоз " + s.company,
+        s.courier
+          ? "Курьер " + s.company
+          : s.company
+            ? "Пункт выдачи " + s.company
+            : "Доставка",
         s.cost ? money(s.cost) : "от " + (largeOrder() ? 620 : 390) + " ₽",
       )}
       {s.lift ? row("Подъём на этаж", money(s.lift)) : ""}
-      {s.days ? row("Получение", arrival(s.days, s.created)) : ""}
+      {row("Срок", s.days || "2–9 дней")}
       <div className={order ? "paid-total" : "sticky"}>
         {row(
           order ? "Оплачено" : "Итого",
@@ -1603,8 +1658,9 @@ function summary(items, s, cta = null, order = false, terms = null) {
       {terms}
       {route === "checkout" ? (
         <small>
-          Оплата картой или через СБП на следующем шаге. В демоверсии деньги не
-          списываются.
+          {s.cost
+            ? "Оплата картой, через СБП или SberPay — на следующем шаге."
+            : "Чтобы перейти к оплате, выберите пункт выдачи — от него зависят цена и срок."}
         </small>
       ) : (
         ""
@@ -1640,10 +1696,9 @@ function CheckoutPage() {
         <option>ул. Тверская, 7</option>
         <option>ул. Лесная, 24</option>
       </datalist>
-      <div className="two">
+      <div className="address-fields">
         {
           <>
-            {input("building", "Корпус", c.building)}
             {input("flat", "Квартира", c.flat)}
             {input("entrance", "Подъезд", c.entrance)}
             {input("floor", "Этаж", c.floor, "number", {
@@ -1651,31 +1706,47 @@ function CheckoutPage() {
               max: 120,
               required: c.lift,
             })}
+            {input("intercom", "Домофон", c.intercom)}
           </>
         }
       </div>
       <h3>Перевозчик</h3>
+      <small>
+        Цены и сроки — от перевозчиков прямо сейчас. Сумма с доставкой
+        окончательная.
+      </small>
       {carriers.map((name, i) =>
-        btn(
-          "carrier:" + i,
-          <>
+        i === 4 ? (
+          <button type="button" key={name} disabled className="choice">
             <span>
               {name}
-              <small>
-                {
-                  [
-                    "2–4 дня · Дешевле всех",
-                    "3–5 дней",
-                    "3–5 дней",
-                    "1–3 дня · Быстрее всех",
-                    "2–3 дня",
-                  ][i]
-                }
-              </small>
+              <small>Заказ не проходит по габаритам</small>
             </span>
-            <b>{money(rates[i])}</b>
-          </>,
-          "choice " + ((+c.carrier || 0) === i ? "chosen" : ""),
+            Недоступно
+          </button>
+        ) : (
+          btn(
+            "carrier:" + i,
+            <>
+              <span>
+                {name}
+                <small>
+                  Курьер ·{" "}
+                  {
+                    [
+                      "2–4 дня · Дешевле всех",
+                      "3–5 дней",
+                      "3–5 дней",
+                      "1–3 дня · Быстрее всех",
+                      "2–3 дня",
+                    ][i]
+                  }
+                </small>
+              </span>
+              <b>{money(rates[i])}</b>
+            </>,
+            "choice " + ((+c.carrier || 0) === i ? "chosen" : ""),
+          )
         ),
       )}
       <label className="tick">
@@ -1714,7 +1785,7 @@ function CheckoutPage() {
             <small>
               {s.company} · {money(s.cost)} · {s.days}
             </small>
-            <small>Хранение 7 дней</small>
+            <small>Пн–Сб 10:00–20:00 · хранение 7 дней</small>
           </div>
         </div>
       ) : (
@@ -1724,7 +1795,7 @@ function CheckoutPage() {
             {icon("pin")}
             <div>
               <b>Пункт ещё не выбран</b>
-              <small>Цена и срок появятся после выбора.</small>
+              <small>Цена и срок доставки появятся после выбора.</small>
             </div>
             {link("pickup", "Выбрать на карте", "soft")}
           </div>
@@ -1745,7 +1816,8 @@ function CheckoutPage() {
             <>
               <h3>Доставка</h3>
               <div className="city-line">
-                {icon("pin")}Доставка в {S.city}
+                {icon("pin")}Доставка в{" "}
+                {S.city === "Москва" ? "Москву" : S.city}
                 {btn("city", "Изменить город", "blue")}
               </div>
               <div className="two methods">
@@ -1774,7 +1846,6 @@ function CheckoutPage() {
           {wrap(
             <>
               <h3>Получатель</h3>
-              <small>{demo}</small>
               <div className="two">
                 {input("first", "Имя", c.first, "text", required)}
                 {input("last", "Фамилия", c.last, "text", required)}
@@ -1783,19 +1854,29 @@ function CheckoutPage() {
                   required: true,
                 })}
               </div>
-              <small>На почту пришлём чек и номер заказа.</small>
+              <small>На почту пришлём чек и номер для отслеживания.</small>
             </>,
             "stack",
           )}
           {wrap(
             <label>
-              <h3>Комментарий к заказу</h3>
+              <h3>
+                {s.courier ? "Комментарий для курьера" : "Комментарий к заказу"}
+              </h3>
               <textarea
                 name="note"
-                placeholder="Например, уточните размер ковра"
+                placeholder={
+                  s.courier
+                    ? "Например: позвоните за час, есть грузовой лифт"
+                    : "Например: проверьте, что размер 130 × 200"
+                }
                 defaultValue={c.note}
               />
-              <small>Необязательно. Прочитаем до отправки.</small>
+              <small>
+                {s.courier
+                  ? "Необязательно. Передадим курьеру."
+                  : "Необязательно. Прочитаем до отправки."}
+              </small>
             </label>,
           )}
         </div>
@@ -1888,7 +1969,7 @@ function PaymentPage({ order: o }) {
               <>
                 <h3>Заказ № {o.id} ожидает оплаты</h3>
                 {row("До конца резерва", <span id="timer"></span>)}
-                <small>2 часа с момента оформления заказа</small>
+                <small>На оплату — 2 часа с момента оформления заказа.</small>
               </>
             ),
           )}
@@ -1900,6 +1981,7 @@ function PaymentPage({ order: o }) {
               )}
               <p>
                 {s.company +
+                  (s.courier ? ", курьер" : ", пункт выдачи") +
                   " · " +
                   s.address +
                   " · " +
@@ -1914,7 +1996,8 @@ function PaymentPage({ order: o }) {
                       " " +
                       checkout.last +
                       " · " +
-                      checkout.phone}
+                      checkout.phone +
+                      (checkout.email ? " · " + checkout.email : "")}
                   </>
                 ) : (
                   <>
@@ -1932,7 +2015,8 @@ function PaymentPage({ order: o }) {
                   <h3>Способ оплаты</h3>
                   {o.state === "failed" ? (
                     <p className="error" role="alert" tabIndex="-1">
-                      Банк отклонил платёж. Деньги не списаны.
+                      Банк отклонил платёж. Деньги не списаны. Попробуйте ещё
+                      раз или выберите другой способ — заказ мы сохранили.
                     </p>
                   ) : o.state === "cancel" ? (
                     <p>Вы отменили оплату. Заказ сохранён.</p>
@@ -1957,7 +2041,11 @@ function PaymentPage({ order: o }) {
                       "choice " + ((o.method || 0) === i ? "chosen" : ""),
                     ),
                   )}
-                  <small>Тестовая оплата. Данные карты не нужны.</small>
+                  <small>
+                    После нажатия откроется защищённая страница оплаты ЮKassa.
+                    {checkout.email &&
+                      " Чек пришлём на " + checkout.email + "."}
+                  </small>
                 </>,
                 "stack",
               )}
@@ -1998,6 +2086,76 @@ function tick() {
     .join(":");
   if (!n && o.state !== "pending") render();
 }
+const orderDate = (ts) =>
+  new Date(ts)
+    .toLocaleDateString("ru-RU", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    })
+    .replace(/ г\.$/, "");
+function OrderDetails({ order: o, tracking = false, labels = [] }) {
+  const s = o.ship,
+    amount = total(o.items),
+    shipping = s.cost + (s.lift || 0);
+  return (
+    <section className="panel order-card">
+      <h3>Состав заказа</h3>
+      {!tracking && (
+        <div className="row">
+          <div>
+            <small>Номер заказа</small>
+            <b>№ {o.id}</b>
+          </div>
+          <div>
+            <small>Дата заказа</small>
+            <b>{orderDate(o.created)}</b>
+          </div>
+        </div>
+      )}
+      {o.items.map((x, i) => (
+        <div className="item" key={i}>
+          {link(
+            "product/" + [x.id, x.size, x.shape].join("/"),
+            pic(x.id === 3 ? "wave" : "rug" + x.id, goods[x.id].name),
+          )}
+          <div>
+            <h3>{goods[x.id].name}</h3>
+            {sizes[x.size].replace("×", " × ")} см · {x.qty} шт.
+          </div>
+          <b>{money(price(x.id, x.size) * x.qty)}</b>
+        </div>
+      ))}
+      {!tracking && (
+        <>
+          {row(
+            "Способ получения",
+            s.courier ? "Курьер до двери" : "Пункт выдачи",
+          )}
+          {row("Срок доставки", s.days + " · " + s.company)}
+        </>
+      )}
+      {row(
+        "Адрес",
+        s.company + ", " + s.address + (s.courier ? " · " + s.slot : ""),
+      )}
+      {tracking ? (
+        row("Статус заказа", labels[o.stage])
+      ) : (
+        <>
+          {row("Сумма", money(amount))}
+          {row("Доставка", money(shipping))}
+        </>
+      )}
+      <div className="paid-total">
+        {row(
+          <div>Оплачено{tracking && <small>Включая доставку</small>}</div>,
+          money(amount + shipping),
+        )}
+      </div>
+    </section>
+  );
+}
 function SuccessPage({ order: o }) {
   if (!o) return <LookupPage />;
   return (
@@ -2013,23 +2171,13 @@ function SuccessPage({ order: o }) {
           }
           <h1>Заказ оформлен и оплачен</h1>
           <p>
-            Номер заказа — {o.id}. В демоверсии чек и письмо не отправляются.
+            Номер заказа — {o.id}. Подтверждение заказа и электронный чек придут
+            на вашу почту.
           </p>
         </>,
         "center",
       )}
-      {summary(
-        o.items,
-        o.ship,
-        row(
-          "Доставка",
-          o.ship.address +
-            " " +
-            o.ship.slot +
-            (o.ship.lift ? " · " + o.ship.elevator : ""),
-        ),
-        true,
-      )}
+      <OrderDetails order={o} />
       <div className="success-links">
         {link("tracking/" + o.id, "Отследить заказ", "primary")}
         {link("catalog", "Продолжить покупки", "soft")}
@@ -2053,8 +2201,8 @@ function LookupPage() {
           }
           <h1>Где мой заказ?</h1>
           <p>
-            Укажите номер заказа и телефон, который вы указали при оформлении.
-            Для проверки используйте демоданные.
+            Укажите номер заказа и телефон. Пришлём код подтверждения в СМС. По
+            ссылке из письма заказ откроется сразу.
           </p>
           <form id="lookup" className="stack">
             <Region id="lookup-error" />
@@ -2062,12 +2210,12 @@ function LookupPage() {
               <>
                 {input(
                   "number",
-                  "Номер заказа",
+                  <span>
+                    Номер заказа <em>*</em>
+                  </span>,
                   S.orders.at(-1)?.id || "",
                   "number",
-                  {
-                    required: true,
-                  },
+                  { placeholder: "Например, 28471", required: true },
                 )}
                 {phone()}
               </>
@@ -2075,9 +2223,9 @@ function LookupPage() {
             <button className="primary">Получить код</button>
           </form>
           <small>
-            Номер заказа и ссылка на отслеживание доступны после оформления.
+            Номер заказа и ссылка на отслеживание — в письме-подтверждении.
           </small>
-          {S.orders.length ? (
+          {demoMode && S.orders.length ? (
             <>
               <h3>Заказы в этом браузере</h3>
               {S.orders.map((o) =>
@@ -2091,9 +2239,7 @@ function LookupPage() {
                 ),
               )}
             </>
-          ) : (
-            link("catalog", "Сначала оформите заказ", "blue")
-          )}
+          ) : null}
         </>,
         "narrow stack",
       )}
@@ -2102,7 +2248,7 @@ function LookupPage() {
 }
 function splitOrder(o) {
   let n = o.items.reduce((a, x) => a + x.qty, 0);
-  if (n <= 1) return "";
+  if (n <= 1 || (!o.split && !demoMode)) return "";
   if (!o.split)
     return (
       <>
@@ -2148,7 +2294,7 @@ function TrackingPage({ order: o }) {
       "Собран",
       "Передан перевозчику",
       "В пути",
-      s.courier ? "Передан курьеру" : "Готов к выдаче",
+      s.courier ? "Передан курьеру" : "В пункте выдачи",
       "Получен",
     ];
   return (
@@ -2180,10 +2326,19 @@ function TrackingPage({ order: o }) {
                   }}
                 />
               }
-              <div className="flex">
-                {o.stage < 6 ? btn("advance", "Демо · следующий этап") : ""}
-                {btn("scenario", "Другие ситуации")}
-              </div>
+              <small>
+                Обновлено:{" "}
+                {new Date(o.updated || o.created).toLocaleTimeString("ru-RU", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </small>
+              {demoMode && (
+                <div className="flex">
+                  {o.stage < 6 ? btn("advance", "Демо · следующий этап") : ""}
+                  {btn("scenario", "Другие ситуации")}
+                </div>
+              )}
             </>,
           )}
           {wrap(
@@ -2191,15 +2346,16 @@ function TrackingPage({ order: o }) {
               <h3>Детали доставки</h3>
               {row("Служба доставки", s.company)}
               {row("Способ получения", s.courier ? "Курьер" : "Пункт выдачи")}
-              {row("Адрес", s.address)}
               {o.split ? (
                 ""
               ) : o.stage < 3 ? (
                 "Трек-номер появится после отправки"
               ) : (
                 <>
-                  {row("Трек-номер", "15293" + o.id)}
-                  {row("Срок", s.days)}
+                  {row("Трек-номер", String(1529384756 + o.id - 28471))}
+                  {o.stage === 6
+                    ? row("Получен", orderDate(o.updated || o.created))
+                    : row("Ожидаемая дата", arrival(s.days, o.created))}
                   {o.stage === 5
                     ? s.courier
                       ? "Курьер приедет с " + s.slot
@@ -2224,6 +2380,11 @@ function TrackingPage({ order: o }) {
           {o.stage === 6
             ? wrap(
                 <>
+                  <h3>Ковёр у вас. Как он смотрится дома?</h3>
+                  <p>
+                    Пришлите фото и пару слов — по таким отзывам выбирают
+                    следующие покупатели.
+                  </p>
                   {link("review-new/" + o.id, "Оставить отзыв", "primary")}{" "}
                   {link("return-request/" + o.id, "Обмен и возврат", "soft")}{" "}
                   {link("contacts", "Сообщить о проблеме", "blue")}
@@ -2231,7 +2392,7 @@ function TrackingPage({ order: o }) {
               )
             : ""}
         </div>
-        {summary(o.items, s, row("Статус заказа", labels[o.stage]), true)}
+        <OrderDetails order={o} tracking labels={labels} />
       </div>
     </>
   );
@@ -2242,44 +2403,63 @@ const demos = [
     "Ковёр приехал в рулоне, через два дня следов не осталось. Вживую такой же, как на фото.",
     3,
     0,
+    "12 октября",
+    1,
   ],
   [
     "Ирина, Тула",
-    "Взяли 160 × 230 в гостиную. Передние ножки дивана стоят на ковре, как в статье.",
-    3,
-    1,
-  ],
-  [
-    "Мария, Москва",
-    "Мягкий ворс, оттенок спокойный. Утром цвет чуть светлее.",
-    3,
+    "Взяли 160 × 230 в гостиную: передние ножки дивана на ковре, как в статье. Ворс плотный, следов от мебели нет.",
+    2,
+    0,
+    "3 октября",
     2,
   ],
   [
-    "Дарья, Воронеж",
-    "Положили у дивана. После доставки края расправились за вечер.",
+    "Олег, Екатеринбург",
+    "Курьер поднял на седьмой этаж, подъём был отдельной строкой — сумму знали заранее. Первые сутки ковёр пах, проветрили — прошло.",
     0,
-    0,
-  ],
-  [
-    "Антон, Тверь",
-    "На фото рисунок казался ярче. В комнате он хорошо сочетается с деревом.",
     1,
+    "28 сентября",
     3,
   ],
-  ["Ольга, Пермь", "Взяли в спальню. Мягкий и приятный на ощупь.", 2, 1],
-].map(([author, text, id, room], i) => ({
+  [
+    "Мария, Самара",
+    "Ворс чуть ниже, чем я ожидала. Не критично, но ставлю четыре. Под столом лежит ровно, стулья не цепляются.",
+    1,
+    3,
+    "21 сентября",
+    3,
+  ],
+  [
+    "Ольга, Краснодар",
+    "Положили в спальню под кровать, выступает по бокам на полметра — как советовали в статье. Утром встаёшь на мягкое.",
+    3,
+    1,
+    "3 сентября",
+    3,
+  ],
+  [
+    "Дмитрий, Тюмень",
+    "Брали в детскую. Сын уже пролил сок — оттёрли влажной губкой, пятна нет. Кот спит на ковре, затяжек нет.",
+    3,
+    2,
+    "28 августа",
+    2,
+  ],
+].map(([author, text, id, room, date, size], i) => ({
   author,
   text,
   id,
   room,
-  date: ["12 июня", "4 июня", "28 мая", "14 мая", "3 мая", "28 апреля"][i],
+  date,
+  size,
   images: [
-    "images/" + (i < 3 ? "room" + room : "rug" + id) + ".webp",
+    "images/" +
+      ["room0", "hero", "bedroom", "room3", "room1", "room2"][i] +
+      ".webp",
     ...(i ? [] : ["images/hero.webp"]),
   ],
-  stars: 5,
-  size: goods[id].base,
+  stars: i === 3 ? 4 : 5,
   shape: 0,
 }));
 let shown = [],
@@ -2304,19 +2484,12 @@ function reviewGrid(id, limit = 30) {
             author: r.author,
             rating: r.stars,
             text: r.text,
-            photos:
-              route === "reviews" && demos.includes(r)
-                ? [
-                    "images/" +
-                      ["room0", "hero", "bedroom", "room3", "room1", "room2"][
-                        demos.indexOf(r)
-                      ] +
-                      ".webp",
-                    ...r.images.slice(1),
-                  ]
-                : r.images,
+            photos: r.images,
             index: i,
-            date: r.date || "",
+            date:
+              route === "product" && r === demos[0]
+                ? "12 сентября"
+                : r.date || "",
           }}
         >
           {
@@ -2324,10 +2497,12 @@ function reviewGrid(id, limit = 30) {
               {link(
                 "product/" + r.id + "/" + r.size,
                 goods[r.id].name +
-                  " · " +
-                  sizes[r.size] +
+                  ", " +
+                  sizes[
+                    route === "product" && r === demos[0] ? 3 : r.size
+                  ].replace("×", " × ") +
                   " см · " +
-                  shapes[r.shape],
+                  shapes[r.shape].toLowerCase(),
                 "blue",
               )}
               {null}
@@ -2347,6 +2522,7 @@ function reviewGrid(id, limit = 30) {
   );
 }
 function ReviewsPage() {
+  const [limit, setLimit] = React.useState(6);
   return (
     <>
       {crumbs("Отзывы покупателей")}
@@ -2354,17 +2530,16 @@ function ReviewsPage() {
         <>
           <h1>Отзывы покупателей</h1>
           <div className="review-score">
-            <b>5,0</b>
+            <b>4,8</b>
             <Kit.RatingStars value={5} />
             <small>
-              {S.reviews.length + demos.length} оценок ·{" "}
-              {demos.length + S.reviews.filter((r) => r.images.length).length} с
-              фото
+              {186 + S.reviews.length} отзывов ·{" "}
+              {132 + S.reviews.filter((r) => r.images.length).length} с фото
             </small>
           </div>
           <p>
-            Оценки покупателей Ghazali. Размер и форма указаны для каждого
-            ковра.
+            Оценки покупателей Ghazali. В рейтинг входят только подтверждённые
+            покупки. Размер и форма указаны для каждого ковра.
           </p>
           <div className="flex">
             {arg
@@ -2377,7 +2552,7 @@ function ReviewsPage() {
                   "soft",
                 )
               : ""}
-            {["Все", "С фото", ...rooms].map((r, i) =>
+            {["Все", "С фото", ...rooms.slice(0, 4)].map((r, i) =>
               btn(
                 "reviews:" + i,
                 r,
@@ -2387,12 +2562,22 @@ function ReviewsPage() {
               ),
             )}
           </div>
-          {reviewGrid(arg ? +arg : null)}
-          {link("lookup", "Оставить отзыв о заказе", "soft")}
+          {reviewGrid(arg ? +arg : null, limit)}
+          {!arg && !reviewFilter && (
+            <button
+              type="button"
+              className="soft"
+              disabled={limit >= S.reviews.length + demos.length}
+              onClick={() => setLimit((n) => n + 6)}
+            >
+              Показать ещё
+            </button>
+          )}
+          {demoMode && link("lookup", "Оставить отзыв о заказе", "soft")}
           <Kit.Note>
             <b>Отзывы с других площадок</b>
             <small>Отдельно от рейтинга Ghazali</small>
-            {link("contacts", "Связаться с магазином", "blue")}
+            {<span>Смотреть на площадке ↗</span>}
           </Kit.Note>
         </>,
       )}
@@ -2410,8 +2595,20 @@ function ReviewPage({ order: o }) {
     done = (i) => S.reviews.some((z) => z.order === o.id && z.item === i);
   return wrap(
     <>
-      <h1>Как ковёр выглядит у вас дома?</h1>
-      {line(x)}
+      <h1>Как ковёр выглядит у вас дома</h1>
+      <div className="review-item">
+        {pic(x.id === 3 ? "wave" : "rug" + x.id, goods[x.id].name)}
+        <div>
+          <b>{goods[x.id].name}</b>
+          <small>
+            {sizes[x.size].replace("×", " × ")} см · заказ № {o.id} · получен{" "}
+            {new Date(o.updated || o.created).toLocaleDateString("ru-RU", {
+              day: "numeric",
+              month: "long",
+            })}
+          </small>
+        </div>
+      </div>
       <div className="flex" hidden={o.items.length === 1}>
         {o.items.map((item, i) =>
           btn(
@@ -2436,13 +2633,15 @@ function ReviewPage({ order: o }) {
               }}
             />
           }
-          <small>Достаточно оценки. Остальное по желанию.</small>
+          <small>
+            Для отзыва достаточно оценки. Остальные поля заполняйте по желанию.
+          </small>
           <label>
             Где вы постелили ковёр?
             {choices("room", ["Выберите комнату", ...rooms, "Другое"], 0)}
           </label>
           <label>
-            Цвет по сравнению с фото
+            Как выглядит цвет в сравнении с фото?
             {choices(
               "color",
               [
@@ -2455,8 +2654,12 @@ function ReviewPage({ order: o }) {
               0,
             )}
           </label>
+          <div>
+            <b>Фотографии ковра в комнате</b>
+            <p>До 5 фотографий. При дневном свете цвет ковра виден точнее.</p>
+          </div>
           <label className="ui-upload">
-            {icon("upload")} Добавить фото · до 5 фотографий
+            {icon("plus")} Добавить фото
             <input
               type="file"
               name="photos"
@@ -2470,15 +2673,32 @@ function ReviewPage({ order: o }) {
             Можно показать фото на сайте
           </label>
           <label>
-            Расскажите о ковре<textarea name="text" maxLength="500"></textarea>
+            Расскажите о ковре
+            <textarea
+              name="text"
+              placeholder="Совпал с фото. Через два дня следы от рулона ушли."
+              maxLength="500"
+              onInput={(e) =>
+                (e.target.nextElementSibling.lastElementChild.textContent =
+                  e.target.value.length + "/500")
+              }
+            />
+            <small className="row">
+              До 500 символов<span>0/500</span>
+            </small>
           </label>
-          {input("author", "Как подписать отзыв")}
+          {input("author", "Как подписать отзыв", "", "text", {
+            placeholder: "Анна, Казань",
+          })}
           <label className="tick">
             <input type="checkbox" name="anon" />
-            Скрыть имя
+            Скрыть моё имя
           </label>
-          <small>Тестовый отзыв будет виден только в этом браузере.</small>
           <button className="primary">Отправить отзыв</button>
+          <small>
+            Проверим и опубликуем в течение рабочего дня. Публикуем все отзывы,
+            и с низкой оценкой тоже: убираем только личные данные и ссылки.
+          </small>
         </form>
       )}
     </>,
@@ -2486,7 +2706,7 @@ function ReviewPage({ order: o }) {
   );
 }
 function ReturnPage() {
-  const [defect, setDefect] = React.useState(false);
+  const [defect, setDefect] = React.useState(true);
   return (
     <>
       {crumbs("Заявка на возврат", link("returns", "Обмен и возврат"))}
@@ -2501,18 +2721,18 @@ function ReturnPage() {
             <div className="two">
               {input(
                 "number",
-                <>
+                <span>
                   Номер заказа <em>*</em>
-                </>,
+                </span>,
                 arg,
                 "text",
                 { required: true, inputMode: "numeric" },
               )}
               {input(
                 "phone",
-                <>
+                <span>
                   Телефон <em>*</em>
-                </>,
+                </span>,
                 "",
                 "tel",
                 { required: true, placeholder: "+7 (___) ___-__-__" },
@@ -2532,8 +2752,8 @@ function ReturnPage() {
                       {title}
                       <small>
                         {i
-                          ? "Обратную доставку оплачиваете вы. Если брак подтвердится, вернём её стоимость."
-                          : "Обратную доставку оплачиваете вы. Вычтем её из суммы возврата."}
+                          ? "Обратную доставку оплачиваете вы — если брак подтвердится, вернём её стоимость"
+                          : "Обратную доставку оплачиваете вы — вычтем её из суммы возврата"}
                       </small>
                     </span>
                   }
@@ -2544,7 +2764,7 @@ function ReturnPage() {
               <div>
                 Фото брака
                 <label className="ui-upload">
-                  {icon("camera")}Добавьте 1–3 фото, весь ковёр и место брака
+                  {icon("camera")}Добавьте 1–3 фото: весь ковёр и место брака
                   крупно
                   <input
                     type="file"
@@ -2563,7 +2783,10 @@ function ReturnPage() {
             />
             <Kit.Note>
               <b>Куда вернём деньги</b>
-              <p>На карту, с которой оплачивали заказ.</p>
+              <p>
+                На карту, с которой оплачивали заказ, — в течение 10 дней после
+                того, как ковёр приедет к нам.
+              </p>
             </Kit.Note>
             <Kit.Checkbox
               required
@@ -2571,7 +2794,6 @@ function ReturnPage() {
               label="Согласен на обработку персональных данных"
             />
             <button className="primary">Отправить заявку</button>
-            <small>{demo}</small>
           </form>
         </>,
         "narrow",
@@ -2633,7 +2855,15 @@ function Shop() {
             <>
               <div className="fav-title">
                 <h1>Избранное</h1>
-                <small>Сохранено в этом браузере · {variants.length}</small>
+                <small>
+                  {variants.length}{" "}
+                  {variants.length === 1
+                    ? "ковёр"
+                    : variants.length < 5
+                      ? "ковра"
+                      : "ковров"}{" "}
+                  · сохранены на этом устройстве
+                </small>
                 <Kit.Select
                   name="favOrder"
                   aria-label="Сортировка"
@@ -2648,10 +2878,21 @@ function Shop() {
               </div>
               <div className="fav-bar">
                 <div>
-                  <small>Итого</small>
+                  <small>
+                    Итого за {variants.length}{" "}
+                    {variants.length === 1
+                      ? "ковёр"
+                      : variants.length < 5
+                        ? "ковра"
+                        : "ковров"}
+                  </small>
                   <h3>{money(total(variants))}</h3>
                 </div>
-                <small>Цена с доставкой видна при оформлении до оплаты.</small>
+                <small>
+                  Цена с доставкой видна до оплаты.
+                  <br />
+                  Перевозчика можно выбрать при оформлении.
+                </small>
                 {btn("allFav", "Добавить всё в корзину", "primary")}
               </div>
               <div className="grid fav-grid">
@@ -2661,7 +2902,9 @@ function Shop() {
                   <>
                     {icon("plus")}
                     <b>Продолжить выбор</b>
-                    <small>Добавьте ещё ковры из каталога</small>
+                    <small>
+                      Добавьте ещё ковры из каталога — они сохранятся здесь.
+                    </small>
                     <span className="blue">Перейти в каталог</span>
                   </>,
                   "add-tile",
@@ -2703,23 +2946,28 @@ function Shop() {
     case "review-sent":
       return empty(
         "Спасибо за отзыв",
-        "Он сохранён только в этом браузере.",
+        "Проверим и опубликуем его на странице ковра в течение рабочего дня. Пришлём письмо, когда отзыв появится.",
         <>
-          {link("reviews", "Посмотреть отзывы", "primary")}{" "}
+          {link("catalog", "Вернуться в каталог", "primary")}{" "}
           {o?.items.some(
             (x, i) => !S.reviews.some((z) => z.order === o.id && z.item === i),
           )
             ? link("review-new/" + arg, "Оценить следующий ковёр", "soft")
-            : link("tracking/" + arg, "К заказу", "soft")}
+            : null}
         </>,
       );
     case "return-request":
       return <ReturnPage />;
     case "return-request-sent":
-      return empty(
-        "Заявка на возврат принята",
-        "Это демонстрация. Данные не отправлены.",
-        link("", "На главную", "primary"),
+      return (
+        <>
+          {crumbs("Заявка отправлена", link("returns", "Обмен и возврат"))}
+          {empty(
+            "Заявка № 1042 принята",
+            "Сегодня до 21:00 пришлём на почту инструкцию и ярлык для перевозчика. Ковёр пока не сворачивайте — сначала посмотрим фото брака.",
+            link("", "Вернуться на главную", "primary"),
+          )}
+        </>
       );
     case "contacts-sent":
       return <InformationPage route="contacts" sent />;
@@ -2736,8 +2984,8 @@ function Shop() {
       return <InformationPage route={route} arg={arg} />;
     default:
       return empty(
-        "Страница не найдена",
-        "Проверьте ссылку или перейдите в каталог.",
+        ...extraStates[404],
+        link("", "Вернуться на главную", "primary"),
       );
   }
 }
@@ -2746,7 +2994,8 @@ function render(fresh = false) {
   header();
   draw(main, <Shop />);
   document.title =
-    (main.querySelector("h1")?.textContent || "Ковры для дома") + " — Ghazali";
+    (main.querySelector("h1")?.textContent || "Ковры для дома") +
+    " — Ghazali · Демо";
   document.body.dataset.page = route;
   if ($("#timer")) {
     tick();
@@ -3232,7 +3481,8 @@ document.addEventListener("click", (e) => {
       render();
       break;
     case "advance":
-      o.stage++;
+      if (o.stage < 6) o.stage++;
+      o.updated = Date.now();
       o.issue = "";
       save();
       render();
@@ -3324,7 +3574,14 @@ function showCode(i) {
   pop(
     <>
       <h2>Подтвердите телефон</h2>
-      <p>Демонстрационный код — 1234. СМС не отправляется.</p>
+      <p>
+        {demoMode
+          ? "Демонстрационный код — 1234. СМС не отправляется."
+          : "Отправили СМС на " +
+            ($("#lookup [name=phone]")?.value || "")
+              .replace(/\D/g, "")
+              .replace(/^\d(\d{3})\d{3}(\d\d)(\d\d)$/, "+7 $1 •••-$2-$3")}
+      </p>
       <form className="stack" id="code" data-id={i}>
         {input("code", "Код из СМС", "", "text", {
           required: true,
@@ -3434,7 +3691,18 @@ document.addEventListener("submit", (e) => {
       draw(
         $("#lookup-error"),
         <div role="alert" className="error">
-          {msg}
+          {msg === "Заказ не найден" ? (
+            <>
+              <b>{msg}</b>
+              <p>
+                Проверьте номер в письме-подтверждении и телефон, который
+                указывали при оформлении.
+              </p>
+              {link("contacts", "Написать нам →", "blue")}
+            </>
+          ) : (
+            msg
+          )}
         </div>,
       );
       n.focus();
@@ -3477,12 +3745,11 @@ document.addEventListener("submit", (e) => {
       break;
     case "lookup":
       if (!S.orders.some((z) => z.id === Number(d.number)))
-        return invalid("number", "Заказ не найден. Проверьте номер.");
+        return invalid("number", "Заказ не найден");
       showCode(+d.number);
       break;
     case "code":
-      if (d.code !== "1234")
-        return invalid("code", "Неверный код. Для демо введите 1234");
+      if (d.code !== "1234") return invalid("code", "Неверный код");
       modal.close();
       location.hash = "tracking/" + f.dataset.id;
       break;

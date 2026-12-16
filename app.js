@@ -15,7 +15,7 @@ const icon = (s) => `<img src="images/icons/${s}.svg" alt="">`,
 const link = (route, title, cls = "") =>
     `<a href="#${esc(route)}" class="${cls}">${title}</a>`,
   btn = (action, title, cls = "soft") =>
-    `<button type="button" class="${cls}" data-a="${action}" ${action === "close" ? 'aria-label="Закрыть"' : ""}>${title}</button>`;
+    `<button type="button" class="${cls}" data-a="${action}" ${action === "close" ? 'aria-label="Закрыть"' : action.startsWith("star:") ? 'aria-label="Оценка ' + action.slice(-1) + ' из 5"' : action.startsWith("plus:") ? 'aria-label="Увеличить количество"' : action.startsWith("minus:") ? 'aria-label="Уменьшить количество"' : ""}>${title}</button>`;
 const money = (x) => x.toLocaleString("ru-RU") + " ₽",
   wrap = (t, cls = "") => `<section class="panel ${cls}">${t}</section>`,
   row = (a, b) =>
@@ -110,7 +110,12 @@ modal.onclick = (e) => {
 };
 const brand = link("", icon("logo") + "Ghazali", "brand"),
   nav = () =>
+    '<div class="navCatalog">' +
     link("catalog", "Каталог " + icon("chevron-down-nav")) +
+    '<div class="subnav">' +
+    rooms.map((r, i) => link("catalog/" + i, r)).join("") +
+    link("catalog", "Все ковры") +
+    "</div></div>" +
     link("articles", "Статьи") +
     link("delivery", "Доставка и оплата") +
     link("about", "О компании") +
@@ -371,13 +376,26 @@ function estimate(id, size, shape) {
 }
 const detail = (t, s) =>
   `<details><summary>${t}</summary><div>${s}</div></details>`;
+function rating(id) {
+  let rows = [...S.reviews, ...demos].filter((r) => r.id === id);
+  return rows.length
+    ? "★ " +
+        (rows.reduce((n, r) => n + r.stars, 0) / rows.length).toLocaleString(
+          "ru-RU",
+          { minimumFractionDigits: 1, maximumFractionDigits: 1 },
+        ) +
+        " · Отзывы (" +
+        rows.length +
+        ")"
+    : "Нет отзывов";
+}
 function purchase() {
   let { id, size, shape } = product,
     g = goods[id],
     [p, wt, large] = estimate(id, size, shape),
     sold = (shape && size === 4) || (id === 1 && shape),
     delivery = large ? 620 : 390;
-  return `<h1>${g.name}</h1>${row("Арт. " + (128472 + id), link("reviews/" + id, "★ " + (id === 1 ? "Нет отзывов" : "4,8 · Отзывы"), "blue"))}<h2>${money(p)}</h2><div class="delivery">${icon("truck")} ${esc(S.city)} · от ${delivery} ₽ · ${large ? "1–3" : "2–9"} дней ${btn("city", "Другой город", "blue")}</div>
+  return `<h1>${g.name}</h1>${row("Арт. " + (128472 + id), link("reviews/" + id, rating(id), "blue"))}<h2>${money(p)}</h2><div class="delivery">${icon("truck")} ${esc(S.city)} · от ${delivery} ₽ · ${large ? "1–3" : "2–9"} дней ${btn("city", "Другой город", "blue")}</div>
 <div class="two"><label>Размер${choices(
     "size",
     sizes.map((v) => v + " см"),
@@ -498,12 +516,12 @@ ${pts.map((p) => btn("point:" + p.i, "<span>" + p.addr + "<small>" + p.name + " 
 ${btn("courier", "Курьер до двери", "blue")}<div class="sticky"><button class="primary" data-a="confirmPoint" ${c.point == null ? "disabled" : ""}>Выбрать пункт ${c.point != null ? "· " + money(pts.find((p) => p.i === c.point)?.cost || 0) : ""}</button></div></div></div>`
   );
 }
-function arrival(days) {
+function arrival(days, baseDate = Date.now()) {
   let d = days.match(/\d+/g);
   if (!d) return "";
   return d
     .map((n) => {
-      let v = new Date();
+      let v = new Date(baseDate);
       v.setDate(v.getDate() + Number(n));
       return v.toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
     })
@@ -567,7 +585,7 @@ function summary(items, s, cta = "", order = false) {
         s.cost ? money(s.cost) : "от " + (largeOrder() ? 620 : 390) + " ₽",
       ) +
       (s.lift ? row("Подъём на этаж", money(s.lift)) : "") +
-      (s.days ? row("Получение", arrival(s.days)) : "") +
+      (s.days ? row("Получение", arrival(s.days, s.created)) : "") +
       (cta.includes("<small>") ? cta.slice(cta.indexOf("<small>")) : "") +
       '<div class="' +
       (order ? "paid-total" : "sticky") +
@@ -584,6 +602,17 @@ function summary(items, s, cta = "", order = false) {
   );
 }
 function checkoutPage() {
+  const held = S.orders.find(
+    (x) =>
+      x.state === "pending" &&
+      JSON.stringify(x.items) === JSON.stringify(S.bag),
+  );
+  if (held)
+    return empty(
+      "Проверяем платёж",
+      "По этому заказу банк ещё не ответил.",
+      link("payment/" + held.id, "Проверить статус", "primary"),
+    );
   if (!count()) return cart();
   let c = checkout,
     s = shipment();
@@ -623,7 +652,7 @@ function orderStart() {
       liftType: checkout.liftType,
     },
     items: structuredClone(S.bag),
-    ship: shipment(),
+    ship: { ...shipment(), created: o.created },
     state: "waiting",
   });
   checkout.edit = o.id;
@@ -648,9 +677,9 @@ function payment(o) {
     "<h1>Оплата</h1>" +
     step(2) +
     `<div class="split"><div class="stack">
-${wrap("<h3>Заказ № " + o.id + " ожидает оплаты</h3>" + row("До конца резерва", '<span id="timer"></span>') + "<small>2 часа с момента оформления заказа</small>")}
+${wrap(pending ? '<h3 role="status">Проверяем платёж по заказу № ' + o.id + "</h3><p>Дождитесь ответа банка. Повторно платить не нужно. Резерв сохраняется до ответа.</p>" : "<h3>Заказ № " + o.id + " ожидает оплаты</h3>" + row("До конца резерва", '<span id="timer"></span>') + "<small>2 часа с момента оформления заказа</small>")}
 ${wrap(row("Доставка и получатель", pending ? "" : btn("editOrder", "Изменить", "blue")) + "<p>" + esc(s.company + " · " + s.address + " · " + s.days + " " + s.slot + (s.lift ? " · " + (s.elevator || "") : "")) + (checkout.edit === o.id && checkout.first ? "<br>" + esc(checkout.first + " " + checkout.last + " · " + checkout.phone) : "<br>Данные получателя скрыты") + "</p>")}
-${wrap("<h3>Способ оплаты</h3>" + (o.state === "failed" ? '<p class="error">Банк отклонил платёж. Деньги не списаны.</p>' : o.state === "cancel" ? "<p>Вы отменили оплату. Заказ сохранён.</p>" : "") + ["Банковская карта", "СБП", "SberPay"].map((m, i) => btn("paymethod:" + i, m, "choice " + ((o.method || 0) === i ? "chosen" : ""))).join("") + "<small>Тестовая оплата. Данные карты не нужны.</small>", "stack")}</div>
+${pending ? "" : wrap("<h3>Способ оплаты</h3>" + (o.state === "failed" ? '<p class="error" role="alert" tabindex="-1">Банк отклонил платёж. Деньги не списаны.</p>' : o.state === "cancel" ? "<p>Вы отменили оплату. Заказ сохранён.</p>" : "") + ["Банковская карта", "СБП", "SberPay"].map((m, i) => btn("paymethod:" + i, m, "choice " + ((o.method || 0) === i ? "chosen" : ""))).join("") + "<small>Тестовая оплата. Данные карты не нужны.</small>", "stack")}</div>
 ${summary(o.items, s, btn(pending ? "status" : "pay", pending ? "Проверить статус" : o.state === "waiting" ? "Оплатить" : "Повторить оплату", "primary") + "<small>Оплачивая заказ, вы принимаете " + link("offer", "оферту", "blue") + ".<br>" + link("privacy", "Обработка персональных данных", "blue") + "</small>")}</div>`
   );
 }
@@ -678,7 +707,18 @@ function success(o) {
         " " +
         link("catalog", "Продолжить покупки", "soft"),
       "center",
-    ) + summary(o.items, o.ship, esc(o.ship.address), true)
+    ) +
+    summary(
+      o.items,
+      o.ship,
+      esc(
+        o.ship.address +
+          " " +
+          o.ship.slot +
+          (o.ship.lift ? " · " + o.ship.elevator : ""),
+      ),
+      true,
+    )
   );
 }
 function lookup() {
@@ -1303,16 +1343,18 @@ document.addEventListener("click", (e) => {
       o.state = val;
       if (val === "expired") o.created -= 7200000;
       if (val === "paid") {
-        S.bag = [];
+        if (JSON.stringify(o.items) === JSON.stringify(S.bag)) S.bag = [];
         checkout = {};
         location.hash = "success/" + o.id;
       }
       save();
       render();
-      if (val !== "paid")
+      if (val !== "paid") {
+        $(".error")?.focus();
         ($(".error") || $("#timer") || main).scrollIntoView({
           block: "center",
         });
+      }
       break;
     case "split":
       o.split = !o.split;
@@ -1507,6 +1549,12 @@ document.addEventListener("submit", (e) => {
     return invalid("phone", "Введите номер из 11 цифр с 7 или 8");
   switch (f.id) {
     case "filters":
+      for (let i = 0; i < 3; i++) {
+        let l = d["f" + i + 0],
+          h = d["f" + i + 1];
+        if (l && h && +l > +h)
+          return invalid("f" + i + 1, "Верхняя граница меньше нижней");
+      }
       filters = d;
       remember();
       modal.close();
@@ -1568,3 +1616,31 @@ document.addEventListener("submit", (e) => {
   }
 });
 navigate();
+let touchStart;
+document.addEventListener(
+  "touchstart",
+  (e) => {
+    if (e.target.closest(".zoom,.cover")) touchStart = e.changedTouches[0];
+  },
+  { passive: true },
+);
+document.addEventListener(
+  "touchend",
+  (e) => {
+    if (!touchStart) return;
+    let a = touchStart;
+    touchStart = null;
+    let t = e.changedTouches[0],
+      dx = t.clientX - a.clientX;
+    if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(t.clientY - a.clientY))
+      return;
+    let delta = dx < 0 ? 1 : -1;
+    if (modal.open && modal.classList.contains("zoom")) zoom(slide + delta);
+    else if (route === "product") {
+      let length = photos(product.id).length;
+      slide = (slide + delta + length) % length;
+      $("#gallery").innerHTML = gallery();
+    }
+  },
+  { passive: true },
+);

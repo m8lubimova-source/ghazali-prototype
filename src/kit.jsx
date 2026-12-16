@@ -533,7 +533,7 @@ export function OrderStatus({ status }) {
     </Tag>
   );
 }
-export function ProductCard({ product: p, favorite, onFavorite }) {
+export function ProductCard({ product: p, favorite, onFavorite, canAdd }) {
   return (
     <article className="card">
       <a className="crop" href={p.href}>
@@ -554,9 +554,15 @@ export function ProductCard({ product: p, favorite, onFavorite }) {
         <strong>{p.price}</strong>
         <a href={p.href}>{p.title}</a>
         <Tag>{p.size}</Tag>
-        <Button variant="secondary" size="sm" href={p.href}>
-          Подробнее
-        </Button>
+        {canAdd ? (
+          <Button variant="secondary" data-a={"toCart:" + p.id} size="sm">
+            В корзину
+          </Button>
+        ) : (
+          <Button variant="secondary" size="sm" href={p.href}>
+            Подробнее
+          </Button>
+        )}
       </div>
     </article>
   );
@@ -616,16 +622,15 @@ export function ReviewCard({
       {photos.length > 0 && (
         <button type="button" data-a={"light:" + index} className="crop">
           <img src={photos[0]} alt="Фото покупателя" />
-          <small>1 из {photos.length}</small>
         </button>
       )}
       <div>
         <div className="row">
-          <b>{author}</b>
+          <RatingStars value={rating} size="sm" />
           <small>{date}</small>
         </div>
-        <RatingStars value={rating} size="sm" />
         <p>{text}</p>
+        <b>{author}</b>
         {children}
       </div>
     </article>

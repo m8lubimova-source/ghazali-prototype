@@ -2024,3 +2024,91 @@ body:is([data-page="delivery"], [data-page="returns"]) .i-stack > .panel > p {
     gap: 14px 12px;
   }
 }
+/* Sections follow the corresponding Figma frames. */
+[data-page="delivery"] .i-stack > .panel:nth-child(5) .i-blocks {
+  display: block;
+}
+[data-page="delivery"] .i-stack > .panel:nth-child(5) .i-blocks > div {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  gap: 12px;
+  border-radius: 0;
+  background: transparent;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--br-subtle);
+}
+[data-page="delivery"] .i-stack > .panel:nth-child(5) .i-blocks p {
+  margin: 0;
+  line-height: 22px;
+}
+[data-page="delivery"] .i-stack > .panel:nth-child(5) .i-blocks b {
+  font-size: 16px;
+}
+@media (min-width: 701px) and (max-width: 960px) {
+  [data-page="delivery"] .i-stack .three {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  [data-page="delivery"] .i-stack .three > div {
+    padding: 20px 16px;
+  }
+  body:is([data-page="delivery"], [data-page="returns"]) .i-cover > img[src] {
+    max-height: 320px;
+  }
+}
+@media (max-width: 960px) {
+  body:is([data-page="checkout"], [data-page="payment"]) main {
+    padding-bottom: 48px;
+  }
+}
+@media (max-width: 640px) {
+  #checkout .two:has([name="first"]) {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  #checkout .panel:has([name="first"]) {
+    gap: 16px;
+  }
+  #checkout .panel:has([name="first"]) > small:first-of-type {
+    font-size: 12px;
+  }
+  #checkout .summary > .row {
+    padding-block: 14px;
+  }
+  #checkout .summary {
+    padding-block: 24px;
+  }
+  [data-page="cart"] .split > .panel:first-child .item {
+    padding-bottom: 24px;
+    margin-bottom: 16px;
+  }
+  [data-page="cart"] .split > .panel:first-child > .blue {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+  [data-page="cart"] .split > .summary {
+    min-height: 349px;
+  }
+  [data-page="delivery"] .i-stack .panel:nth-child(3) .ui-chip {
+    font-size: 14px;
+    padding: 8px 12px;
+  }
+  [data-page="delivery"] .i-stack .panel:nth-child(3) > .flex {
+    gap: 8px;
+  }
+  [data-page="delivery"] .i-stack .panel:nth-child(5) .i-blocks > div {
+    display: block;
+    padding: 12px 0;
+  }
+  [data-page="delivery"] .i-stack .panel:nth-child(5) .i-blocks p {
+    margin-top: 4px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  footer > .flex {
+    padding-top: 12px;
+  }
+  footer {
+    padding-bottom: 36px;
+  }
+}

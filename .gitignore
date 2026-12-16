@@ -3,3 +3,4 @@ images/chev.svg
 images/nav.svg
 .DS_Store
 Thumbs.db
+node_modules/

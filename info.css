@@ -253,7 +253,6 @@
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .info .i-card:hover {
-    transform: translateY(-3px);
     box-shadow: 0 8px 24px #15141712;
   }
 }

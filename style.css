@@ -93,7 +93,6 @@ button {
 button:active,
 .primary:active,
 .soft:active {
-  transform: scale(0.975);
 }
 button:disabled {
   opacity: 0.5;
@@ -451,7 +450,6 @@ nav a:hover,
   background: #ffffffdf;
 }
 .heart[aria-pressed="true"] img {
-  animation: pop 0.28s ease-out;
 }
 .heart img {
   width: 22px;
@@ -460,10 +458,8 @@ nav a:hover,
   .crop:hover img,
   .card:hover .crop img,
   .cover:hover img {
-    transform: scale(1.045);
   }
   .card:hover {
-    transform: translateY(-3px);
     box-shadow: 0 9px 25px #15141713;
   }
 }
@@ -733,7 +729,6 @@ details[open] summary:after {
 }
 details[open] > div {
   padding-bottom: 18px;
-  animation: fade 0.25s ease;
 }
 .split {
   grid-template-columns: minmax(0, 2.1fr) minmax(330px, 1fr);
@@ -921,7 +916,6 @@ dialog {
   max-height: 92dvh;
 }
 dialog[open] {
-  animation: fade 0.22s ease-out;
 }
 dialog::backdrop {
   background: #15141765;
@@ -978,13 +972,11 @@ dialog h2 {
 }
 @keyframes pop {
   50% {
-    transform: scale(1.25);
   }
 }
 @keyframes fade {
   from {
     opacity: 0;
-    transform: translateY(8px);
   }
 }
 
@@ -1622,7 +1614,6 @@ small a.blue,
 }
 .chosen,
 .pin.active {
-  animation: fade 0.18s ease-out;
 }
 .stack .error {
   border-radius: 12px;
@@ -1633,7 +1624,6 @@ small a.blue,
   transition: color 0.3s;
 }
 .timeline li.done {
-  animation: fade 0.35s ease-out;
 }
 @media (min-width: 961px) {
   .hero .flex > a {
@@ -1679,7 +1669,6 @@ small a.blue,
   nav .navCatalog:hover .subnav,
   nav .navCatalog:focus-within .subnav {
     display: grid;
-    animation: fade 0.18s ease-out;
   }
 }
 @media (min-width: 961px) {
@@ -1717,7 +1706,6 @@ small a.blue,
   touch-action: pan-y;
 }
 .choice:active {
-  transform: scale(0.99);
 }
 .summary .primary {
   line-height: 1.35;
@@ -1725,15 +1713,44 @@ small a.blue,
 .panel a.blue {
   text-underline-offset: 3px;
 }
-.selected-size{display:none}
-#toast.undo{pointer-events:auto}
-#toast.undo button{padding:5px 8px;text-decoration:underline;color:white}
-@media(max-width:640px){
- .buy{flex-wrap:wrap;gap:4px 10px}
- .buy .selected-size{display:flex;justify-content:space-between;align-items:center;width:100%;font-size:13px;min-height:28px}
- .selected-size span{color:var(--blue)}
- .buy .primary{flex:1}
- .buy .heart{width:52px;height:52px}
- .buy>b{max-width:70%}
- .purchase:has(.selected-size) select{scroll-margin-bottom:130px}
+.selected-size {
+  display: none;
+}
+#toast.undo {
+  pointer-events: auto;
+}
+#toast.undo button {
+  padding: 5px 8px;
+  text-decoration: underline;
+  color: white;
+}
+@media (max-width: 640px) {
+  .buy {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+  .buy .selected-size {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    font-size: 13px;
+    min-height: 28px;
+  }
+  .selected-size span {
+    color: var(--blue);
+  }
+  .buy .primary {
+    flex: 1;
+  }
+  .buy .heart {
+    width: 52px;
+    height: 52px;
+  }
+  .buy > b {
+    max-width: 70%;
+  }
+  .purchase:has(.selected-size) select {
+    scroll-margin-bottom: 130px;
+  }
 }

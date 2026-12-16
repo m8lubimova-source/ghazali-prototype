@@ -1,0 +1,29 @@
+{
+  "name": "ghazali-prototype",
+  "version": "1.0.0",
+  "description": "[Открыть демомагазин](https://m8lubimova-source.github.io/ghazali-prototype/)",
+  "main": "app.js",
+  "scripts": {
+    "build": "esbuild src/runtime.jsx --bundle --minify --outfile=ui.js --legal-comments=linked --charset=utf8"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/m8lubimova-source/ghazali-prototype.git"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/m8lubimova-source/ghazali-prototype/issues"
+  },
+  "homepage": "https://github.com/m8lubimova-source/ghazali-prototype#readme",
+  "dependencies": {
+    "html-react-parser": "^6.1.12",
+    "lucide-react": "^1.93.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

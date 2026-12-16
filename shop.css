@@ -14,7 +14,7 @@
   gap: 8px;
 }
 .channels a {
-  color: white;
+  color: var(--fg-inverse);
   background: var(--fg-tertiary);
   height: 24px;
   width: 24px;
@@ -54,7 +54,7 @@ body:is([data-page="catalog"], [data-page="product"]) .navCatalog > a {
   color: var(--ink);
 }
 .channels a[href="#contacts"]:has(svg) {
-  color: white;
+  color: var(--fg-inverse);
 }
 .foot p {
   max-width: 320px;
@@ -162,7 +162,7 @@ nav a,
   gap: 20px;
 }
 [data-page="reviews"] .ui-note {
-  background: #f3f6fa;
+  background: var(--bg-surface-subtle);
   padding: 20px;
 }
 [data-page="reviews"] .ui-note > * {
@@ -297,7 +297,7 @@ nav a,
   grid-template-rows: 1fr 1fr;
   gap: 8px 24px;
   padding: 32px;
-  background: white;
+  background: var(--bg-surface);
   border-radius: 24px;
   border: 0;
 }
@@ -360,7 +360,7 @@ nav a,
   aspect-ratio: 308/282;
 }
 .add-tile svg {
-  background: white;
+  background: var(--bg-surface);
   color: var(--blue);
   border-radius: 50%;
   width: 48px;
@@ -377,7 +377,7 @@ body:is([data-page="cart"], [data-page="favorites"])
   main:has(.ui-message)
   .ui-message,
 .ui-message {
-  background: white;
+  background: var(--bg-surface);
   border-radius: 24px;
   min-height: 0;
   padding: 48px;
@@ -543,7 +543,7 @@ body:is([data-page="catalog"], [data-page="search"]) main > h1 {
   max-width: 100%;
 }
 #results > .row select {
-  background-color: white;
+  background-color: var(--bg-surface);
   border: 1px solid var(--line);
 }
 #results > .row {
@@ -562,7 +562,7 @@ body:is([data-page="catalog"], [data-page="search"]) main > h1 {
   padding: 14px 16px;
 }
 .catalog .grid .card:nth-child(odd) .tag {
-  color: white;
+  color: var(--fg-inverse);
   background: var(--blue);
 }
 .catalog + .center {
@@ -573,7 +573,7 @@ body:is([data-page="catalog"], [data-page="search"]) main > h1 {
   margin-top: 16px;
 }
 .ui-pages button {
-  background: white;
+  background: var(--bg-surface);
 }
 .ui-pages [aria-current="page"] {
   background: var(--blue);
@@ -698,7 +698,7 @@ dialog.city-pop {
   padding-inline: 8px;
 }
 dialog.city-pop::backdrop {
-  background: transparent;
+  background: var(--bg-clear);
 }
 .city-pop > .close,
 .search-sheet > .close {
@@ -714,7 +714,7 @@ dialog.search-sheet {
   border-radius: 0;
 }
 .search-sheet::backdrop {
-  background: linear-gradient(transparent 88px, #151719a6 88px);
+  background: linear-gradient(var(--bg-clear) 88px, var(--bg-overlay) 88px);
 }
 .search-bar {
   gap: 24px;
@@ -834,7 +834,7 @@ dialog.search-sheet {
   }
   .filter {
     border: 2px solid var(--blue);
-    background: white;
+    background: var(--bg-surface);
     min-height: 44px;
     min-width: 0;
   }
@@ -1226,7 +1226,7 @@ dialog.search-sheet {
 }
 #return em {
   font-style: normal;
-  color: #c52727;
+  color: var(--fg-danger);
 }
 #return fieldset {
   display: grid;
@@ -1249,8 +1249,8 @@ dialog.search-sheet {
   gap: 12px;
 }
 #return fieldset .tick:has(:checked) {
-  background: #eff6ff;
-  border-color: #1064ce;
+  background: var(--bg-accent-subtle);
+  border-color: var(--br-accent);
 }
 #return fieldset small {
   display: block;
@@ -1264,11 +1264,11 @@ dialog.search-sheet {
   display: flex;
   width: 100%;
   padding: 20px;
-  border: 1px dashed #bbb;
+  border: 1px dashed var(--br-strong);
   border-radius: 16px;
-  background: #fafafa;
+  background: var(--bg-surface-subtle);
   margin-top: 8px;
-  color: #686868;
+  color: var(--fg-secondary);
 }
 #return textarea {
   min-height: 100px;
@@ -1291,9 +1291,9 @@ dialog.search-sheet {
   align-items: center;
   gap: 6px;
   border-radius: 40px;
-  border: 1px solid #1064ce;
-  color: #151417;
-  background: white;
+  border: 1px solid var(--br-accent);
+  color: var(--fg-primary);
+  background: var(--bg-surface);
   white-space: nowrap;
   min-height: 38px;
   padding: 8px 14px;
@@ -1302,14 +1302,14 @@ dialog.search-sheet {
   flex-wrap: wrap;
 }
 .providers button {
-  background: #f5f5f5;
+  background: var(--bg-surface-muted);
   padding: 6px 12px;
   border-radius: 32px;
   font-size: 14px;
 }
 .providers button[aria-pressed="true"] {
-  color: #1064ce;
-  background: #eff6ff;
+  color: var(--fg-accent);
+  background: var(--bg-accent-subtle);
 }
 .map.list-only .points,
 .points .primary {
@@ -1334,12 +1334,12 @@ dialog.search-sheet {
   content: "";
   width: 20px;
   height: 20px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--br-strong);
   border-radius: 50%;
   box-sizing: border-box;
 }
 .point.chosen:before {
-  border: 6px solid #1064ce;
+  border: 6px solid var(--br-accent);
 }
 .mapbg .pin {
   border-radius: 50px;
@@ -1374,7 +1374,7 @@ dialog.search-sheet {
     content: "";
     width: 40px;
     height: 4px;
-    background: #e4e4e4;
+    background: var(--br-default);
     border-radius: 8px;
     justify-self: center;
   }
@@ -1498,13 +1498,13 @@ dialog.search-sheet {
 .article-author svg {
   width: 40px;
   height: 40px;
-  background: #f5f5f5;
+  background: var(--bg-surface-muted);
   padding: 10px;
   border-radius: 50%;
 }
 .article-tip {
   padding: 28px 32px;
-  background: #f5f5f5;
+  background: var(--bg-surface-muted);
   border-radius: 16px;
 }
 .article-tip b {
@@ -1520,15 +1520,15 @@ dialog.search-sheet {
   justify-content: space-between;
   align-items: center;
   gap: 48px;
-  background: #1a2c4f;
-  color: white;
+  background: var(--bg-alert);
+  color: var(--fg-inverse);
   padding: 56px 48px;
 }
 .info .i-dark:has(.article-sizes) h2 {
   margin: 0;
 }
 .info .i-dark:has(.article-sizes) p {
-  color: white;
+  color: var(--fg-inverse);
   font-size: 20px;
   line-height: 26px;
   margin: 12px 0 0;
@@ -1545,13 +1545,13 @@ dialog.search-sheet {
   min-height: 48px;
   border-radius: 32px;
   padding: 12px 20px;
-  background: white;
-  color: #151417;
+  background: var(--bg-surface);
+  color: var(--fg-primary);
   font-weight: 500;
 }
 .info .article-sizes a:hover {
-  background: #eff6ff;
-  color: #1064ce;
+  background: var(--bg-accent-subtle);
+  color: var(--fg-accent);
 }
 .info:has(.article-sizes) .i-toc {
   padding: 0;
@@ -1727,7 +1727,7 @@ dialog.search-sheet {
 }
 
 #contacts em {
-  color: #c52727;
+  color: var(--fg-danger);
   font-style: normal;
 }
 .article-author span {
@@ -1736,7 +1736,7 @@ dialog.search-sheet {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #f4efe6;
+  background: var(--bg-warm);
 }
 .info .article-author small {
   display: block;
@@ -1927,7 +1927,7 @@ dialog.search-sheet {
 }
 #lookup em {
   font-style: normal;
-  color: #c52727;
+  color: var(--fg-danger);
 }
 #lookup label:has(em) input {
   display: block;
@@ -2499,7 +2499,7 @@ body[data-page="success"] .success-links a {
   [data-page="faq"] .info .i-toc button {
     padding: 10px 12px;
     border-radius: 32px;
-    background: white;
+    background: var(--bg-surface);
     font-size: 14px;
   }
   [data-page="lookup"] .narrow {

@@ -27,12 +27,6 @@
   unicode-range: U+0400-052F;
 }
 :root {
-  --ink: #151417;
-  --blue: #1065cf;
-  --soft: #eff6ff;
-  --muted: #636369;
-  --line: #e4e4e5;
-  --paper: #f5f5f5;
   --pad: 48px;
   --gap: 20px;
   --rad: 24px;
@@ -109,7 +103,7 @@ a:hover,
 button:focus-visible,
 a:focus-visible,
 summary:focus-visible {
-  outline: 3px solid #4986db;
+  outline: 3px solid var(--br-focus);
   outline-offset: 3px;
 }
 [hidden] {
@@ -199,7 +193,7 @@ header {
   gap: 8px;
   white-space: nowrap;
 }
-.brand img {
+.brand .brand-mark {
   width: 44px;
 }
 .brand:hover {
@@ -231,12 +225,12 @@ nav a,
 nav a:hover,
 .ico:hover,
 .city:hover {
-  background: #e8e8ea;
+  background: var(--bg-surface-muted);
 }
 .ico sup {
   position: absolute;
   background: var(--blue);
-  color: white;
+  color: var(--fg-inverse);
   top: 2px;
   right: 1px;
   min-width: 16px;
@@ -280,18 +274,18 @@ nav a:hover,
 }
 .primary {
   background: var(--blue);
-  color: white;
+  color: var(--fg-inverse);
 }
 .primary:hover {
-  color: white;
-  background: #074ea9;
+  color: var(--fg-inverse);
+  background: var(--bg-accent-hover);
 }
 .soft {
   background: var(--soft);
   color: var(--blue);
 }
 .soft:hover {
-  background: #deedff;
+  background: var(--bg-accent-subtle-hover);
 }
 .flex {
   flex-wrap: wrap;
@@ -310,7 +304,7 @@ nav a:hover,
 .card,
 .points,
 #filters {
-  background: white;
+  background: var(--bg-surface);
   border-radius: var(--rad);
 }
 .hero,
@@ -404,7 +398,7 @@ nav a:hover,
 .card {
   position: relative;
   overflow: hidden;
-  box-shadow: 0 0 16px #1514170d;
+  box-shadow: 0 0 16px var(--shadow-card-color);
   border-radius: 16px;
   transition:
     transform 0.3s,
@@ -440,14 +434,14 @@ nav a:hover,
   height: 44px;
   display: grid;
   place-items: center;
-  background: white;
+  background: var(--bg-surface);
   border-radius: 50%;
 }
 .card .heart {
   position: absolute;
   top: 10px;
   right: 10px;
-  background: #ffffffdf;
+  background: var(--bg-photo-control);
 }
 .heart[aria-pressed="true"] img {
 }
@@ -460,7 +454,7 @@ nav a:hover,
   .cover:hover img {
   }
   .card:hover {
-    box-shadow: 0 9px 25px #15141713;
+    box-shadow: 0 9px 25px var(--shadow-card-color);
   }
 }
 .panel.two {
@@ -479,19 +473,19 @@ nav a:hover,
   margin: 12px 0;
 }
 .graph div b {
-  background: #e6e6e6;
-  color: #666;
+  background: var(--bg-surface-muted);
+  color: var(--fg-secondary);
   flex: 1;
   padding: 20px 10px;
   border-radius: 12px;
 }
 .graph div b:first-child {
   background: var(--ink);
-  color: white;
+  color: var(--fg-inverse);
   flex: 0 0 48%;
 }
 .graph div b:nth-child(3) {
-  border: 1px dashed #aaa;
+  border: 1px dashed var(--br-strong);
   background: none;
 }
 .center {
@@ -550,7 +544,7 @@ select,
 textarea {
   width: 100%;
   height: 48px;
-  background: white;
+  background: var(--bg-surface);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 12px 16px;
@@ -560,8 +554,8 @@ textarea {
 }
 select {
   appearance: none;
-  background: white url(images/icons/chevron-down.svg) no-repeat right 16px
-    center;
+  background: var(--bg-surface) url(images/icons/chevron-down.svg) no-repeat
+    right 16px center;
   padding-right: 42px;
 }
 textarea {
@@ -572,7 +566,7 @@ input:focus,
 textarea:focus,
 select:focus {
   border-color: var(--blue);
-  box-shadow: 0 0 0 2px #1065cf22;
+  box-shadow: 0 0 0 2px var(--br-focus);
 }
 label,
 legend {
@@ -694,7 +688,7 @@ legend {
 }
 .tabs button {
   padding: 12px 0;
-  border-bottom: 2px solid transparent;
+  border-bottom: 2px solid var(--bg-clear);
 }
 .tabs .active {
   color: var(--blue);
@@ -785,21 +779,21 @@ details[open] > div {
 }
 .steps {
   max-width: 490px;
-  background: white;
+  background: var(--bg-surface);
   padding: 12px 24px;
   border-radius: 60px;
 }
 .steps strong {
   border-radius: 50%;
   background: var(--blue);
-  color: white;
+  color: var(--fg-inverse);
   width: 30px;
   text-align: center;
   line-height: 30px;
 }
 .steps .dim {
-  background: #eee;
-  color: #555;
+  background: var(--bg-surface-muted);
+  color: var(--fg-secondary);
 }
 .steps i {
   flex: 1;
@@ -808,7 +802,7 @@ details[open] > div {
 }
 .choice {
   width: 100%;
-  background: white;
+  background: var(--bg-surface);
   justify-content: flex-start;
   border: 1px solid var(--line);
   text-align: left;
@@ -821,11 +815,11 @@ details[open] > div {
   height: 18px;
   flex: none;
   border-radius: 50%;
-  border: 1px solid #aaa;
+  border: 1px solid var(--br-strong);
 }
 .choice.chosen:before {
   border: 5px solid var(--blue);
-  background: white;
+  background: var(--bg-surface);
   width: 10px;
   height: 10px;
 }
@@ -846,7 +840,7 @@ details[open] > div {
 .mapbg {
   position: absolute;
   inset: 0;
-  background: #e6ece8 url(images/map.webp) center/cover;
+  background: var(--bg-surface-muted) url(images/map.webp) center/cover;
 }
 .points {
   position: relative;
@@ -859,17 +853,17 @@ details[open] > div {
   position: absolute;
   border-radius: 24px;
   padding: 8px 14px;
-  background: white;
-  box-shadow: 0 2px 12px #15141725;
+  background: var(--bg-surface);
+  box-shadow: 0 2px 12px var(--shadow-popover-color);
 }
 .terminal {
   border-radius: 6px;
-  background: #222;
-  color: white;
+  background: var(--bg-inverse);
+  color: var(--fg-inverse);
 }
 .pin.active {
   background: var(--blue);
-  color: white;
+  color: var(--fg-inverse);
 }
 .timeline {
   display: grid;
@@ -887,7 +881,7 @@ details[open] > div {
   color: var(--blue);
 }
 .error {
-  color: #aa301b;
+  color: var(--fg-danger);
 }
 .reviews {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -899,11 +893,11 @@ details[open] > div {
 }
 .stars,
 .rate.filled {
-  color: #ed9100;
+  color: var(--fg-rating);
 }
 .rate {
   font-size: 36px;
-  color: #ccc;
+  color: var(--br-strong);
   padding: 4px;
 }
 dialog {
@@ -918,7 +912,7 @@ dialog {
 dialog[open] {
 }
 dialog::backdrop {
-  background: #15141765;
+  background: var(--bg-overlay);
   backdrop-filter: blur(4px);
 }
 dialog h2 {
@@ -933,7 +927,7 @@ dialog h2 {
   width: 40px;
   text-align: center;
   border-radius: 50%;
-  background: white;
+  background: var(--bg-surface);
 }
 .zoom {
   width: fit-content;
@@ -957,8 +951,8 @@ dialog h2 {
   bottom: 110px;
   left: 50%;
   transform: translate(-50%, 12px);
-  background: #151417;
-  color: white;
+  background: var(--bg-inverse);
+  color: var(--fg-inverse);
   border-radius: 14px;
   padding: 14px 20px;
   opacity: 0;
@@ -1169,7 +1163,7 @@ dialog h2 {
     font-size: 24px;
     gap: 6px;
   }
-  .brand img {
+  .brand .brand-mark {
     width: 34px;
   }
   .actions .city {
@@ -1335,7 +1329,7 @@ dialog h2 {
     position: sticky;
     bottom: 0;
     z-index: 2;
-    background: white;
+    background: var(--bg-surface);
     padding: 8px 0;
   }
   .summary .sticky,
@@ -1348,8 +1342,8 @@ dialog h2 {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: white;
-    box-shadow: 0 -4px 18px #1514170d;
+    background: var(--bg-surface);
+    box-shadow: 0 -4px 18px var(--shadow-card-color);
     padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
     gap: 10px;
   }
@@ -1433,7 +1427,7 @@ dialog h2 {
   .brand {
     font-size: 20px;
   }
-  .brand img {
+  .brand .brand-mark {
     width: 28px;
   }
   .ico {
@@ -1603,7 +1597,7 @@ small a.blue,
   overflow-wrap: anywhere;
 }
 .stars {
-  color: #995500;
+  color: var(--fg-rating);
 }
 .choice,
 .pin,
@@ -1618,7 +1612,7 @@ small a.blue,
 .stack .error {
   border-radius: 12px;
   padding: 12px;
-  background: #fff2ee;
+  background: var(--bg-danger-subtle);
 }
 .timeline li {
   transition: color 0.3s;
@@ -1643,9 +1637,9 @@ small a.blue,
   left: 0;
   padding: 12px;
   width: 232px;
-  background: white;
+  background: var(--bg-surface);
   border-radius: 16px;
-  box-shadow: 0 12px 40px #16213420;
+  box-shadow: 0 12px 40px var(--shadow-popover-color);
   z-index: 8;
 }
 .subnav a {
@@ -1694,7 +1688,7 @@ small a.blue,
   }
 }
 #filters:has(input:invalid) input:invalid {
-  border-color: #a5301b;
+  border-color: var(--br-danger);
 }
 .delivery .blue {
   min-height: 32px;
@@ -1722,7 +1716,7 @@ small a.blue,
 #toast.undo button {
   padding: 5px 8px;
   text-decoration: underline;
-  color: white;
+  color: var(--fg-inverse);
 }
 @media (max-width: 640px) {
   .buy {

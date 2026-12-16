@@ -653,7 +653,7 @@ export function InformationPage({ route, arg = "", sent = false }) {
                 <span className="ui-chip">СДЭК</span>
                 <span className="ui-chip">Деловые Линии</span>
                 <span className="ui-chip">ПЭК</span>
-                <span className="ui-chip">Ozon</span>
+                <span className="ui-chip">Boxberry</span>
                 <span className="ui-chip">Почта России</span>
               </div>
               <p>
@@ -729,7 +729,7 @@ export function InformationPage({ route, arg = "", sent = false }) {
               <h2>Доставка в страны СНГ</h2>
               <p>Пока возим только по России.</p>
               <p>
-                Оплата картой, через СБП и SberPay работает с российскими
+                Оплата картой «Мир», через СБП и SberPay работает с российскими
                 банками. Когда начнём возить в Казахстан и Беларусь, напишем об
                 этом здесь.
               </p>

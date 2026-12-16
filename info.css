@@ -29,7 +29,7 @@
 }
 .info small {
   display: block;
-  color: #57575e;
+  color: var(--fg-secondary);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   margin-bottom: 12px;
@@ -46,7 +46,7 @@
   display: flex;
   align-items: stretch;
   overflow: hidden;
-  background: white;
+  background: var(--bg-surface);
   border-radius: 24px;
 }
 .info .i-cover > div,
@@ -62,7 +62,7 @@
 .info .i-cover p,
 .info .i-lead p {
   font-size: clamp(16px, 1.5vw, 20px);
-  color: #54545b;
+  color: var(--fg-secondary);
 }
 .info .i-cover > img[src],
 .info .i-lead > img[src] {
@@ -82,16 +82,16 @@
 }
 .info .i-tabs a {
   padding: 9px 15px;
-  border: 1px solid #e1e1e4;
-  background: white;
+  border: 1px solid var(--br-default);
+  background: var(--bg-surface);
   border-radius: 30px;
   font-size: 14px;
 }
 .info .i-tabs a:is(:hover, .sel),
 .info .i-toc button:hover {
-  color: #1065cf;
-  background: #eff6ff;
-  border-color: #1065cf;
+  color: var(--fg-accent);
+  background: var(--bg-accent-subtle);
+  border-color: var(--br-accent);
 }
 .info .i-blocks,
 .info .i-cards,
@@ -104,11 +104,11 @@
 .info .i-blocks > div {
   border-radius: 16px;
   padding: 24px;
-  background: #f6f6f7;
+  background: var(--bg-surface-subtle);
 }
 .info .i-blocks p {
   margin: 8px 0 0;
-  color: #57575e;
+  color: var(--fg-secondary);
 }
 .info .i-blocks b {
   font-size: 19px;
@@ -118,12 +118,12 @@
   grid-template-columns: repeat(4, 1fr);
 }
 .info .four > div {
-  background: white;
+  background: var(--bg-surface);
 }
 .info .facts,
 .info .i-notice {
   border-radius: 24px;
-  background: #f4efe6;
+  background: var(--bg-warm);
   padding: 24px;
 }
 .info .facts > div {
@@ -194,14 +194,14 @@
   text-align: left;
   padding: 10px;
   line-height: 1.4;
-  background: transparent;
+  background: var(--bg-clear);
 }
 .info .i-doc .i-tabs .sel {
-  background: #eff6ff;
+  background: var(--bg-accent-subtle);
 }
 .info .i-toc {
   border-radius: 20px;
-  background: white;
+  background: var(--bg-surface);
   display: grid;
   gap: 6px;
   position: sticky;
@@ -226,12 +226,12 @@
   aspect-ratio: 1.35;
 }
 .info .i-dark {
-  background: #1b2b4a;
-  color: white;
+  background: var(--bg-alert);
+  color: var(--fg-inverse);
 }
 .info #faq-query {
   width: min(720px, 100%);
-  background: #f5f5f5;
+  background: var(--bg-surface-muted);
 }
 .info .i-cover:has(#faq-query) {
   text-align: center;
@@ -242,7 +242,7 @@
 .info #contacts textarea {
   display: block;
   width: 100%;
-  border: 1px solid #dedee2;
+  border: 1px solid var(--br-default);
   padding: 14px;
   border-radius: 12px;
   resize: vertical;
@@ -253,7 +253,7 @@
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .info .i-card:hover {
-    box-shadow: 0 8px 24px #15141712;
+    box-shadow: 0 8px 24px var(--shadow-popover-color);
   }
 }
 @media (max-width: 1050px) {

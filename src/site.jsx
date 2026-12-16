@@ -165,6 +165,11 @@ let route = "",
   reviewFiles = [],
   stars = 0;
 const price = (id, size) =>
+  (size === 3
+    ? [11290, null, 10490, 12990][id]
+    : id === 3 && size === 2
+      ? 9490
+      : null) ??
   Math.round(
     (goods[id].price * [0.42, 1, 1.35, 2.1, 2.75][size]) /
       [0.42, 1, 1.35, 2.1, 2.75][goods[id].base] /
@@ -218,13 +223,24 @@ const brand = <Kit.Logo />,
           </div>
           <div>
             <b>По размеру</b>
-            {sizes.map((v) => link("search/" + v, v + " см"))}
+            {sizes
+              .slice(1)
+              .map((v) => link("search/" + v, v.replace("×", " × ") + " см"))}
+            {link("article/0", "Как выбрать размер →", "blue")}
           </div>
           <div>
             <b>По стилю</b>
-            {styles.map((v) => link("search/" + v, v))}
+            {[1, 2, 0, 3].map((i) => link("search/" + styles[i], styles[i]))}
           </div>
-          {link("catalog", pic("room0", "Ковры для гостиной"), "menu-image")}
+          {link(
+            "article/0",
+            <>
+              {pic("article", "Как выбрать размер")}
+              <strong>Не знаете размер?</strong>
+              <small>Проверьте его малярным скотчем за 10 минут.</small>
+            </>,
+            "menu-image",
+          )}
         </div>
       </div>
       {link("articles", "Статьи")}
@@ -405,7 +421,7 @@ function Footer() {
 }
 const crumbs = (s, parent = "") => (
   <div className="crumbs">
-    {link("", "Главная")} / {parent ? <>{parent} / </> : null}
+    {<>{link("", "Главная")} /</>} {parent ? <>{parent} / </> : null}
     {s}
   </div>
 );
@@ -645,39 +661,67 @@ const empty = (h, sub = "", cta = link("catalog", "В каталог", "primary"
   </Kit.StatusMessage>
 );
 function filterPanel(mobile = false) {
-  const range = (i, title) => (
-    <fieldset key={i}>
-      <legend>{title}</legend>
-      <div className="two">
-        {["от", "до"].map((ph, j) => (
-          <Kit.TextField
-            key={ph}
+  const range = (i, title) =>
+    i ? (
+      <label className="dimension-filter">
+        {title}
+        <span>
+          <input
             type="number"
-            min={0}
-            defaultValue={filters["f" + i + j] || ""}
-            name={"f" + i + j}
-            placeholder={ph}
-            aria-label={title + " " + ph}
+            min="0"
+            placeholder="—"
+            name={"f" + i + "0"}
+            defaultValue={filters["f" + i + "0"] || ""}
           />
-        ))}
-      </div>
-    </fieldset>
-  );
+          <span>см</span>
+        </span>
+      </label>
+    ) : (
+      <fieldset>
+        <legend>{title}</legend>
+        <div className="two">
+          {["от", "до"].map((ph, j) => (
+            <label className="price-filter" key={ph}>
+              <span>{ph}</span>
+              <input
+                type="number"
+                min={0}
+                defaultValue={filters["f0" + j] || ""}
+                name={"f0" + j}
+                placeholder={j ? "15 000" : "6 000"}
+                aria-label={title + " " + ph}
+              />
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    );
   return (
-    <form id="filters">
-      {mobile && (
-        <>
-          <h3>Фильтры</h3>
-          <Kit.Select
-            label="Сортировка"
-            name="sortFilter"
-            options={["По популярности", "Сначала дешевле", "Сначала дороже"]}
-            defaultValue={sort}
-          />
-        </>
-      )}
+    <form
+      id="filters"
+      onChange={
+        mobile
+          ? undefined
+          : (e) => {
+              if (e.target.type === "checkbox") e.currentTarget.requestSubmit();
+            }
+      }
+      onBlur={
+        mobile
+          ? undefined
+          : (e) => {
+              if (
+                e.target.type === "number" &&
+                e.target.value !== String(filters[e.target.name] || "") &&
+                !e.currentTarget.contains(e.relatedTarget)
+              )
+                e.currentTarget.requestSubmit();
+            }
+      }
+    >
+      {mobile && <h3>Фильтры</h3>}
       <div>
-        {range(0, "Цена")}
+        {range(0, mobile ? "Цена, ₽" : "Цена")}
         <div className="quick-prices">
           {["до 8 000 ₽", "8 000–11 000 ₽", "11 000–15 000 ₽"].map(
             (label, i) => (
@@ -687,6 +731,7 @@ function filterPanel(mobile = false) {
                   let f = e.currentTarget.form;
                   f.elements.f00.value = ["", 8000, 11000][i];
                   f.elements.f01.value = [8000, 11000, 15000][i];
+                  if (!mobile) f.requestSubmit();
                 }}
               >
                 {label}
@@ -698,20 +743,22 @@ function filterPanel(mobile = false) {
       <fieldset>
         <legend>Размер</legend>
         <div className="measure">
-          {range(2, "Длина, см")}
-          {range(1, "Ширина, см")}
+          {range(2, "Длина")}
+          {range(1, "Ширина")}
         </div>
         <div className="size-filters">
-          {sizes.map((size, i) => (
-            <label key={size}>
-              <input
-                type="checkbox"
-                name={"size" + i}
-                defaultChecked={!!filters["size" + i]}
-              />
-              {size}
-            </label>
-          ))}
+          {sizes.map((size, i) =>
+            i === 0 ? null : (
+              <label key={size}>
+                <input
+                  type="checkbox"
+                  name={"size" + i}
+                  defaultChecked={!!filters["size" + i]}
+                />
+                {size}
+              </label>
+            ),
+          )}
         </div>
       </fieldset>
       {[
@@ -721,12 +768,17 @@ function filterPanel(mobile = false) {
       ].map(([key, title, values]) => (
         <fieldset key={key}>
           <legend>{title}</legend>
-          {values.map((label, i) => (
+          {(key === "room"
+            ? [3, 1, 0, 2, 4]
+            : key === "style"
+              ? [1, 2, 0, 3]
+              : [0, 1]
+          ).map((i) => (
             <Kit.Checkbox
               key={i}
               name={key + i}
               defaultChecked={!!filters[key + i]}
-              label={label}
+              label={values[i]}
               count={
                 key === "room"
                   ? [180, 150, 70, 60, 40][i]
@@ -739,10 +791,12 @@ function filterPanel(mobile = false) {
         </fieldset>
       ))}
       <div className="flex">
-        <Kit.Button size="md" type="submit">
-          Показать ковры
-        </Kit.Button>
-        {btn("clear", <> {icon("undo")} Сбросить</>)}
+        {mobile && (
+          <Kit.Button size="md" type="submit">
+            Показать ковры
+          </Kit.Button>
+        )}
+        {btn("clear", <> {icon("reset")} Сбросить</>, "soft")}
       </div>
     </form>
   );
@@ -750,12 +804,14 @@ function filterPanel(mobile = false) {
 function queryParts() {
   let q = route === "search" ? arg.toLowerCase().replaceAll("ё", "е") : "",
     m = q.match(/(\d{2,3})\s*(?:х|x|×|на|\*)\s*(\d{2,3})/),
-    oval = /овал/.test(q);
+    oval = /овал/.test(q),
+    side = !m && q.match(/(?:^|\s)(\d{2,3})(?=\s|$)/)?.[1];
   return {
     size: m ? m[1] + "×" + m[2] : "",
     oval,
+    side,
     words: q
-      .replace(m?.[0] || "", "")
+      .replace(m?.[0] || side || "", "")
       .replace(/овал[а-я]*|ков[её]?р[а-я]*|см\b|светл[а-я]*/g, " ")
       .replace(/гостин[а-я]*/g, "гостин")
       .replace(/спальн[а-я]*/g, "спальн")
@@ -798,11 +854,12 @@ function results() {
       let variants = [g.base, ...sizes.map((_, i) => i)].filter((i) => {
         let [w, h] = sizes[i].split("×");
         return (
+          (!query.side || w === query.side || h === query.side) &&
           (!query.size || sizes[i] === query.size) &&
           (!query.oval || !filters.shape0 || filters.shape1) &&
           chosen("size", sizes, i) &&
-          ok(1, +w) &&
-          ok(2, +h) &&
+          (!filters.f10 || +w === +filters.f10) &&
+          (!filters.f20 || +h === +filters.f20) &&
           ok(0, price(g.id, i)) &&
           (!oval || (i < 4 && g.id !== 1))
         );
@@ -810,13 +867,18 @@ function results() {
       return [g, variants[0]];
     })
     .filter((x) => x[1] !== undefined);
+  const searchDemo =
+    route === "search" &&
+    /^ков[её]р\s+200$/i.test(arg.trim()) &&
+    !Object.values(filters).some(Boolean);
   const allVariants =
     items.length === goods.length &&
     !query.size &&
+    !query.side &&
     !oval &&
     !Object.values(filters).some(Boolean) &&
     (!arg || route === "search");
-  if (allVariants) {
+  if (allVariants || searchDemo) {
     // The Figma demo catalogue repeats four designs across the sample result set.
     const sequence = [
       [0, "rug0"],
@@ -836,9 +898,14 @@ function results() {
       [1, "weave"],
       [0, "rug0"],
     ];
-    items = Array.from({ length: 300 }, (_, i) => {
-      const [id, img] = sequence[i % sequence.length];
-      return [goods[id], goods[id].base, img];
+    const list = searchDemo
+      ? [0, 1, 2, 3, 4, 5, 2, 6, 8, 9, 2, 11, 12, 13, 8, 2].map(
+          (i) => sequence[i],
+        )
+      : sequence;
+    items = Array.from({ length: searchDemo ? 112 : 300 }, (_, i) => {
+      const [id, img] = list[i % list.length];
+      return [goods[id], searchDemo ? 1 : goods[id].base, img];
     });
   }
   if (sort)
@@ -924,9 +991,9 @@ function chips() {
   let labels = {
     f00: "Цена от",
     f01: "Цена до",
-    f10: "Ширина от",
+    f10: "Ширина",
     f11: "Ширина до",
-    f20: "Длина от",
+    f20: "Длина",
     f21: "Длина до",
   };
   let html = Object.entries(filters)
@@ -945,7 +1012,7 @@ function chips() {
               }[k.slice(0, -1)]?.[+k.at(-1)]}
           {icon("close")}
         </>,
-        "soft",
+        "primary",
       ),
     );
   return html.length ? (
@@ -969,8 +1036,8 @@ function plural(n) {
 function CatalogPage() {
   return (
     <>
-      {crumbs("Каталог")}
-      <h1>{route === "search" ? "Поиск «" + arg + "»" : "Каталог"}</h1>
+      {crumbs(route === "search" ? "Поиск" : "Каталог")}
+      <h1>{route === "search" ? "«" + arg + "»" : "Каталог"}</h1>
       {chips()}
       {btn("filter", <>{icon("filter")}Фильтры</>, "soft filter")}
       <div className="catalog">
@@ -1062,6 +1129,7 @@ function purchase() {
           {
             <Kit.SizeSelect
               {...{
+                wave: id === 3,
                 sizes,
                 prices: sizes.map((_, i) => money(price(id, i))),
                 index: size,
@@ -1071,9 +1139,14 @@ function purchase() {
           <label>Форма{choices("shape", shapes, shape)}</label>
         </div>
         <div className="buy">
+          <div className="sticky-product">
+            {pic("rug" + id, g.name)}
+            <b>{g.name}</b>
+          </div>
           <button type="button" className="selected-size" data-a="chooseSize">
             {sizes[size]} см · {shapes[shape]} <span>Изменить</span>
           </button>
+          <strong className="sticky-price">{money(p)}</strong>
           {sold ? (
             <b>Этот размер закончился</b>
           ) : (
@@ -1084,7 +1157,9 @@ function purchase() {
               ) ? (
                 <>В корзине {icon("arrow-right")}</>
               ) : (
-                "В корзину"
+                <>
+                  В корзину<span className="buy-amount"> · {money(p)}</span>
+                </>
               ),
               "primary",
             )
@@ -1115,7 +1190,7 @@ function purchase() {
                 {[
                   ["Материал", "100% полипропилен"],
                   ["Высота ворса", id === 1 ? "Безворсовый" : "12 мм"],
-                  ["Плотность", "600 000 точек/м²"],
+                  ["Плотность", "600 000 узлов/м²"],
                   ["Основа", "Джут и латекс"],
                   ["Страна", "Россия"],
                   ["Вес", wt + " кг"],
@@ -1141,7 +1216,8 @@ function purchase() {
                   <>
                     <b>Пункт выдачи · от 390 ₽</b>
                     <p>
-                      2–9 дней. Пункты СДЭК, Ozon и Почты России на одной карте.
+                      2–9 дней. Пункты СДЭК, Boxberry и Почты России на одной
+                      карте.
                     </p>
                   </>
                 )}
@@ -1276,7 +1352,7 @@ const line = (x, i, editable) => (
   <div className="item">
     {link(
       "product/" + x.id + "/" + x.size + "/" + x.shape,
-      pic(x.id === 3 ? "wave" : "rug" + x.id, goods[x.id].name),
+      pic("rug" + x.id, goods[x.id].name),
     )}
     <div>
       <h3>{goods[x.id].name}</h3>
@@ -1395,21 +1471,23 @@ function CartPage() {
     </>
   );
 }
+const rollLength = () =>
+  Math.max(...S.bag.map((x) => parseInt(sizes[x.size])), 0) + 5;
 const largeOrder = () => S.bag.some((x) => x.size >= 3),
-  carriers = ["СДЭК", "Ozon", "ПЭК", "Деловые Линии", "Почта России"],
+  carriers = ["СДЭК", "Boxberry", "ПЭК", "Деловые Линии", "Почта России"],
   rates = [690, 720, 790, 890, 950];
 function points() {
   return (
     S.city === "Москва"
       ? [
           ["СДЭК", "ул. Новый Арбат, д. 21", 450, "2–4 дня"],
-          ["Ozon", "Ленинградский пр-т, д. 36", 490, "3–5 дней"],
+          ["Boxberry", "Ленинградский пр-т, д. 36", 490, "3–5 дней"],
           ["Почта России", "ул. Мясницкая, д. 26", 390, "5–9 дней"],
           ["Деловые Линии", "Варшавское ш., д. 170", 620, "1–3 дня"],
         ]
       : [
           ["СДЭК", "Центральная ул., 14", 450, "2–4 дня"],
-          ["Ozon", "Садовая ул., 6", 490, "3–5 дней"],
+          ["Boxberry", "Садовая ул., 6", 490, "3–5 дней"],
           ["Почта России", "ул. Мира, 32", 390, "5–9 дней"],
           ["Деловые Линии", "Промышленная ул., 9", 620, "1–3 дня"],
         ]
@@ -1437,7 +1515,12 @@ function PickupPage() {
         .includes(query.trim().toLowerCase()),
   );
   const selected = shown.find((p) => p.i === point);
-  const select = (i) => setPoint(i);
+  const [zoom, adjust] = React.useState(1),
+    [more, expand] = React.useState(false);
+  const select = (i) => {
+    setPoint(i);
+    if (i === 3) expand(true);
+  };
   return (
     <>
       <div className="pickup-path">
@@ -1453,7 +1536,9 @@ function PickupPage() {
           <h1>Выбор пункта выдачи</h1>
           <small>
             {S.city} ·{" "}
-            {largeOrder() ? "Грузовой терминал" : "Пункты для всего заказа"}
+            {largeOrder()
+              ? "Грузовой терминал"
+              : "48 пунктов, куда помещается рулон " + rollLength() + " см"}
           </small>
         </div>
         <button className="soft" onClick={() => setList(!list)}>
@@ -1462,31 +1547,63 @@ function PickupPage() {
         </button>
       </div>
       <div className={"map" + (list ? " list-only" : "")}>
-        <div className="mapbg" hidden={list}>
-          {shown.map((p) => (
+        <div className="mapbg" hidden={list} style={{ "--scale": zoom }}>
+          <div className="map-layer">
+            {shown.some((p) => p.i === 0) && (
+              <span className="pin price-hint" aria-hidden="true">
+                {money(450)}
+              </span>
+            )}
+            {shown.map((p) => (
+              <button
+                key={p.i}
+                onClick={() => select(p.i)}
+                className={"pin " + (point === p.i ? "active" : "")}
+                style={{
+                  "--pin-x": [190, 130, 250, 60][p.i] + "px",
+                  "--pin-y": [50, 150, 190, 220][p.i] + "px",
+                  "--wide-x": [640, 550, 940, 1060][p.i] / 14.4 + "%",
+                  "--wide-y": [260, 100, 180, 520][p.i] + "px",
+                }}
+              >
+                {null}
+                {money(p.cost)}
+              </button>
+            ))}
+          </div>
+          <div className="zoom-map">
             <button
-              key={p.i}
-              onClick={() => select(p.i)}
-              className={
-                "pin " +
-                (p.i === 3 ? "terminal " : "") +
-                (point === p.i ? "active" : "")
-              }
-              style={{
-                top: [23, 45, 57, 69][p.i] + "%",
-                left: [18, 46, 76, 29][p.i] + "%",
-                "--desktop-x": [58, 77, 82, 60][p.i] + "%",
-              }}
+              aria-label="Увеличить масштаб"
+              disabled={zoom >= 1.5}
+              onClick={() => adjust((z) => z + 0.25)}
             >
-              {p.i === 3 ? "Т · " : ""}
-              {money(p.cost)}
+              {icon("plus")}
             </button>
-          ))}
+            <button
+              aria-label="Уменьшить масштаб"
+              disabled={zoom <= 1}
+              onClick={() => adjust((z) => z - 0.25)}
+            >
+              {icon("minus")}
+            </button>
+          </div>
+          <button
+            className="map-center"
+            aria-label="Показать выбранный пункт"
+            onClick={() => {
+              adjust(1);
+              document.querySelector(".mapbg .active")?.focus();
+            }}
+          >
+            {icon("location")}
+          </button>
         </div>
         <div className="points">
           <div className="pickup-intro">
             <h3>Пункты выдачи</h3>
-            <small>{S.city} · Пункты для всего заказа</small>
+            <small>
+              {S.city} · 48 пунктов, куда помещается рулон {rollLength()} см
+            </small>
           </div>
           {largeOrder() && (
             <p>
@@ -1494,13 +1611,16 @@ function PickupPage() {
               курьера.
             </p>
           )}
-          <Kit.TextField
-            name="pointSearch"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Улица, метро или индекс"
-            aria-label="Найти пункт выдачи"
-          />
+          <div className="point-search">
+            {icon("search")}
+            <Kit.TextField
+              name="pointSearch"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Улица, метро или индекс"
+              aria-label="Найти пункт выдачи"
+            />
+          </div>
           <div className="providers">
             {["Все", ...new Set(pts.map((p) => p.name))].map((name) => (
               <button
@@ -1517,18 +1637,29 @@ function PickupPage() {
               key={p.i}
               data-a={"point:" + p.i}
               onClick={() => select(p.i)}
-              className={"choice point " + (point === p.i ? "chosen" : "")}
+              className={
+                "choice point " +
+                (p.i === 3 && shown.length > 3 && !more && !list && point !== 3
+                  ? "point-extra "
+                  : "") +
+                (point === p.i ? "chosen" : "")
+              }
               state={point === p.i ? "selected" : ""}
             >
               <span>
                 {p.addr}
                 <small>
-                  {p.i === 3 ? "Терминал" : p.name} · {p.days}
+                  {p.name} · {p.days}
                 </small>
               </span>
               <b>{money(p.cost)}</b>
             </Kit.OptionCard>
           ))}
+          {shown.length > 3 && !more && !list && point !== 3 && (
+            <button className="point-more blue" onClick={() => expand(true)}>
+              Ещё 45 пунктов
+            </button>
+          )}
           {!shown.length && (
             <p id="noPoint">
               Подходящих пунктов нет. Измените запрос или выберите курьера.
@@ -1543,7 +1674,7 @@ function PickupPage() {
               data-point={selected?.i}
               disabled={!selected}
             >
-              Выбрать пункт {selected ? "· " + money(selected.cost) : ""}
+              Привезти сюда {selected ? "· " + money(selected.cost) : ""}
             </button>
           </div>
         </div>
@@ -1578,6 +1709,10 @@ function shipment() {
     company: courier ? carriers[j] : p?.name || "",
     cost: courier ? rates[j] : p?.cost || 0,
     lift: courier && c.lift ? 350 : 0,
+    displayAddress: courier
+      ? [c.street, c.flat && "кв. " + c.flat].filter(Boolean).join(", ") +
+        (c.lift && c.floor ? " · подъём на " + c.floor + " этаж" : "")
+      : p?.addr,
     address:
       S.city +
       ", " +
@@ -1659,7 +1794,7 @@ function summary(items, s, cta = null, order = false, terms = null) {
       {route === "checkout" ? (
         <small>
           {s.cost
-            ? "Оплата картой, через СБП или SberPay — на следующем шаге."
+            ? "Оплата картой «Мир», через СБП или SberPay — на следующем шаге."
             : "Чтобы перейти к оплате, выберите пункт выдачи — от него зависят цена и срок."}
         </small>
       ) : (
@@ -1710,6 +1845,18 @@ function CheckoutPage() {
           </>
         }
       </div>
+      <Kit.Checkbox
+        name="lift"
+        defaultChecked={!!c.lift}
+        label={
+          <>
+            <b>Поднять на этаж</b> + 350 ₽
+            <small>
+              Курьер занесёт ковёр в квартиру. Цену считает перевозчик по этажу.
+            </small>
+          </>
+        }
+      />
       <h3>Перевозчик</h3>
       <small>
         Цены и сроки — от перевозчиков прямо сейчас. Сумма с доставкой
@@ -1720,7 +1867,7 @@ function CheckoutPage() {
           <button type="button" key={name} disabled className="choice">
             <span>
               {name}
-              <small>Заказ не проходит по габаритам</small>
+              <small>Курьером не возит рулон {rollLength()} см</small>
             </span>
             Недоступно
           </button>
@@ -1749,26 +1896,6 @@ function CheckoutPage() {
           )
         ),
       )}
-      <label className="tick">
-        <input name="lift" type="checkbox" defaultChecked={c.lift} />
-        Поднять на этаж · +350 ₽
-      </label>
-      {c.lift ? (
-        <label>
-          Лифт
-          {choices(
-            "liftType",
-            ["Пассажирский", "Грузовой", "Нет лифта"],
-            c.liftType,
-          )}
-        </label>
-      ) : (
-        <small>Без подъёма курьер доставит заказ до подъезда.</small>
-      )}
-      <label>
-        Время доставки
-        {choices("slot", ["10:00–14:00", "14:00–18:00", "18:00–22:00"], c.slot)}
-      </label>
     </>
   );
   let pick = (
@@ -1781,7 +1908,7 @@ function CheckoutPage() {
         <div className="pickup-card">
           <img src="images/map.webp" alt="" />
           <div>
-            <b>{s.address}</b>
+            <b>{s.displayAddress || s.address}</b>
             <small>
               {s.company} · {money(s.cost)} · {s.days}
             </small>
@@ -1790,7 +1917,10 @@ function CheckoutPage() {
         </div>
       ) : (
         <>
-          <small>Показаны пункты, которые примут весь заказ.</small>
+          <small>
+            На карте — пункты, куда помещается рулон {rollLength()} см. У
+            каждого своя цена и срок.
+          </small>
           <div className="pickup-card empty-pick">
             {icon("pin")}
             <div>
@@ -1886,7 +2016,9 @@ function CheckoutPage() {
           s.cost ? (
             <button className="primary">Перейти к оплате</button>
           ) : (
-            link("pickup", "Выбрать пункт выдачи", "primary")
+            <button className="primary" disabled>
+              Перейти к оплате
+            </button>
           ),
         )}
       </form>
@@ -1956,57 +2088,45 @@ function PaymentPage({ order: o }) {
       </div>
       <div className="split">
         <div className="stack">
-          {wrap(
-            pending ? (
+          {pending ? (
+            wrap(
               <>
                 <h3 role="status">Проверяем платёж по заказу № {o.id}</h3>
                 <p>
                   Дождитесь ответа банка. Повторно платить не нужно. Резерв
                   сохраняется до ответа.
                 </p>
-              </>
-            ) : (
-              <>
-                <h3>Заказ № {o.id} ожидает оплаты</h3>
-                {row("До конца резерва", <span id="timer"></span>)}
-                <small>На оплату — 2 часа с момента оформления заказа.</small>
-              </>
-            ),
+              </>,
+            )
+          ) : (
+            <span id="timer" hidden />
           )}
           {wrap(
             <>
               {row(
-                "Доставка и получатель",
+                <>{icon("check")}Доставка и получатель</>,
                 pending ? "" : btn("editOrder", "Изменить", "blue"),
               )}
-              <p>
+              {checkout.edit === o.id && checkout.first && (
+                <p>
+                  {checkout.first +
+                    " " +
+                    checkout.last +
+                    " · " +
+                    checkout.phone +
+                    (checkout.email ? " · " + checkout.email : "")}
+                </p>
+              )}
+              <small>
                 {s.company +
                   (s.courier ? ", курьер" : ", пункт выдачи") +
                   " · " +
-                  s.address +
+                  (s.displayAddress || s.address) +
                   " · " +
-                  s.days +
-                  " " +
-                  s.slot +
-                  (s.lift ? " · " + (s.elevator || "") : "")}
-                {checkout.edit === o.id && checkout.first ? (
-                  <>
-                    <br />
-                    {checkout.first +
-                      " " +
-                      checkout.last +
-                      " · " +
-                      checkout.phone +
-                      (checkout.email ? " · " + checkout.email : "")}
-                  </>
-                ) : (
-                  <>
-                    <br />
-                    Данные получателя скрыты
-                  </>
-                )}
-              </p>
+                  s.days}
+              </small>
             </>,
+            "recipient",
           )}
           {pending
             ? ""
@@ -2014,9 +2134,14 @@ function PaymentPage({ order: o }) {
                 <>
                   <h3>Способ оплаты</h3>
                   {o.state === "failed" ? (
-                    <p className="error" role="alert" tabIndex="-1">
-                      Банк отклонил платёж. Деньги не списаны. Попробуйте ещё
-                      раз или выберите другой способ — заказ мы сохранили.
+                    <p
+                      className="error payment-error"
+                      role="alert"
+                      tabIndex="-1"
+                    >
+                      <b>{icon("info")} Оплата не прошла</b>Банк отклонил
+                      платёж. Деньги не списаны. Попробуйте ещё раз или выберите
+                      другой способ — заказ мы сохранили.
                     </p>
                   ) : o.state === "cancel" ? (
                     <p>Вы отменили оплату. Заказ сохранён.</p>
@@ -2031,7 +2156,7 @@ function PaymentPage({ order: o }) {
                         <small>
                           {
                             [
-                              "На защищённой странице банка",
+                              "Только карты «Мир»",
                               "Через приложение вашего банка, без ввода карты",
                               "Если у вас есть СберБанк Онлайн",
                             ][i]
@@ -2059,14 +2184,15 @@ function PaymentPage({ order: o }) {
               ? "Проверить статус"
               : o.state === "waiting"
                 ? "Оплатить " + money(total(o.items) + s.cost + s.lift)
-                : "Повторить оплату",
+                : "Оплатить ещё раз · " +
+                  money(total(o.items) + s.cost + s.lift),
             "primary",
           ),
           false,
           <small>
-            Оплачивая заказ, вы принимаете {link("offer", "оферту", "blue")}.
-            <br />
-            {link("privacy", "Обработка персональных данных", "blue")}
+            Оплачивая заказ, вы принимаете условия{" "}
+            {link("offer", "публичной оферты", "blue")} и соглашаетесь на{" "}
+            {link("privacy", "обработку персональных данных", "blue")}.
           </small>,
         )}
       </div>
@@ -2102,22 +2228,16 @@ function OrderDetails({ order: o, tracking = false, labels = [] }) {
     <section className="panel order-card">
       <h3>Состав заказа</h3>
       {!tracking && (
-        <div className="row">
-          <div>
-            <small>Номер заказа</small>
-            <b>№ {o.id}</b>
-          </div>
-          <div>
-            <small>Дата заказа</small>
-            <b>{orderDate(o.created)}</b>
-          </div>
+        <div className="order-meta">
+          {row("Номер заказа", "№ " + o.id)}
+          {row("Дата заказа", orderDate(o.created))}
         </div>
       )}
       {o.items.map((x, i) => (
-        <div className="item" key={i}>
+        <div className="item order-product" key={i}>
           {link(
             "product/" + [x.id, x.size, x.shape].join("/"),
-            pic(x.id === 3 ? "wave" : "rug" + x.id, goods[x.id].name),
+            pic("rug" + x.id, goods[x.id].name),
           )}
           <div>
             <h3>{goods[x.id].name}</h3>
@@ -2137,7 +2257,10 @@ function OrderDetails({ order: o, tracking = false, labels = [] }) {
       )}
       {row(
         "Адрес",
-        s.company + ", " + s.address + (s.courier ? " · " + s.slot : ""),
+        (s.courier ? "" : "Пункт ") +
+          s.company +
+          ", " +
+          (s.displayAddress || s.address),
       )}
       {tracking ? (
         row("Статус заказа", labels[o.stage])
@@ -2200,12 +2323,15 @@ function LookupPage() {
             />
           }
           <h1>Где мой заказ?</h1>
-          <p>
+          <p className="lookup-missing">
+            Введите номер заказа и телефон, который указывали при оформлении.
+            Входить на сайт не нужно.
+          </p>
+          <p className="lookup-normal">
             Укажите номер заказа и телефон. Пришлём код подтверждения в СМС. По
             ссылке из письма заказ откроется сразу.
           </p>
           <form id="lookup" className="stack">
-            <Region id="lookup-error" />
             {
               <>
                 {input(
@@ -2220,9 +2346,13 @@ function LookupPage() {
                 {phone()}
               </>
             }
-            <button className="primary">Получить код</button>
+            <Region id="lookup-error" />
+            <button className="primary">
+              <span className="lookup-normal">Получить код</span>
+              <span className="lookup-missing">Найти заказ</span>
+            </button>
           </form>
-          <small>
+          <small className="lookup-normal">
             Номер заказа и ссылка на отслеживание — в письме-подтверждении.
           </small>
           {demoMode && S.orders.length ? (
@@ -2304,7 +2434,7 @@ function TrackingPage({ order: o }) {
         <div className="stack">
           {wrap(
             <>
-              <div className="row">
+              <div className="row tracking-meta">
                 <div>
                   <small>Номер заказа</small>
                   <h3>№ {o.id}</h3>
@@ -2321,8 +2451,8 @@ function TrackingPage({ order: o }) {
               {
                 <Kit.OrderTimeline
                   {...{
-                    items: labels,
-                    status: o.stage,
+                    items: [0, 2, 3, 4, 6].map((i) => labels[i]),
+                    status: [0, 0, 1, 2, 3, 3, 4][o.stage],
                   }}
                 />
               }
@@ -2352,23 +2482,51 @@ function TrackingPage({ order: o }) {
                 "Трек-номер появится после отправки"
               ) : (
                 <>
-                  {row("Трек-номер", String(1529384756 + o.id - 28471))}
+                  {row(
+                    "Трек-номер",
+                    <button
+                      type="button"
+                      className="copy-track"
+                      onClick={() =>
+                        navigator.clipboard
+                          .writeText(String(1529384756 + o.id - 28471))
+                          .catch(() => {})
+                      }
+                    >
+                      {1529384756 + o.id - 28471}
+                      {icon("copy")}
+                    </button>,
+                  )}
                   {o.stage === 6
                     ? row("Получен", orderDate(o.updated || o.created))
                     : row("Ожидаемая дата", arrival(s.days, o.created))}
                   {o.stage === 5
                     ? s.courier
-                      ? "Курьер приедет с " + s.slot
+                      ? labels[5]
                       : "Пн–Сб 10:00–20:00 · Хранение 7 дней"
                     : ""}
                 </>
               )}
+              {!o.split &&
+                o.stage >= 3 &&
+                o.stage < 6 &&
+                s.company === "СДЭК" && (
+                  <a
+                    href="https://www.cdek.ru/ru/tracking/"
+                    className="primary track-link"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Отследить на сайте СДЭК
+                  </a>
+                )}
               {splitOrder(o)}
               {o.issue ? <p className="error">{o.issue}</p> : ""}
             </>,
           )}
           {wrap(
             <>
+              {icon("chat")}
               <div>
                 <b>Возникли вопросы по заказу?</b>
                 <small>Ответим в течение дня</small>
@@ -2385,10 +2543,9 @@ function TrackingPage({ order: o }) {
                     Пришлите фото и пару слов — по таким отзывам выбирают
                     следующие покупатели.
                   </p>
-                  {link("review-new/" + o.id, "Оставить отзыв", "primary")}{" "}
-                  {link("return-request/" + o.id, "Обмен и возврат", "soft")}{" "}
-                  {link("contacts", "Сообщить о проблеме", "blue")}
+                  {link("review-new/" + o.id, "Оставить отзыв", "primary")}
                 </>,
+                "received-call",
               )
             : ""}
         </div>
@@ -2501,8 +2658,7 @@ function reviewGrid(id, limit = 30) {
                   sizes[
                     route === "product" && r === demos[0] ? 3 : r.size
                   ].replace("×", " × ") +
-                  " см · " +
-                  shapes[r.shape].toLowerCase(),
+                  " см · покупка подтверждена",
                 "blue",
               )}
               {null}
@@ -2519,6 +2675,29 @@ function reviewGrid(id, limit = 30) {
         ? btn("clearReview", "Сбросить фильтры")
         : link("lookup", "Найти мой заказ", "soft"),
     )
+  );
+}
+function FilteredPhoto({ review: r }) {
+  const title = goods[r.id].name;
+  return (
+    <>
+      <h2>Отзывы о ковре «{title}»</h2>
+      <p>Все размеры · Одна расцветка</p>
+      {link("reviews", "Все отзывы", "blue")}
+      <img src={r.images[0]} alt={title} />
+      <div>
+        <Kit.RatingStars size="sm" value={r.stars} />
+        {r.author}
+      </div>
+      {link(
+        "product/" + r.id + "/" + r.size,
+        <>
+          {title} · {sizes[r.size].replace("×", " × ")} см {icon("arrow-right")}
+        </>,
+        "blue",
+      )}
+      <small>{shapes[r.shape]} · Покупка подтверждена</small>
+    </>
   );
 }
 function ReviewsPage() {
@@ -2538,8 +2717,9 @@ function ReviewsPage() {
             </small>
           </div>
           <p>
-            Оценки покупателей Ghazali. В рейтинг входят только подтверждённые
-            покупки. Размер и форма указаны для каждого ковра.
+            Отзывы оставляют только покупатели — по личной ссылке из письма или
+            с открытки в посылке. Публикуем все, и с низкой оценкой тоже:
+            убираем только личные данные и ссылки.
           </p>
           <div className="flex">
             {arg
@@ -2574,11 +2754,6 @@ function ReviewsPage() {
             </button>
           )}
           {demoMode && link("lookup", "Оставить отзыв о заказе", "soft")}
-          <Kit.Note>
-            <b>Отзывы с других площадок</b>
-            <small>Отдельно от рейтинга Ghazali</small>
-            {<span>Смотреть на площадке ↗</span>}
-          </Kit.Note>
         </>,
       )}
     </>
@@ -2597,7 +2772,7 @@ function ReviewPage({ order: o }) {
     <>
       <h1>Как ковёр выглядит у вас дома</h1>
       <div className="review-item">
-        {pic(x.id === 3 ? "wave" : "rug" + x.id, goods[x.id].name)}
+        {pic(x.id === 3 ? "hero" : "rug" + x.id, goods[x.id].name)}
         <div>
           <b>{goods[x.id].name}</b>
           <small>
@@ -2633,45 +2808,26 @@ function ReviewPage({ order: o }) {
               }}
             />
           }
-          <small>
-            Для отзыва достаточно оценки. Остальные поля заполняйте по желанию.
-          </small>
-          <label>
-            Где вы постелили ковёр?
-            {choices("room", ["Выберите комнату", ...rooms, "Другое"], 0)}
-          </label>
-          <label>
-            Как выглядит цвет в сравнении с фото?
-            {choices(
-              "color",
-              [
-                "Выберите ответ",
-                "Совпадает",
-                "Светлее",
-                "Темнее",
-                "Другой оттенок",
-              ],
-              0,
-            )}
-          </label>
+          <small id="score-caption">{stars === 4 ? "Хорошо" : ""}</small>
           <div>
             <b>Фотографии ковра в комнате</b>
-            <p>До 5 фотографий. При дневном свете цвет ковра виден точнее.</p>
+            <p>
+              Снимите при дневном свете так, чтобы был виден весь ковёр и
+              немного комнаты. До 5 фото.
+            </p>
           </div>
-          <label className="ui-upload">
-            {icon("plus")} Добавить фото
-            <input
-              type="file"
-              name="photos"
-              accept="image/jpeg,image/png,image/webp"
-              multiple
-            />
-          </label>
-          <Region id="previews" className="flex"></Region>
-          <label className="tick">
-            <input type="checkbox" name="publicPhoto" />
-            Можно показать фото на сайте
-          </label>
+          <div className="review-photos">
+            <Region id="previews" className="flex" />
+            <label className="ui-upload">
+              {icon("plus")} Добавить фото
+              <input
+                type="file"
+                name="photos"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+              />
+            </label>
+          </div>
           <label>
             Расскажите о ковре
             <textarea
@@ -2690,10 +2846,10 @@ function ReviewPage({ order: o }) {
           {input("author", "Как подписать отзыв", "", "text", {
             placeholder: "Анна, Казань",
           })}
-          <label className="tick">
-            <input type="checkbox" name="anon" />
-            Скрыть моё имя
-          </label>
+          <Kit.Checkbox
+            name="publicPhoto"
+            label="Можно показать фото на сайте"
+          />
           <button className="primary">Отправить отзыв</button>
           <small>
             Проверим и опубликуем в течение рабочего дня. Публикуем все отзывы,
@@ -3057,14 +3213,59 @@ function navigate() {
 }
 window.addEventListener("hashchange", navigate);
 let zoomImages = [];
+function ZoomPhoto({ src, index }) {
+  const [level, setLevel] = React.useState(100);
+  return (
+    <div className="zoom-viewport">
+      <img
+        src={src}
+        alt={"Фото " + (index + 1)}
+        style={{ transform: "scale(" + level / 100 + ")" }}
+        className={level > 100 ? "magnified" : ""}
+        onClick={() => setLevel(level === 100 ? 175 : 100)}
+      />
+      <div className="zoom-actions">
+        <button
+          aria-label="Уменьшить"
+          disabled={level <= 50}
+          onClick={() => setLevel(level - 25)}
+        >
+          {icon("minus")}
+        </button>
+        <button onClick={() => setLevel(100)}>{level}%</button>
+        <button
+          aria-label="Увеличить"
+          disabled={level >= 300}
+          onClick={() => setLevel(level + 25)}
+        >
+          {icon("plus")}
+        </button>
+      </div>
+    </div>
+  );
+}
 function zoom(i) {
   slide = (i + zoomImages.length) % zoomImages.length;
   pop(
     <>
-      <img src={zoomImages[slide]} alt={"Фото " + (slide + 1)} />
-      <div className="flex">
-        {btn("prev", icon("arrow-left"))} {slide + 1} из {zoomImages.length}{" "}
-        {btn("next", icon("arrow-right"))}
+      <h2>
+        {route === "product" ? goods[product.id].name : "Отзывы покупателей"}
+      </h2>
+      <ZoomPhoto key={slide} src={zoomImages[slide]} index={slide} />
+      <small>
+        {slide + 1} / {zoomImages.length}
+      </small>
+      <div className="zoom-strip">
+        {zoomImages.map((src, i) => (
+          <button
+            type="button"
+            key={i}
+            aria-pressed={slide === i}
+            onClick={() => zoom(i)}
+          >
+            <img src={src} alt={"Фото " + (i + 1)} />
+          </button>
+        ))}
       </div>
     </>,
     "zoom",
@@ -3119,12 +3320,25 @@ document.addEventListener("click", (e) => {
     case "city":
       pop(
         <>
-          <h2>Ваш город</h2>
+          <h2>Выберите город</h2>
           <form id="city" className="stack">
-            {input("city", "Город", S.city, "text", {
-              ...required,
-              list: "cities",
-            })}
+            <div className="point-search">
+              {icon("search")}
+              {input("city", null, "", "text", {
+                placeholder: "Город или населённый пункт",
+                "aria-label": "Город или населённый пункт",
+                onInput: (e) => {
+                  for (const n of e.target.form.querySelectorAll(
+                    ".cities button",
+                  ))
+                    n.hidden = !n.textContent
+                      .toLowerCase()
+                      .includes(e.target.value.toLowerCase());
+                },
+                ...required,
+                list: "cities",
+              })}
+            </div>
             <datalist id="cities">
               <option>Москва</option>
               <option>Санкт-Петербург</option>
@@ -3136,20 +3350,35 @@ document.addEventListener("click", (e) => {
               {[
                 "Москва",
                 "Санкт-Петербург",
-                "Казань",
-                "Уфа",
-                "Самара",
-                "Тула",
-                "Екатеринбург",
-                "Краснодар",
                 "Новосибирск",
-              ].map((v) => btn("presetCity", v, "blue"))}
+                "Екатеринбург",
+                "Казань",
+                "Нижний Новгород",
+                "Краснодар",
+                "Самара",
+              ].map((v) => (
+                <button
+                  type="button"
+                  key={v}
+                  data-a="presetCity"
+                  aria-pressed={S.city === v}
+                >
+                  {v}
+                  {S.city === v && icon("check")}
+                </button>
+              ))}
             </div>
-            <small>По городу показываем цену и сроки доставки.</small>
+            <small>
+              По городу показываем цену и срок доставки. Изменить можно в любой
+              момент — <span className="city-wide">в шапке сайта.</span>
+              <span className="city-small">в меню ☰.</span>
+            </small>
             <button className="primary">Сохранить</button>
           </form>
         </>,
+        "city-select",
       );
+      modal.querySelector("input").focus();
       break;
     case "search":
       pop(<SearchPanel />, "search-sheet");
@@ -3247,7 +3476,7 @@ document.addEventListener("click", (e) => {
       remember();
       break;
     case "filter":
-      pop(filterPanel(true));
+      pop(filterPanel(true), "filter-sheet");
       break;
     case "drop":
       delete filters[val];
@@ -3269,6 +3498,10 @@ document.addEventListener("click", (e) => {
       zoom(i);
       break;
     case "light":
+      if (route === "reviews" && arg) {
+        pop(<FilteredPhoto review={shown[i]} />, "review-modal");
+        break;
+      }
       zoomImages =
         route === "reviews" && demos.includes(shown[i])
           ? [
@@ -3527,6 +3760,7 @@ document.addEventListener("click", (e) => {
       break;
     case "star":
       stars = i;
+      $("#score-caption").textContent = i === 4 ? "Хорошо" : "";
       $$(".rate").forEach((z, j) => z.classList.toggle("filled", j < i));
       break;
     case "removePic":
@@ -3584,6 +3818,8 @@ function showCode(i) {
       </p>
       <form className="stack" id="code" data-id={i}>
         {input("code", "Код из СМС", "", "text", {
+          placeholder: "—   —   —   —",
+          maxLength: 4,
           required: true,
           inputMode: "numeric",
         })}
@@ -3592,7 +3828,9 @@ function showCode(i) {
         {btn("close", "Изменить телефон", "blue")}
       </form>
     </>,
+    "code-modal",
   );
+  modal.querySelector("input").focus();
 }
 function previews() {
   if ($("#previews"))
@@ -3693,7 +3931,9 @@ document.addEventListener("submit", (e) => {
         <div role="alert" className="error">
           {msg === "Заказ не найден" ? (
             <>
-              <b>{msg}</b>
+              <b>
+                {icon("info")} {msg}
+              </b>
               <p>
                 Проверьте номер в письме-подтверждении и телефон, который
                 указывали при оформлении.
@@ -3766,9 +4006,8 @@ document.addEventListener("submit", (e) => {
         item: itemIndex,
         order: o.id,
         stars,
-        room: +d.room - 1,
-        color: d.color,
-        author: d.anon || !d.author ? "Покупатель" : d.author,
+        room: goods[o.items[itemIndex].id].rooms[0],
+        author: !d.author ? "Покупатель" : d.author,
         text: d.text,
         images: d.publicPhoto ? reviewFiles : [],
       });
@@ -3822,7 +4061,7 @@ window.addEventListener(
     if (pane)
       pane.classList.toggle(
         "scrolled",
-        pane.querySelector(".two").getBoundingClientRect().bottom + 80 < 0,
+        pane.querySelector(".dimensions").getBoundingClientRect().bottom < 0,
       );
   },
   {
@@ -3842,7 +4081,6 @@ function MenuPanel() {
   );
   return (
     <div className="mobile-nav">
-      {brand}
       {btn("search", <>{icon("search")}Поиск по коврам</>, "open-search")}
       <div className="row">
         {icon("pin")}Ваш город: {S.city}
@@ -3885,7 +4123,7 @@ function SearchPanel() {
     .replace(/ков[её]р/g, "")
     .trim();
   const dims = sizes.filter(
-    (s) => term && s.includes(term.replace(/\s/g, "").replace(/[xх]/g, "×")),
+    (s) => term && s.startsWith(term.replace(/\s/g, "").replace(/[xх]/g, "×")),
   );
   const matched = goods.filter(
     (g) =>
@@ -3899,7 +4137,7 @@ function SearchPanel() {
       ].some((t) => t.toLowerCase().includes(term)),
   );
   const hints = (dims.length ? dims : sizes.slice(1)).map(
-    (x) => "Ковёр " + x.replace("×", " × "),
+    (x) => "ковёр " + x.replace("×", " × "),
   );
   const proposals =
     term && !dims.length
@@ -3955,7 +4193,8 @@ function SearchPanel() {
           {dims.length
             ? dims.map((t) => (
                 <a key={t} href={href(t)}>
-                  Ковры {t}
+                  Ковры {t.replace("×", " × ")}{" "}
+                  {t === "200×300" ? "· 64" : t === "200×400" ? "· 48" : ""}
                 </a>
               ))
             : rooms.slice(0, 4).map((r, i) => link("catalog/" + i, r))}
@@ -3963,7 +4202,10 @@ function SearchPanel() {
         <div>
           <small>КОВРЫ</small>
           <div className="preview-products">
-            {matched.slice(0, 3).map((g) => {
+            {(term === "200"
+              ? [goods[3], goods[2], goods[0]]
+              : matched.slice(0, 3)
+            ).map((g) => {
               const i = dims.length ? sizes.indexOf(dims[0]) : g.base;
               return (
                 <a key={g.id} href={"#product/" + g.id + "/" + i}>
@@ -3976,7 +4218,10 @@ function SearchPanel() {
             })}
           </div>
           <button form="search" className="blue" type="submit">
-            Показать все результаты {icon("arrow-right")}
+            {term === "200"
+              ? "Показать все 112 ковров"
+              : "Показать все результаты"}{" "}
+            {icon("arrow-right")}
           </button>
         </div>
       </div>

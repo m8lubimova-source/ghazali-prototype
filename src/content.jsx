@@ -72,7 +72,11 @@ export function InformationPage({ route, arg = "", sent = false }) {
     <div className={"i-toc " + cls}>
       <small>{route === "faq" ? "РАЗДЕЛЫ" : "СОДЕРЖАНИЕ"}</small>
       {arr.map(([k], i) => (
-        <button type="button" data-jump={i}>
+        <button
+          type="button"
+          data-jump={i}
+          aria-current={i === 0 ? "location" : undefined}
+        >
           {k}
         </button>
       ))}
@@ -721,7 +725,7 @@ export function InformationPage({ route, arg = "", sent = false }) {
                 </div>
                 <div>
                   <b>Сертификат соответствия</b>
-                  <p>Скачать сертификат</p>
+                  <p className="blue">Скачать сертификат</p>
                 </div>
               </div>
             </section>
@@ -927,7 +931,10 @@ export function InformationPage({ route, arg = "", sent = false }) {
                 ></textarea>
               </label>
               <label className="tick">
-                <input type="checkbox" required />{" "}
+                <span className="check-box">
+                  <input type="checkbox" required />
+                  {icon("check")}
+                </span>
                 <span>
                   Согласен на {blue("consent", "обработку персональных данных")}
                 </span>
@@ -1149,6 +1156,10 @@ export function InformationPage({ route, arg = "", sent = false }) {
 document.addEventListener("click", (e) => {
   const target = e.target.closest(".info [data-jump]");
   if (!target) return;
+  target.parentElement
+    .querySelector("[aria-current]")
+    ?.removeAttribute("aria-current");
+  target.setAttribute("aria-current", "location");
   const q = document.querySelector("#faq-query");
   if (q) {
     q.value = "";

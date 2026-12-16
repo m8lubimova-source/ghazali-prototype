@@ -421,8 +421,8 @@ function Footer() {
 }
 const crumbs = (s, parent = "") => (
   <div className="crumbs">
-    {<>{link("", "Главная")} /</>} {parent ? <>{parent} / </> : null}
-    {s}
+    {link("", "Главная")} / {parent ? <>{parent} / </> : null}
+    <span>{s}</span>
   </div>
 );
 function fav(id, size = product?.size, shape = product?.shape) {
@@ -661,6 +661,11 @@ const empty = (h, sub = "", cta = link("catalog", "В каталог", "primary"
   </Kit.StatusMessage>
 );
 function filterPanel(mobile = false) {
+  return <FilterPanel key={JSON.stringify(filters)} mobile={mobile} />;
+}
+function FilterPanel({ mobile }) {
+  const [draft, update] = React.useState(filters);
+  const amount = mobile ? catalogueItems(draft).items.length : 0;
   const range = (i, title) =>
     i ? (
       <label className="dimension-filter">
@@ -699,9 +704,15 @@ function filterPanel(mobile = false) {
   return (
     <form
       id="filters"
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && e.target.type === "number") {
+          e.preventDefault();
+          e.currentTarget.requestSubmit();
+        }
+      }}
       onChange={
         mobile
-          ? undefined
+          ? (e) => update(Object.fromEntries(new FormData(e.currentTarget)))
           : (e) => {
               if (e.target.type === "checkbox") e.currentTarget.requestSubmit();
             }
@@ -719,7 +730,11 @@ function filterPanel(mobile = false) {
             }
       }
     >
-      {mobile && <h3>Фильтры</h3>}
+      {mobile && (
+        <h3 tabIndex={-1} autoFocus>
+          Фильтры
+        </h3>
+      )}
       <div>
         {range(0, mobile ? "Цена, ₽" : "Цена")}
         <div className="quick-prices">
@@ -793,7 +808,7 @@ function filterPanel(mobile = false) {
       <div className="flex">
         {mobile && (
           <Kit.Button size="md" type="submit">
-            Показать ковры
+            Показать {amount} {plural(amount)}
           </Kit.Button>
         )}
         {btn("clear", <> {icon("reset")} Сбросить</>, "soft")}
@@ -822,7 +837,7 @@ function queryParts() {
 let currentPage = 1;
 let favOrder = "new";
 let expanded = false;
-function results() {
+function catalogueItems(filters) {
   let query = queryParts(),
     oval = query.oval || !!(filters.shape1 && !filters.shape0);
   let chosen = (k, arr, i) =>
@@ -867,57 +882,100 @@ function results() {
       return [g, variants[0]];
     })
     .filter((x) => x[1] !== undefined);
+  // The prototype uses the four designs and room photos supplied in Figma.
+  const unfiltered = !Object.values(filters).some(Boolean);
   const searchDemo =
-    route === "search" &&
-    /^ков[её]р\s+200$/i.test(arg.trim()) &&
-    !Object.values(filters).some(Boolean);
+    route === "search" && /^ков[её]р\s+200$/i.test(arg.trim()) && unfiltered;
   const allVariants =
     items.length === goods.length &&
     !query.size &&
     !query.side &&
     !oval &&
-    !Object.values(filters).some(Boolean) &&
+    unfiltered &&
     (!arg || route === "search");
+  const sequence = [
+    [0, "rug0"],
+    [3, "wave"],
+    [2, "current"],
+    [2, "rug2"],
+    [1, "rug1"],
+    [3, "wave"],
+    [1, "weave"],
+    [0, "soft"],
+    [2, "rug2"],
+    [0, "rug0"],
+    [1, "rug1"],
+    [0, "soft"],
+    [1, "weave"],
+    [2, "current"],
+    [1, "weave"],
+    [0, "rug0"],
+    [3, "rug3", 2],
+    [3, "hero", 3],
+    [0, "room0", 2],
+    [1, "weave", 3],
+    [2, "rug2", 2],
+    [2, "room1", 3],
+    [3, "bedroom", 3],
+    [1, "rug1", 2],
+  ];
+
   if (allVariants || searchDemo) {
-    // The Figma demo catalogue repeats four designs across the sample result set.
-    const sequence = [
-      [0, "rug0"],
-      [3, "wave"],
-      [2, "current"],
-      [2, "rug2"],
-      [1, "rug1"],
-      [3, "wave"],
-      [1, "weave"],
-      [0, "soft"],
-      [2, "rug2"],
-      [0, "rug0"],
-      [1, "rug1"],
-      [0, "soft"],
-      [1, "weave"],
-      [2, "current"],
-      [1, "weave"],
-      [0, "rug0"],
-    ];
     const list = searchDemo
       ? [0, 1, 2, 3, 4, 5, 2, 6, 8, 9, 2, 11, 12, 13, 8, 2].map(
           (i) => sequence[i],
         )
       : sequence;
     items = Array.from({ length: searchDemo ? 112 : 300 }, (_, i) => {
-      const [id, img] = list[i % list.length];
-      return [goods[id], searchDemo ? 1 : goods[id].base, img];
+      const [id, img, size] = list[i % list.length];
+      return [goods[id], size ?? goods[id].base, img];
+    });
+  } else if (route === "catalog" && !oval && !unfiltered) {
+    // Show each matching photo and size instead of collapsing a design to its first size.
+    const options = sequence.flatMap(([id, img]) => {
+      const g = goods[id];
+      if (!g.rooms.some((i) => chosen("room", rooms, i))) return [];
+      return [2, 3, 1, 4]
+        .filter((size) => {
+          const [w, h] = sizes[size].split("×").map(Number);
+          // The modern collection in the filtered mockup features all four designs.
+          const inModernCollection = filters.style0 && g.rooms.includes(0);
+          return (
+            (chosen("style", styles, g.style) || inModernCollection) &&
+            chosen("size", sizes, size) &&
+            (!filters.f10 || w === +filters.f10) &&
+            (!filters.f20 || h === +filters.f20) &&
+            ok(0, price(id, size)) &&
+            !(size === 4 && id === 3)
+          );
+        })
+        .map((size) => [g, size, img]);
+    });
+    const seen = new Set();
+    items = options.filter(([g, size, img]) => {
+      let key = img + ":" + size;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
     });
   }
+  return { items, oval };
+}
+function results() {
+  let { items, oval } = catalogueItems(filters);
   if (sort)
     items.sort(
       ([a, i], [b, j]) =>
         (price(a.id, i) - price(b.id, j)) * (sort == 1 ? 1 : -1),
     );
-  let per = matchMedia("(max-width:640px)").matches
-      ? 8
-      : matchMedia("(max-width:960px)").matches
-        ? 12
-        : 16,
+  let per =
+      route === "catalog"
+        ? 24
+        : matchMedia("(max-width:640px)").matches
+          ? 8
+          : matchMedia("(max-width:960px)").matches
+            ? 12
+            : 16,
     pages = Math.ceil(items.length / per);
   currentPage = Math.max(1, Math.min(pages, currentPage));
   return (
@@ -969,7 +1027,7 @@ function results() {
         empty(
           "Ничего не найдено",
           "Попробуйте убрать часть фильтров.",
-          btn("clear", "Сбросить фильтры"),
+          btn("clear", "Сбросить фильтры", "primary"),
         )
       )}
     </>
@@ -996,14 +1054,19 @@ function chips() {
     f20: "Длина",
     f21: "Длина до",
   };
+  const rank = (k) =>
+    ["room", "style", "size", "f", "shape"].indexOf(k.replace(/\d/g, ""));
   let html = Object.entries(filters)
-    .filter(([k, v]) => v)
+    .sort(([a], [b]) => rank(a) - rank(b))
+    .filter(([, v]) => v)
     .map(([k, v]) =>
       btn(
         "drop:" + k,
         <>
           {labels[k]
-            ? labels[k] + " " + v
+            ? k === "f01"
+              ? "до " + money(Number(v))
+              : labels[k] + " " + v
             : {
                 room: rooms,
                 style: styles,
@@ -1016,7 +1079,7 @@ function chips() {
       ),
     );
   return html.length ? (
-    <div className="flex">
+    <div className="flex applied-filters">
       {html}
       {btn("clear", "Сбросить всё", "blue")}
     </div>
@@ -1039,7 +1102,15 @@ function CatalogPage() {
       {crumbs(route === "search" ? "Поиск" : "Каталог")}
       <h1>{route === "search" ? "«" + arg + "»" : "Каталог"}</h1>
       {chips()}
-      {btn("filter", <>{icon("filter")}Фильтры</>, "soft filter")}
+      {btn(
+        "filter",
+        <>
+          {icon("filter")}Фильтры
+          {Object.values(filters).filter(Boolean).length > 0 &&
+            " (" + Object.values(filters).filter(Boolean).length + ")"}
+        </>,
+        "soft filter",
+      )}
       <div className="catalog">
         <aside>{filterPanel()}</aside>
         <Region id="results">{results()}</Region>
@@ -1389,7 +1460,7 @@ function CartItem({ item: x, index: i }) {
         <small>Арт. {128472 + x.id}</small>
         <small>Размер</small>
         <span>
-          {sizes[x.size]} см {x.shape ? "· Овал" : ""}
+          {sizes[x.size].replace("×", " × ")} см {x.shape ? "· Овал" : ""}
         </span>
       </div>
       <Kit.QuantityStepper index={i} value={x.qty} max={3} />
@@ -1402,6 +1473,41 @@ function CartItem({ item: x, index: i }) {
     </article>
   );
 }
+const productPlural = new Intl.PluralRules("ru-RU");
+function itemCountLabel(n) {
+  const forms = {
+    one: "товар",
+    few: "товара",
+    many: "товаров",
+    other: "товара",
+  };
+  return n + " " + forms[productPlural.select(n)];
+}
+function CartSummary({ quantity, amount, city, minimumDelivery }) {
+  return (
+    <section className="panel cart-summary">
+      <h2>Ваш заказ</h2>
+      <div className="cart-charges">
+        {row(itemCountLabel(quantity), money(amount))}
+        {row(
+          "Доставка в " + (city === "Москва" ? "Москву" : city),
+          "от " + money(minimumDelivery),
+        )}
+      </div>
+      <hr />
+      <div className="cart-grand">
+        <div>
+          Итого<small>Без учёта доставки</small>
+        </div>
+        <strong>{money(amount)}</strong>
+      </div>
+      <div className="cart-next">
+        {link("checkout", "Оформить заказ", "primary")}
+        <p>При оформлении заказа вы выберете перевозчика и пункт выдачи</p>
+      </div>
+    </section>
+  );
+}
 function CartPage() {
   const n = count();
   return (
@@ -1411,9 +1517,7 @@ function CartPage() {
         <>
           <div className="cart-title">
             <h1>Корзина</h1>
-            <small>
-              {n} {n === 1 ? "товар" : n < 5 ? "товара" : "товаров"}
-            </small>
+            <small>{itemCountLabel(n)}</small>
           </div>
           <div className="split">
             <div className="bag-items">
@@ -1424,21 +1528,12 @@ function CartPage() {
                 Продолжить покупки
               </Kit.LinkButton>
             </div>
-            <section className="panel summary">
-              <h2>Ваш заказ</h2>
-              {row("Товары (" + n + ")", money(total()))}
-              {row(
-                "Доставка в " + (S.city === "Москва" ? "Москву" : S.city),
-                "от " + (largeOrder() ? 620 : 390) + " ₽",
-              )}
-              <div className="bag-total">
-                {row("Итого без доставки", money(total()))}
-              </div>
-              {link("checkout", "Оформить заказ", "primary")}
-              <p>
-                Перевозчика и пункт выдачи можно будет выбрать при оформлении.
-              </p>
-            </section>
+            <CartSummary
+              quantity={n}
+              amount={total()}
+              city={S.city}
+              minimumDelivery={largeOrder() ? 620 : 390}
+            />
           </div>
           {wrap(
             <>
@@ -1632,29 +1727,35 @@ function PickupPage() {
               </button>
             ))}
           </div>
-          {shown.map((p) => (
-            <Kit.OptionCard
-              key={p.i}
-              data-a={"point:" + p.i}
-              onClick={() => select(p.i)}
-              className={
-                "choice point " +
-                (p.i === 3 && shown.length > 3 && !more && !list && point !== 3
-                  ? "point-extra "
-                  : "") +
-                (point === p.i ? "chosen" : "")
-              }
-              state={point === p.i ? "selected" : ""}
-            >
-              <span>
-                {p.addr}
-                <small>
-                  {p.name} · {p.days}
-                </small>
-              </span>
-              <b>{money(p.cost)}</b>
-            </Kit.OptionCard>
-          ))}
+          <div className="point-list" role="group" aria-label="Пункты выдачи">
+            {shown.map((p) => (
+              <Kit.OptionCard
+                key={p.i}
+                data-a={"point:" + p.i}
+                onClick={() => select(p.i)}
+                className={
+                  "choice point " +
+                  (p.i === 3 &&
+                  shown.length > 3 &&
+                  !more &&
+                  !list &&
+                  point !== 3
+                    ? "point-extra "
+                    : "") +
+                  (point === p.i ? "chosen" : "")
+                }
+                state={point === p.i ? "selected" : ""}
+              >
+                <span>
+                  {p.addr}
+                  <small>
+                    {p.name} · {p.days}
+                  </small>
+                </span>
+                <b>{money(p.cost)}</b>
+              </Kit.OptionCard>
+            ))}
+          </div>
           {shown.length > 3 && !more && !list && point !== 3 && (
             <button className="point-more blue" onClick={() => expand(true)}>
               Ещё 45 пунктов
@@ -1777,7 +1878,11 @@ function summary(items, s, cta = null, order = false, terms = null) {
           : s.company
             ? "Пункт выдачи " + s.company
             : "Доставка",
-        s.cost ? money(s.cost) : "от " + (largeOrder() ? 620 : 390) + " ₽",
+        s.cost ? (
+          money(s.cost)
+        ) : (
+          <span className="estimate">от {largeOrder() ? 620 : 390} ₽</span>
+        ),
       )}
       {s.lift ? row("Подъём на этаж", money(s.lift)) : ""}
       {row("Срок", s.days || "2–9 дней")}
@@ -1969,7 +2074,7 @@ function CheckoutPage() {
                   "choice " + (s.courier ? "chosen" : ""),
                 )}
               </div>
-              {s.courier ? courier : pick}
+              {s.courier ? courier : <div className="pickup-block">{pick}</div>}
             </>,
             "stack",
           )}
@@ -3105,7 +3210,7 @@ function Shop() {
         "Спасибо за отзыв",
         "Проверим и опубликуем его на странице ковра в течение рабочего дня. Пришлём письмо, когда отзыв появится.",
         <>
-          {link("catalog", "Вернуться в каталог", "primary")}{" "}
+          {link("catalog", "Вернуться в каталог", "soft")}{" "}
           {o?.items.some(
             (x, i) => !S.reviews.some((z) => z.order === o.id && z.item === i),
           )
@@ -3122,7 +3227,7 @@ function Shop() {
           {empty(
             "Заявка № 1042 принята",
             "Сегодня до 21:00 пришлём на почту инструкцию и ярлык для перевозчика. Ковёр пока не сворачивайте — сначала посмотрим фото брака.",
-            link("", "Вернуться на главную", "primary"),
+            link("", "Вернуться на главную", "soft"),
           )}
         </>
       );
@@ -3478,13 +3583,18 @@ document.addEventListener("click", (e) => {
       break;
     case "filter":
       pop(filterPanel(true), "filter-sheet");
+      modal.querySelector("h3")?.focus({ preventScroll: true });
       break;
     case "drop":
+      expanded = false;
+      currentPage = 1;
       delete filters[val];
       remember();
       render();
       break;
     case "clear":
+      expanded = false;
+      currentPage = 1;
       filters = {};
       remember();
       modal.close();
@@ -3964,6 +4074,7 @@ document.addEventListener("submit", (e) => {
         delete d.sortFilter;
       }
       currentPage = 1;
+      expanded = false;
       filters = d;
       remember();
       modal.close();

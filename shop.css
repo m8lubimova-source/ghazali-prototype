@@ -886,9 +886,6 @@ dialog.search-sheet {
   body[data-page="search"] .filter {
     margin-top: 0;
   }
-  .catalog .grid .card > div {
-    min-height: 180px;
-  }
 }
 @media (max-width: 640px) {
   .foot {
@@ -1847,9 +1844,6 @@ dialog.search-sheet {
   [data-page="cart"] .split + .related {
     margin-top: 0;
   }
-  .catalog .grid .card > div {
-    min-height: 196px;
-  }
   [data-page=""] .benefits > div {
     padding-block: 24px;
   }
@@ -1863,9 +1857,6 @@ dialog.search-sheet {
   }
   [data-page="product"] .two.product {
     min-height: 1586px;
-  }
-  .catalog .grid .card > div {
-    min-height: 192px;
   }
   [data-page=""] .benefits > div {
     min-height: 102px;
@@ -1889,9 +1880,6 @@ dialog.search-sheet {
   }
   .catalog .grid {
     row-gap: 8px;
-  }
-  .catalog .grid .card > div {
-    min-height: 112px;
   }
   [data-page=""] .panel.two:has(.graph) {
     padding-block: 24px;

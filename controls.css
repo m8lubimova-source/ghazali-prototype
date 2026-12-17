@@ -907,6 +907,7 @@ dialog.filter-sheet > .close {
   gap: 8px;
   margin: 0;
 }
+:is(#filters, #filter-draft) .dimension-filter { color: var(--fg-secondary); }
 #filter-draft .dimension-filter {
   display: grid;
   gap: 8px;
@@ -925,6 +926,7 @@ dialog.filter-sheet > .close {
   color: var(--fg-secondary);
   font: 400 16px/22px inter,sans-serif;
 }
+:is(#filters, #filter-draft) .dimension-filter > span { color: var(--control-muted); }
 #filter-draft input[type=number] {
   appearance: textfield;
   padding: 0;
@@ -939,7 +941,7 @@ dialog.filter-sheet > .close {
 }
 #filter-draft input::-webkit-inner-spin-button { appearance: none; }
 #filter-draft .price-filter input::placeholder { color: var(--fg-primary); }
-#filter-draft .dimension-filter input::placeholder { color: var(--fg-disabled); }
+:is(#filters, #filter-draft) .dimension-filter input[type=number]::placeholder { color: var(--fg-disabled); }
 #filter-draft :is(.price-filter,.dimension-filter > span):focus-within {
   outline: 2px solid var(--br-focus);
 }

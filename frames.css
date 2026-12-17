@@ -1568,9 +1568,6 @@ dialog.zoom .zoom-actions button {
   color: var(--fg-primary);
   opacity: 1;
 }
-#filters .measure input[type="number"]::placeholder {
-  color: var(--fg-secondary);
-}
 #filters .price-filter:focus-within,
 #filters .dimension-filter > span:focus-within {
   border-color: var(--br-focus);

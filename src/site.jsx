@@ -47,7 +47,7 @@ function SiteLink({ route, className, children }) {
     </a>
   );
 }
-function Action({ name, className, children }) {
+function Action({ name, className, children, size = "md" }) {
   let [kind, id] = name.split(":");
   let props = {
     "data-a": name,
@@ -65,7 +65,7 @@ function Action({ name, className, children }) {
     return (
       <Kit.Button
         {...props}
-        size="md"
+        size={size}
         variant={className === "soft" ? "secondary" : "primary"}
       >
         {children}
@@ -87,8 +87,8 @@ function Action({ name, className, children }) {
     </button>
   );
 }
-const btn = (action, title, cls = "soft") => (
-  <Action name={action} className={cls}>
+const btn = (action, title, cls = "soft", size) => (
+  <Action name={action} className={cls} size={size}>
     {title}
   </Action>
 );
@@ -866,7 +866,7 @@ function FilterPanel({ mobile }) {
             </Kit.Button>
           </>
         ) : (
-          btn("clear", <> {icon("reset")} Сбросить</>, "ui-link blue")
+          btn("clear", <> {icon("reset")} Сбросить</>, "ui-link blue ui-sm")
         )}
       </div>
     </form>
@@ -1707,7 +1707,7 @@ function PickupPage() {
               : "48 пунктов, куда помещается рулон " + rollLength() + " см"}
           </small>
         </div>
-        <button className="soft" onClick={() => setList(!list)}>
+        <button className="soft ui-sm" onClick={() => setList(!list)}>
           {icon(list ? "map-pin" : "list")}
           {list ? "На карте" : "Списком"}
         </button>
@@ -1834,7 +1834,7 @@ function PickupPage() {
             ))}
           </div>
           {shown.length > 3 && !more && !list && point !== 3 && (
-            <button className="point-more blue" onClick={() => expand(true)}>
+            <button className="point-more blue ui-sm" onClick={() => expand(true)}>
               Ещё 45 пунктов
             </button>
           )}
@@ -2178,7 +2178,7 @@ function CheckoutPage() {
     <>
       <div className="row">
         <b>Пункт выдачи</b>
-        {s.cost ? link("pickup", "Изменить", "blue") : ""}
+        {s.cost ? link("pickup", "Изменить", "blue ui-sm") : ""}
       </div>
       {s.cost ? (
         <>
@@ -2400,7 +2400,7 @@ function PaymentPage({ order: o }) {
             <>
               {row(
                 <>{icon("check")}Доставка и получатель</>,
-                pending ? "" : btn("editOrder", "Изменить", "blue"),
+                pending ? "" : btn("editOrder", "Изменить", "blue ui-sm"),
               )}
               {checkout.edit === o.id && checkout.first && (
                 <p>
@@ -3022,16 +3022,12 @@ function ReviewsPage() {
             убираем только личные данные и ссылки.
           </p>
           <div className="flex">
-            {arg
-              ? link(
-                  "reviews",
-                  <>
-                    {goods[+arg]?.name}
-                    {icon("close")}
-                  </>,
-                  "soft",
-                )
-              : ""}
+            {arg && (
+              <Kit.Button href="#reviews" size="sm" variant="secondary">
+                {goods[+arg]?.name}
+                {icon("close")}
+              </Kit.Button>
+            )}
             {["Все", "С фото", ...rooms.slice(0, 4)].map((r, i) =>
               btn(
                 "reviews:" + i,
@@ -3039,6 +3035,7 @@ function ReviewsPage() {
                 reviewFilter === ["", "photo", "0", "1", "2", "3", "4"][i]
                   ? "primary"
                   : "soft",
+                "sm",
               ),
             )}
           </div>
@@ -3349,7 +3346,7 @@ function Shop() {
                   <br />
                   Перевозчика можно выбрать при оформлении.
                 </small>
-                {btn("allFav", "Добавить всё в корзину", "primary")}
+                {btn("allFav", "Добавить всё в корзину", "primary", "sm")}
               </div>
               <div className="grid fav-grid">
                 {variants.map((x) => card(goods[x.id], x.size, x.shape))}
@@ -3611,8 +3608,8 @@ document.addEventListener("click", (e) => {
           <h3>Ваш город — {S.city}?</h3>
           <p>По городу считаем цену и срок доставки.</p>
           <div className="two">
-            {btn("close", "Да, верно", "soft")}
-            {btn("city", "Другой город", "ui-link blue")}
+            {btn("close", "Да, верно", "soft", "sm")}
+            {btn("city", "Другой город", "ui-link blue ui-sm")}
           </div>
         </div>,
         "city-pop",

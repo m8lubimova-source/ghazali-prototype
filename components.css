@@ -388,10 +388,6 @@ body footer .footer-contacts a:hover {
 #checkout .carrier:disabled .carrier-logo {
   opacity: 0.5;
 }
-#main .summary > .sticky > .primary {
-  font-size: 16px;
-  line-height: 22px;
-}
 #main .summary > .item + .row,
 #main .summary > .sticky {
   border-color: var(--br-default);

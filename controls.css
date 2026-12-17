@@ -298,7 +298,6 @@ body .success-links a,
 body .ui-lg:is(.primary, .soft) {
   min-height: var(--action-height-lg);
   padding-block: 12px;
-  line-height: 24px;
 }
 
 /* Активные фильтры и карточка каталога */
@@ -792,12 +791,35 @@ body :is(.choice.chosen,.choice[aria-pressed=true],.choice[aria-checked=true]) {
 #results .row select, #main .fav-title select, #main > .row select, #main > select {
   --fill: var(--control-on-page);
 }
-#main :is(.primary,.soft,.ui-link), dialog :is(.primary,.soft,.ui-link) {
-  font: 600 16px/22px inter, sans-serif;
+/* Ghazali UI kit · Button L/M, Button S, inline actions */
+:root {
+  --font-button: 600 16px/22px Inter, sans-serif;
+  --font-button-sm: 600 14px/20px Inter, sans-serif;
+  --font-action-sm: 500 14px/20px Inter, sans-serif;
 }
-#main :is(.primary,.soft).ui-sm, #main .product-card .soft,
-#main #checkout .empty-pick .ui-link, dialog .ui-sm {
-  font: 600 14px/20px inter, sans-serif;
+#main :is(.primary, .soft, .ui-link),
+dialog :is(.primary, .soft, .ui-link) {
+  font: var(--font-button);
+  letter-spacing: normal;
+}
+#main :is(.primary, .soft, .ui-link, .blue).ui-sm,
+#main #checkout .empty-pick .ui-link,
+#main .product-card .soft,
+body header .simple a.blue,
+dialog .ui-sm {
+  font: var(--font-button-sm);
+}
+#main .city-line .blue,
+#main .delivery .blue,
+#main [data-a="moreGoods"] {
+  font: var(--font-action-sm);
+}
+@media (min-width: 641px) and (max-width: 960px) {
+  #main > .soft.filter { font: var(--font-button-sm); }
+}
+@media (max-width: 640px) {
+  #main .support-row .ui-link { font: var(--font-button-sm); }
+  #main [data-a="cert"] { font: var(--font-action-sm); }
 }
 body .tag { border-radius: 8px; }
 body .point-search input:not([type=checkbox]) { background-color: transparent !important; }

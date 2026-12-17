@@ -839,7 +839,6 @@ dialog.city-select {
 }
 .city-pop .two button {
   min-height: var(--action-height);
-  font-size: 14px;
 }
 nav .navCatalog .subnav {
   position: fixed;
@@ -1305,7 +1304,6 @@ dialog.review-modal small {
 #code .primary {
   min-height: var(--action-height);
   padding: 10px;
-  font-size: 15px;
 }
 .review-modal > img {
   width: 100%;
@@ -3018,9 +3016,6 @@ body[data-page] #main > .catalog .ui-pages {
   width: 100%;
   min-height: 56px;
   border-radius: 12px;
-  font:
-    600 18px/24px inter,
-    sans-serif;
   margin: 0;
 }
 #main .cart-next p {
@@ -3312,8 +3307,6 @@ body:is([data-page="checkout"], [data-page="payment"]) #main + footer {
 }
 #main .summary > .sticky > .primary {
   width: 100%;
-  font-size: 18px;
-  line-height: 24px;
 }
 #main .summary > .sticky > .row {
   width: 100%;

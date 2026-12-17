@@ -8,6 +8,10 @@
   gap: 6px;
   margin-block: 16px 0;
 }
+/* 4 px grid gap + 12 px on the visible action. #results has its own 16 px margin. */
+.product-card .size-tags + .soft {
+  margin-top: 12px;
+}
 .size-token {
   flex: none;
   display: inline-flex;

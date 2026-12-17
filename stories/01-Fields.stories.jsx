@@ -1,25 +1,40 @@
 import React, { useState } from "react";
 import * as K from "../src/kit";
+import { InputPreview } from "./InputPreview";
+import { fields, states } from "./fieldTypes";
 export default { title: "Поля/Элементы формы" };
-export const TextField = {
-  name: "Однострочное поле",
-  component: K.TextField,
-  args: {
-    label: "Имя",
-    placeholder: "Анна",
-    disabled: false,
-    hint: "",
-    error: "",
-  },
-  render: (a) => <K.TextField {...a} />,
-};
-export const Select = {
-  name: "Выпадающий список",
-  args: { disabled: false },
-  render: (a) => (
-    <K.Select {...a} label="Тема" options={["Доставка", "Оплата", "Другое"]} />
-  ),
-};
+function inputStory(kind, name) {
+  const field = fields.find((f) => f.id === kind);
+  return {
+    name,
+    args: {
+      state: "empty",
+      label: field.label,
+      placeholder: field.placeholder,
+      hint: field.hint,
+      required: false,
+    },
+    argTypes: {
+      state: {
+        options: Object.keys(states),
+        control: { type: "select", labels: states },
+      },
+    },
+    render: ({ state, required, ...overrides }) => (
+      <div className="gl">
+        <InputPreview
+          key={state}
+          field={{ ...field, ...overrides }}
+          state={state}
+          required={required}
+          live
+        />
+      </div>
+    ),
+  };
+}
+export const TextField = inputStory("text", "Однострочное поле");
+export const Select = inputStory("select", "Выпадающий список");
 export const SelectOption = {
   name: "Вариант",
   args: { selected: true, children: "Доставка" },
@@ -42,17 +57,4 @@ export const SelectMenu = {
     );
   },
 };
-export const SearchField = {
-  name: "Поиск",
-  render: function Search() {
-    const [q, set] = useState("Волна");
-    return (
-      <K.SearchField
-        value={q}
-        placeholder="Поиск"
-        onChange={(e) => set(e.target.value)}
-        onClear={() => set("")}
-      />
-    );
-  },
-};
+export const SearchField = inputStory("search", "Поиск");

@@ -1,6 +1,29 @@
 {
   "v": 0,
   "components": {
+    "fields": {
+      "id": "fields",
+      "path": "./stories/00-00-Inputs.stories.jsx",
+      "name": "Витрина",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component found",
+        "message": "We could not detect the component from your story file. Specify meta.component.\nstories/00-00-Inputs.stories.jsx: (5:0)\n> 5 | export default { title: \"Поля/Витрина\", id: \"fields\" };\n    | ^\n\n./stories/00-00-Inputs.stories.jsx:\nimport React from \"react\";\nimport { FieldLab } from \"./FieldLab\";\nimport { InputPreview } from \"./InputPreview\";\nimport { fields, states } from \"./fieldTypes\";\nexport default { title: \"Поля/Витрина\", id: \"fields\" };\nexport const Gallery = {\n  name: \"Все поля ввода\",\n  parameters: { gallery: true },\n  render: () => <FieldLab />,\n};\nexport const Playground = {\n  name: \"Настроить поле\",\n  args: { kind: \"text\", state: \"empty\", required: false, hints: true },\n  argTypes: {\n    kind: {\n      options: fields.map((f) => f.id),\n      control: {\n        type: \"select\",\n        labels: Object.fromEntries(fields.map((f) => [f.id, f.title])),\n      },\n    },\n    state: {\n      options: Object.keys(states),\n      control: { type: \"select\", labels: states },\n    },\n  },\n  render: ({ kind, ...args }) => (\n    <div className=\"gl\">\n      <InputPreview\n        key={kind + args.state}\n        field={fields.find((f) => f.id === kind)}\n        {...args}\n        live\n      />\n    </div>\n  ),\n};\n"
+      },
+      "stories": [
+        {
+          "id": "fields--gallery",
+          "name": "Все поля ввода",
+          "snippet": "const Gallery = () => <FieldLab />;"
+        },
+        {
+          "id": "fields--playground",
+          "name": "Настроить поле",
+          "snippet": "const Playground = ({ kind, ...args }) => <div className=\"gl\">\n  <InputPreview\n    key={kind + args.state}\n    field={fields.find((f) => f.id === kind)}\n    kind=\"text\" state=\"empty\" required={false} hints\n    live\n  />\n</div>;"
+        }
+      ],
+      "import": "import { FieldLab, InputPreview } from 'ghazali-prototype';"
+    },
     "поля-комментарий": {
       "id": "поля-комментарий",
       "path": "./stories/00-Comment.stories.jsx",
@@ -56,18 +79,24 @@
       "jsDocTags": {},
       "error": {
         "name": "No component found",
-        "message": "We could not detect the component from your story file. Specify meta.component.\nstories/01-Fields.stories.jsx: (3:0)\n> 3 | export default { title: \"Поля/Элементы формы\" };\n    | ^\n\n./stories/01-Fields.stories.jsx:\nimport React, { useState } from \"react\";\nimport * as K from \"../src/kit\";\nexport default { title: \"Поля/Элементы формы\" };\nexport const TextField = {\n  name: \"Однострочное поле\",\n  component: K.TextField,\n  args: {\n    label: \"Имя\",\n    placeholder: \"Анна\",\n    disabled: false,\n    hint: \"\",\n    error: \"\",\n  },\n  render: (a) => <K.TextField {...a} />,\n};\nexport const Select = {\n  name: \"Выпадающий список\",\n  args: { disabled: false },\n  render: (a) => (\n    <K.Select {...a} label=\"Тема\" options={[\"Доставка\", \"Оплата\", \"Другое\"]} />\n  ),\n};\nexport const SelectOption = {\n  name: \"Вариант\",\n  args: { selected: true, children: \"Доставка\" },\n  render: (a) => (\n    <div className=\"ui-options\">\n      <K.SelectOption {...a} />\n    </div>\n  ),\n};\nexport const SelectMenu = {\n  name: \"Меню\",\n  render: function Menu() {\n    const [value, set] = useState(0);\n    return (\n      <K.SelectMenu\n        options={[\"Сначала новые\", \"Сначала дешевле\", \"Сначала дороже\"]}\n        value={value}\n        onChange={set}\n      />\n    );\n  },\n};\nexport const SearchField = {\n  name: \"Поиск\",\n  render: function Search() {\n    const [q, set] = useState(\"Волна\");\n    return (\n      <K.SearchField\n        value={q}\n        placeholder=\"Поиск\"\n        onChange={(e) => set(e.target.value)}\n        onClear={() => set(\"\")}\n      />\n    );\n  },\n};\n"
+        "message": "We could not detect the component from your story file. Specify meta.component.\nstories/01-Fields.stories.jsx: (5:0)\n> 5 | export default { title: \"Поля/Элементы формы\" };\n    | ^\n\n./stories/01-Fields.stories.jsx:\nimport React, { useState } from \"react\";\nimport * as K from \"../src/kit\";\nimport { InputPreview } from \"./InputPreview\";\nimport { fields, states } from \"./fieldTypes\";\nexport default { title: \"Поля/Элементы формы\" };\nfunction inputStory(kind, name) {\n  const field = fields.find((f) => f.id === kind);\n  return {\n    name,\n    args: {\n      state: \"empty\",\n      label: field.label,\n      placeholder: field.placeholder,\n      hint: field.hint,\n      required: false,\n    },\n    argTypes: {\n      state: {\n        options: Object.keys(states),\n        control: { type: \"select\", labels: states },\n      },\n    },\n    render: ({ state, required, ...overrides }) => (\n      <div className=\"gl\">\n        <InputPreview\n          key={state}\n          field={{ ...field, ...overrides }}\n          state={state}\n          required={required}\n          live\n        />\n      </div>\n    ),\n  };\n}\nexport const TextField = inputStory(\"text\", \"Однострочное поле\");\nexport const Select = inputStory(\"select\", \"Выпадающий список\");\nexport const SelectOption = {\n  name: \"Вариант\",\n  args: { selected: true, children: \"Доставка\" },\n  render: (a) => (\n    <div className=\"ui-options\">\n      <K.SelectOption {...a} />\n    </div>\n  ),\n};\nexport const SelectMenu = {\n  name: \"Меню\",\n  render: function Menu() {\n    const [value, set] = useState(0);\n    return (\n      <K.SelectMenu\n        options={[\"Сначала новые\", \"Сначала дешевле\", \"Сначала дороже\"]}\n        value={value}\n        onChange={set}\n      />\n    );\n  },\n};\nexport const SearchField = inputStory(\"search\", \"Поиск\");\n"
       },
       "stories": [
         {
           "id": "поля-элементы-формы--text-field",
-          "name": "Однострочное поле",
-          "snippet": "const TextField = (a) => <K.TextField {...a} />;"
+          "name": "Text Field",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nstories/01-Fields.stories.jsx: (36:25)\n> 36 | export const TextField = inputStory(\"text\", \"Однострочное поле\");\n     |                          ^"
+          }
         },
         {
           "id": "поля-элементы-формы--select",
-          "name": "Выпадающий список",
-          "snippet": "const Select = (a) => (\n  <K.Select {...a} label=\"Тема\" options={[\"Доставка\", \"Оплата\", \"Другое\"]} />\n);"
+          "name": "Select",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nstories/01-Fields.stories.jsx: (37:22)\n> 37 | export const Select = inputStory(\"select\", \"Выпадающий список\");\n     |                       ^"
+          }
         },
         {
           "id": "поля-элементы-формы--select-option",
@@ -81,11 +110,14 @@
         },
         {
           "id": "поля-элементы-формы--search-field",
-          "name": "Поиск",
-          "snippet": "const SearchField = function Search() {\n  const [q, set] = useState(\"Волна\");\n  return (\n    <K.SearchField\n      value={q}\n      placeholder=\"Поиск\"\n      onChange={(e) => set(e.target.value)}\n      onClear={() => set(\"\")}\n    />\n  );\n};"
+          "name": "Search Field",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nstories/01-Fields.stories.jsx: (60:27)\n> 60 | export const SearchField = inputStory(\"search\", \"Поиск\");\n     |                            ^"
+          }
         }
       ],
-      "import": "import { SearchField, Select, SelectMenu, SelectOption, TextField } from 'ghazali-prototype';"
+      "import": "import { InputPreview, SelectMenu, SelectOption } from 'ghazali-prototype';"
     },
     "действия-дополнительные": {
       "id": "действия-дополнительные",

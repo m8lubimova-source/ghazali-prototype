@@ -620,7 +620,7 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">11/11 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">11/11 infos</a><a class="filter-pill err" data-k="story-errors" href="#filter-story-errors">1/59 story errors</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">12/12 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">12/12 infos</a><a class="filter-pill err" data-k="story-errors" href="#filter-story-errors">4/61 story errors</a></div>
   </div>
 </header>
 <main>
@@ -637,6 +637,148 @@
     <div class="grid" role="list">
       
 <article
+  id="fields"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Витрина">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Витрина</h2>
+      <div class="badges">
+        <label for="c-0-fields-err" class="badge err as-toggle">API error</label>
+        <label for="c-0-fields-info" class="badge info as-toggle">1 info</label>
+        <label for="c-0-fields-stories" class="badge ok as-toggle">2 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/00-00-Inputs.stories.jsx">fields · ./stories/00-00-Inputs.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-0-fields-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-0-fields-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-0-fields-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/00-00-Inputs.stories.jsx: (5:0)
+&gt; 5 | export default { title: &quot;Поля/Витрина&quot;, id: &quot;fields&quot; };
+    | ^
+
+./stories/00-00-Inputs.stories.jsx:
+import React from &quot;react&quot;;
+import { FieldLab } from &quot;./FieldLab&quot;;
+import { InputPreview } from &quot;./InputPreview&quot;;
+import { fields, states } from &quot;./fieldTypes&quot;;
+export default { title: &quot;Поля/Витрина&quot;, id: &quot;fields&quot; };
+export const Gallery = {
+  name: &quot;Все поля ввода&quot;,
+  parameters: { gallery: true },
+  render: () =&gt; &lt;FieldLab /&gt;,
+};
+export const Playground = {
+  name: &quot;Настроить поле&quot;,
+  args: { kind: &quot;text&quot;, state: &quot;empty&quot;, required: false, hints: true },
+  argTypes: {
+    kind: {
+      options: fields.map((f) =&gt; f.id),
+      control: {
+        type: &quot;select&quot;,
+        labels: Object.fromEntries(fields.map((f) =&gt; [f.id, f.title])),
+      },
+    },
+    state: {
+      options: Object.keys(states),
+      control: { type: &quot;select&quot;, labels: states },
+    },
+  },
+  render: ({ kind, ...args }) =&gt; (
+    &lt;div className=&quot;gl&quot;&gt;
+      &lt;InputPreview
+        key={kind + args.state}
+        field={fields.find((f) =&gt; f.id === kind)}
+        {...args}
+        live
+      /&gt;
+    &lt;/div&gt;
+  ),
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { FieldLab, InputPreview } from 'ghazali-prototype';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Все поля ввода</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Gallery = () =&gt; &lt;FieldLab /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Настроить поле</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Playground = ({ kind, ...args }) =&gt; &lt;div className=&quot;gl&quot;&gt;
+  &lt;InputPreview
+    key={kind + args.state}
+    field={fields.find((f) =&gt; f.id === kind)}
+    kind=&quot;text&quot; state=&quot;empty&quot; required={false} hints
+    live
+  /&gt;
+&lt;/div&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
   id="действия-дополнительные"
   class="card 
   has-error
@@ -651,9 +793,9 @@
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Дополнительные</h2>
       <div class="badges">
-        <label for="c-0--err" class="badge err as-toggle">API error</label>
-        <label for="c-0--info" class="badge info as-toggle">1 info</label>
-        <label for="c-0--stories" class="badge ok as-toggle">4 stories</label>
+        <label for="c-1--err" class="badge err as-toggle">API error</label>
+        <label for="c-1--info" class="badge info as-toggle">1 info</label>
+        <label for="c-1--stories" class="badge ok as-toggle">4 stories</label>
         
         
       </div>
@@ -665,9 +807,9 @@
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-0--err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-0--info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-0--stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-1--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-1--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-1--stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -806,9 +948,9 @@ export const CartBadge = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Магазин</h2>
       <div class="badges">
-        <label for="c-1--err" class="badge err as-toggle">API error</label>
-        <label for="c-1--info" class="badge info as-toggle">1 info</label>
-        <label for="c-1--stories" class="badge ok as-toggle">6 stories</label>
+        <label for="c-2--err" class="badge err as-toggle">API error</label>
+        <label for="c-2--info" class="badge info as-toggle">1 info</label>
+        <label for="c-2--stories" class="badge ok as-toggle">6 stories</label>
         
         
       </div>
@@ -820,9 +962,9 @@ export const CartBadge = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-1--err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-1--info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-1--stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-2--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-2--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-2--stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -1013,9 +1155,9 @@ export const Pagination = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Оформление</h2>
       <div class="badges">
-        <label for="c-2--err" class="badge err as-toggle">API error</label>
-        <label for="c-2--info" class="badge info as-toggle">1 info</label>
-        <label for="c-2--stories" class="badge ok as-toggle">6 stories</label>
+        <label for="c-3--err" class="badge err as-toggle">API error</label>
+        <label for="c-3--info" class="badge info as-toggle">1 info</label>
+        <label for="c-3--stories" class="badge ok as-toggle">6 stories</label>
         
         
       </div>
@@ -1027,9 +1169,9 @@ export const Pagination = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-2--err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-2--info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-2--stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-3--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-3--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-3--stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -1279,9 +1421,9 @@ export const MapPin = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Оценкиифото</h2>
       <div class="badges">
-        <label for="c-3--err" class="badge err as-toggle">API error</label>
-        <label for="c-3--info" class="badge info as-toggle">1 info</label>
-        <label for="c-3--stories" class="badge ok as-toggle">6 stories</label>
+        <label for="c-4--err" class="badge err as-toggle">API error</label>
+        <label for="c-4--info" class="badge info as-toggle">1 info</label>
+        <label for="c-4--stories" class="badge ok as-toggle">6 stories</label>
         
         
       </div>
@@ -1293,9 +1435,9 @@ export const MapPin = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-3--err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-3--info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-3--stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-4--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-4--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-4--stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -1490,9 +1632,9 @@ export const ReviewCard = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Состояния</h2>
       <div class="badges">
-        <label for="c-4--err" class="badge err as-toggle">API error</label>
-        <label for="c-4--info" class="badge info as-toggle">1 info</label>
-        <label for="c-4--stories" class="badge ok as-toggle">7 stories</label>
+        <label for="c-5--err" class="badge err as-toggle">API error</label>
+        <label for="c-5--info" class="badge info as-toggle">1 info</label>
+        <label for="c-5--stories" class="badge ok as-toggle">7 stories</label>
         
         
       </div>
@@ -1504,9 +1646,9 @@ export const ReviewCard = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-4--err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-4--info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-4--stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-5--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-5--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-5--stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -1711,9 +1853,9 @@ export const BottomSheet = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Стиль</h2>
       <div class="badges">
-        <label for="c-5--err" class="badge err as-toggle">API error</label>
-        <label for="c-5--info" class="badge info as-toggle">1 info</label>
-        <label for="c-5--stories" class="badge ok as-toggle">4 stories</label>
+        <label for="c-6--err" class="badge err as-toggle">API error</label>
+        <label for="c-6--info" class="badge info as-toggle">1 info</label>
+        <label for="c-6--stories" class="badge ok as-toggle">4 stories</label>
         
         
       </div>
@@ -1725,9 +1867,9 @@ export const BottomSheet = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-5--err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-5--info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-5--stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-6--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-6--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-6--stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -1988,9 +2130,9 @@ export const Type = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Товары</h2>
       <div class="badges">
-        <label for="c-6--err" class="badge err as-toggle">API error</label>
-        <label for="c-6--info" class="badge info as-toggle">1 info</label>
-        <label for="c-6--stories" class="badge err as-toggle">1/7 story errors</label>
+        <label for="c-7--err" class="badge err as-toggle">API error</label>
+        <label for="c-7--info" class="badge info as-toggle">1 info</label>
+        <label for="c-7--stories" class="badge err as-toggle">1/7 story errors</label>
         
         
       </div>
@@ -2002,9 +2144,9 @@ export const Type = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-6--err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-6--info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-6--stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-7--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-7--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-7--stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -2305,9 +2447,9 @@ stories/Catalog.stories.jsx: (50:10)
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Фильтрыиварианты</h2>
       <div class="badges">
-        <label for="c-7--err" class="badge err as-toggle">API error</label>
-        <label for="c-7--info" class="badge info as-toggle">1 info</label>
-        <label for="c-7--stories" class="badge ok as-toggle">4 stories</label>
+        <label for="c-8--err" class="badge err as-toggle">API error</label>
+        <label for="c-8--info" class="badge info as-toggle">1 info</label>
+        <label for="c-8--stories" class="badge ok as-toggle">4 stories</label>
         
         
       </div>
@@ -2319,9 +2461,9 @@ stories/Catalog.stories.jsx: (50:10)
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-7--err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-7--info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-7--stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-8--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-8--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-8--stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -2553,7 +2695,7 @@ export const Chip = {
   class="card 
   has-error
   has-info
-  no-story-error
+  has-story-error
   no-story-warning
   
   no-doc-error"
@@ -2563,9 +2705,9 @@ export const Chip = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Элементыформы</h2>
       <div class="badges">
-        <label for="c-8--err" class="badge err as-toggle">API error</label>
-        <label for="c-8--info" class="badge info as-toggle">1 info</label>
-        <label for="c-8--stories" class="badge ok as-toggle">5 stories</label>
+        <label for="c-9--err" class="badge err as-toggle">API error</label>
+        <label for="c-9--info" class="badge info as-toggle">1 info</label>
+        <label for="c-9--stories" class="badge err as-toggle">3/5 story errors</label>
         
         
       </div>
@@ -2577,9 +2719,9 @@ export const Chip = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-8--err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-8--info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-8--stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-9--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-9--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-9--stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -2591,33 +2733,48 @@ export const Chip = {
     <div class="note err">
       <div class="note-title">API error</div>
       <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
-stories/01-Fields.stories.jsx: (3:0)
-&gt; 3 | export default { title: &quot;Поля/Элементы формы&quot; };
+stories/01-Fields.stories.jsx: (5:0)
+&gt; 5 | export default { title: &quot;Поля/Элементы формы&quot; };
     | ^
 
 ./stories/01-Fields.stories.jsx:
 import React, { useState } from &quot;react&quot;;
 import * as K from &quot;../src/kit&quot;;
+import { InputPreview } from &quot;./InputPreview&quot;;
+import { fields, states } from &quot;./fieldTypes&quot;;
 export default { title: &quot;Поля/Элементы формы&quot; };
-export const TextField = {
-  name: &quot;Однострочное поле&quot;,
-  component: K.TextField,
-  args: {
-    label: &quot;Имя&quot;,
-    placeholder: &quot;Анна&quot;,
-    disabled: false,
-    hint: &quot;&quot;,
-    error: &quot;&quot;,
-  },
-  render: (a) =&gt; &lt;K.TextField {...a} /&gt;,
-};
-export const Select = {
-  name: &quot;Выпадающий список&quot;,
-  args: { disabled: false },
-  render: (a) =&gt; (
-    &lt;K.Select {...a} label=&quot;Тема&quot; options={[&quot;Доставка&quot;, &quot;Оплата&quot;, &quot;Другое&quot;]} /&gt;
-  ),
-};
+function inputStory(kind, name) {
+  const field = fields.find((f) =&gt; f.id === kind);
+  return {
+    name,
+    args: {
+      state: &quot;empty&quot;,
+      label: field.label,
+      placeholder: field.placeholder,
+      hint: field.hint,
+      required: false,
+    },
+    argTypes: {
+      state: {
+        options: Object.keys(states),
+        control: { type: &quot;select&quot;, labels: states },
+      },
+    },
+    render: ({ state, required, ...overrides }) =&gt; (
+      &lt;div className=&quot;gl&quot;&gt;
+        &lt;InputPreview
+          key={state}
+          field={{ ...field, ...overrides }}
+          state={state}
+          required={required}
+          live
+        /&gt;
+      &lt;/div&gt;
+    ),
+  };
+}
+export const TextField = inputStory(&quot;text&quot;, &quot;Однострочное поле&quot;);
+export const Select = inputStory(&quot;select&quot;, &quot;Выпадающий список&quot;);
 export const SelectOption = {
   name: &quot;Вариант&quot;,
   args: { selected: true, children: &quot;Доставка&quot; },
@@ -2640,20 +2797,7 @@ export const SelectMenu = {
     );
   },
 };
-export const SearchField = {
-  name: &quot;Поиск&quot;,
-  render: function Search() {
-    const [q, set] = useState(&quot;Волна&quot;);
-    return (
-      &lt;K.SearchField
-        value={q}
-        placeholder=&quot;Поиск&quot;
-        onChange={(e) =&gt; set(e.target.value)}
-        onClear={() =&gt; set(&quot;&quot;)}
-      /&gt;
-    );
-  },
-};
+export const SearchField = inputStory(&quot;search&quot;, &quot;Поиск&quot;);
 </code></pre></div>
     </div>
         </div>
@@ -2669,38 +2813,61 @@ export const SearchField = {
     
         <div class="panel panel-stories">
           
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">Text Field</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected story to be csf factory, function or an object expression
+stories/01-Fields.stories.jsx: (36:25)
+&gt; 36 | export const TextField = inputStory(&quot;text&quot;, &quot;Однострочное поле&quot;);
+     |                          ^</code></pre>
+            </div>
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">Select</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected story to be csf factory, function or an object expression
+stories/01-Fields.stories.jsx: (37:22)
+&gt; 37 | export const Select = inputStory(&quot;select&quot;, &quot;Выпадающий список&quot;);
+     |                       ^</code></pre>
+            </div>
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">Search Field</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected story to be csf factory, function or an object expression
+stories/01-Fields.stories.jsx: (60:27)
+&gt; 60 | export const SearchField = inputStory(&quot;search&quot;, &quot;Поиск&quot;);
+     |                            ^</code></pre>
+            </div>
           
           
           <div class="note ok">
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { SearchField, Select, SelectMenu, SelectOption, TextField } from 'ghazali-prototype';</code></pre>
+                <pre><code>import { InputPreview, SelectMenu, SelectOption } from 'ghazali-prototype';</code></pre>
               </div>
           
           
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Однострочное поле</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              
-              <pre><code>const TextField = (a) =&gt; &lt;K.TextField {...a} /&gt;;</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Выпадающий список</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              
-              <pre><code>const Select = (a) =&gt; (
-  &lt;K.Select {...a} label=&quot;Тема&quot; options={[&quot;Доставка&quot;, &quot;Оплата&quot;, &quot;Другое&quot;]} /&gt;
-);</code></pre>
-              
-            </div>
             <div class="note ok">
               <div class="row">
                 <span class="ex-name">Вариант</span>
@@ -2734,26 +2901,6 @@ export const SearchField = {
 };</code></pre>
               
             </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Поиск</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              
-              <pre><code>const SearchField = function Search() {
-  const [q, set] = useState(&quot;Волна&quot;);
-  return (
-    &lt;K.SearchField
-      value={q}
-      placeholder=&quot;Поиск&quot;
-      onChange={(e) =&gt; set(e.target.value)}
-      onClear={() =&gt; set(&quot;&quot;)}
-    /&gt;
-  );
-};</code></pre>
-              
-            </div>
         </div>
     
     
@@ -2774,9 +2921,9 @@ export const SearchField = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Button</h2>
       <div class="badges">
-        <label for="c-9--err" class="badge err as-toggle">API error</label>
-        <label for="c-9--info" class="badge info as-toggle">1 info</label>
-        <label for="c-9--stories" class="badge ok as-toggle">3 stories</label>
+        <label for="c-10--err" class="badge err as-toggle">API error</label>
+        <label for="c-10--info" class="badge info as-toggle">1 info</label>
+        <label for="c-10--stories" class="badge ok as-toggle">3 stories</label>
         
         
       </div>
@@ -2788,9 +2935,9 @@ export const SearchField = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-9--err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-9--info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-9--stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-10--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-10--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-10--stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -2930,9 +3077,9 @@ More info: https://storybook.js.org/docs/configure/integration/typescript?ref=er
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Textarea</h2>
       <div class="badges">
-        <label for="c-10--err" class="badge err as-toggle">API error</label>
-        <label for="c-10--info" class="badge info as-toggle">1 info</label>
-        <label for="c-10--stories" class="badge ok as-toggle">7 stories</label>
+        <label for="c-11--err" class="badge err as-toggle">API error</label>
+        <label for="c-11--info" class="badge info as-toggle">1 info</label>
+        <label for="c-11--stories" class="badge ok as-toggle">7 stories</label>
         
         
       </div>
@@ -2944,9 +3091,9 @@ More info: https://storybook.js.org/docs/configure/integration/typescript?ref=er
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-10--err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-10--info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-10--stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-11--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-11--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-11--stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -3141,9 +3288,151 @@ More info: https://storybook.js.org/docs/configure/integration/typescript?ref=er
           <label for="no-component-found-toggle" class="group-header">
             <span class="caret">▸</span>
             <span class="group-title">No component found</span>
-            <span class="group-count">9</span>
+            <span class="group-count">10</span>
           </label>
           <div class="group-cards">
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Витрина">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Витрина</h2>
+      <div class="badges">
+        <label for="c-error-0-fields-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-0-fields-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-0-fields-stories" class="badge ok as-toggle">2 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/00-00-Inputs.stories.jsx">fields · ./stories/00-00-Inputs.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-0-fields-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-0-fields-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-0-fields-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/00-00-Inputs.stories.jsx: (5:0)
+&gt; 5 | export default { title: &quot;Поля/Витрина&quot;, id: &quot;fields&quot; };
+    | ^
+
+./stories/00-00-Inputs.stories.jsx:
+import React from &quot;react&quot;;
+import { FieldLab } from &quot;./FieldLab&quot;;
+import { InputPreview } from &quot;./InputPreview&quot;;
+import { fields, states } from &quot;./fieldTypes&quot;;
+export default { title: &quot;Поля/Витрина&quot;, id: &quot;fields&quot; };
+export const Gallery = {
+  name: &quot;Все поля ввода&quot;,
+  parameters: { gallery: true },
+  render: () =&gt; &lt;FieldLab /&gt;,
+};
+export const Playground = {
+  name: &quot;Настроить поле&quot;,
+  args: { kind: &quot;text&quot;, state: &quot;empty&quot;, required: false, hints: true },
+  argTypes: {
+    kind: {
+      options: fields.map((f) =&gt; f.id),
+      control: {
+        type: &quot;select&quot;,
+        labels: Object.fromEntries(fields.map((f) =&gt; [f.id, f.title])),
+      },
+    },
+    state: {
+      options: Object.keys(states),
+      control: { type: &quot;select&quot;, labels: states },
+    },
+  },
+  render: ({ kind, ...args }) =&gt; (
+    &lt;div className=&quot;gl&quot;&gt;
+      &lt;InputPreview
+        key={kind + args.state}
+        field={fields.find((f) =&gt; f.id === kind)}
+        {...args}
+        live
+      /&gt;
+    &lt;/div&gt;
+  ),
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { FieldLab, InputPreview } from 'ghazali-prototype';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Все поля ввода</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Gallery = () =&gt; &lt;FieldLab /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Настроить поле</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Playground = ({ kind, ...args }) =&gt; &lt;div className=&quot;gl&quot;&gt;
+  &lt;InputPreview
+    key={kind + args.state}
+    field={fields.find((f) =&gt; f.id === kind)}
+    kind=&quot;text&quot; state=&quot;empty&quot; required={false} hints
+    live
+  /&gt;
+&lt;/div&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
 <article
   
   class="card 
@@ -3159,9 +3448,9 @@ More info: https://storybook.js.org/docs/configure/integration/typescript?ref=er
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Дополнительные</h2>
       <div class="badges">
-        <label for="c-error-0--err" class="badge err as-toggle">API error</label>
-        <label for="c-error-0--info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-0--stories" class="badge ok as-toggle">4 stories</label>
+        <label for="c-error-1--err" class="badge err as-toggle">API error</label>
+        <label for="c-error-1--info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-1--stories" class="badge ok as-toggle">4 stories</label>
         
         
       </div>
@@ -3173,9 +3462,9 @@ More info: https://storybook.js.org/docs/configure/integration/typescript?ref=er
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-0--err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-0--info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-0--stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-1--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-1--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-1--stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -3314,9 +3603,9 @@ export const CartBadge = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Магазин</h2>
       <div class="badges">
-        <label for="c-error-1--err" class="badge err as-toggle">API error</label>
-        <label for="c-error-1--info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-1--stories" class="badge ok as-toggle">6 stories</label>
+        <label for="c-error-2--err" class="badge err as-toggle">API error</label>
+        <label for="c-error-2--info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-2--stories" class="badge ok as-toggle">6 stories</label>
         
         
       </div>
@@ -3328,9 +3617,9 @@ export const CartBadge = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-1--err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-1--info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-1--stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-2--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-2--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-2--stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -3521,9 +3810,9 @@ export const Pagination = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Оформление</h2>
       <div class="badges">
-        <label for="c-error-2--err" class="badge err as-toggle">API error</label>
-        <label for="c-error-2--info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-2--stories" class="badge ok as-toggle">6 stories</label>
+        <label for="c-error-3--err" class="badge err as-toggle">API error</label>
+        <label for="c-error-3--info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-3--stories" class="badge ok as-toggle">6 stories</label>
         
         
       </div>
@@ -3535,9 +3824,9 @@ export const Pagination = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-2--err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-2--info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-2--stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-3--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-3--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-3--stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -3787,9 +4076,9 @@ export const MapPin = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Оценкиифото</h2>
       <div class="badges">
-        <label for="c-error-3--err" class="badge err as-toggle">API error</label>
-        <label for="c-error-3--info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-3--stories" class="badge ok as-toggle">6 stories</label>
+        <label for="c-error-4--err" class="badge err as-toggle">API error</label>
+        <label for="c-error-4--info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-4--stories" class="badge ok as-toggle">6 stories</label>
         
         
       </div>
@@ -3801,9 +4090,9 @@ export const MapPin = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-3--err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-3--info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-3--stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-4--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-4--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-4--stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -3998,9 +4287,9 @@ export const ReviewCard = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Состояния</h2>
       <div class="badges">
-        <label for="c-error-4--err" class="badge err as-toggle">API error</label>
-        <label for="c-error-4--info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-4--stories" class="badge ok as-toggle">7 stories</label>
+        <label for="c-error-5--err" class="badge err as-toggle">API error</label>
+        <label for="c-error-5--info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-5--stories" class="badge ok as-toggle">7 stories</label>
         
         
       </div>
@@ -4012,9 +4301,9 @@ export const ReviewCard = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-4--err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-4--info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-4--stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-5--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-5--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-5--stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -4219,9 +4508,9 @@ export const BottomSheet = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Стиль</h2>
       <div class="badges">
-        <label for="c-error-5--err" class="badge err as-toggle">API error</label>
-        <label for="c-error-5--info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-5--stories" class="badge ok as-toggle">4 stories</label>
+        <label for="c-error-6--err" class="badge err as-toggle">API error</label>
+        <label for="c-error-6--info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-6--stories" class="badge ok as-toggle">4 stories</label>
         
         
       </div>
@@ -4233,9 +4522,9 @@ export const BottomSheet = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-5--err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-5--info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-5--stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-6--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-6--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-6--stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -4496,9 +4785,9 @@ export const Type = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Товары</h2>
       <div class="badges">
-        <label for="c-error-6--err" class="badge err as-toggle">API error</label>
-        <label for="c-error-6--info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-6--stories" class="badge err as-toggle">1/7 story errors</label>
+        <label for="c-error-7--err" class="badge err as-toggle">API error</label>
+        <label for="c-error-7--info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-7--stories" class="badge err as-toggle">1/7 story errors</label>
         
         
       </div>
@@ -4510,9 +4799,9 @@ export const Type = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-6--err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-6--info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-6--stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-7--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-7--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-7--stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -4813,9 +5102,9 @@ stories/Catalog.stories.jsx: (50:10)
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Фильтрыиварианты</h2>
       <div class="badges">
-        <label for="c-error-7--err" class="badge err as-toggle">API error</label>
-        <label for="c-error-7--info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-7--stories" class="badge ok as-toggle">4 stories</label>
+        <label for="c-error-8--err" class="badge err as-toggle">API error</label>
+        <label for="c-error-8--info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-8--stories" class="badge ok as-toggle">4 stories</label>
         
         
       </div>
@@ -4827,9 +5116,9 @@ stories/Catalog.stories.jsx: (50:10)
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-7--err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-7--info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-7--stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-8--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-8--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-8--stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -5061,7 +5350,7 @@ export const Chip = {
   class="card 
   has-error
   has-info
-  no-story-error
+  has-story-error
   no-story-warning
   
   no-doc-error"
@@ -5071,9 +5360,9 @@ export const Chip = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> Элементыформы</h2>
       <div class="badges">
-        <label for="c-error-8--err" class="badge err as-toggle">API error</label>
-        <label for="c-error-8--info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-8--stories" class="badge ok as-toggle">5 stories</label>
+        <label for="c-error-9--err" class="badge err as-toggle">API error</label>
+        <label for="c-error-9--info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-9--stories" class="badge err as-toggle">3/5 story errors</label>
         
         
       </div>
@@ -5085,9 +5374,9 @@ export const Chip = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-8--err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-8--info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-8--stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-9--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-9--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-9--stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -5099,33 +5388,48 @@ export const Chip = {
     <div class="note err">
       <div class="note-title">API error</div>
       <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
-stories/01-Fields.stories.jsx: (3:0)
-&gt; 3 | export default { title: &quot;Поля/Элементы формы&quot; };
+stories/01-Fields.stories.jsx: (5:0)
+&gt; 5 | export default { title: &quot;Поля/Элементы формы&quot; };
     | ^
 
 ./stories/01-Fields.stories.jsx:
 import React, { useState } from &quot;react&quot;;
 import * as K from &quot;../src/kit&quot;;
+import { InputPreview } from &quot;./InputPreview&quot;;
+import { fields, states } from &quot;./fieldTypes&quot;;
 export default { title: &quot;Поля/Элементы формы&quot; };
-export const TextField = {
-  name: &quot;Однострочное поле&quot;,
-  component: K.TextField,
-  args: {
-    label: &quot;Имя&quot;,
-    placeholder: &quot;Анна&quot;,
-    disabled: false,
-    hint: &quot;&quot;,
-    error: &quot;&quot;,
-  },
-  render: (a) =&gt; &lt;K.TextField {...a} /&gt;,
-};
-export const Select = {
-  name: &quot;Выпадающий список&quot;,
-  args: { disabled: false },
-  render: (a) =&gt; (
-    &lt;K.Select {...a} label=&quot;Тема&quot; options={[&quot;Доставка&quot;, &quot;Оплата&quot;, &quot;Другое&quot;]} /&gt;
-  ),
-};
+function inputStory(kind, name) {
+  const field = fields.find((f) =&gt; f.id === kind);
+  return {
+    name,
+    args: {
+      state: &quot;empty&quot;,
+      label: field.label,
+      placeholder: field.placeholder,
+      hint: field.hint,
+      required: false,
+    },
+    argTypes: {
+      state: {
+        options: Object.keys(states),
+        control: { type: &quot;select&quot;, labels: states },
+      },
+    },
+    render: ({ state, required, ...overrides }) =&gt; (
+      &lt;div className=&quot;gl&quot;&gt;
+        &lt;InputPreview
+          key={state}
+          field={{ ...field, ...overrides }}
+          state={state}
+          required={required}
+          live
+        /&gt;
+      &lt;/div&gt;
+    ),
+  };
+}
+export const TextField = inputStory(&quot;text&quot;, &quot;Однострочное поле&quot;);
+export const Select = inputStory(&quot;select&quot;, &quot;Выпадающий список&quot;);
 export const SelectOption = {
   name: &quot;Вариант&quot;,
   args: { selected: true, children: &quot;Доставка&quot; },
@@ -5148,20 +5452,7 @@ export const SelectMenu = {
     );
   },
 };
-export const SearchField = {
-  name: &quot;Поиск&quot;,
-  render: function Search() {
-    const [q, set] = useState(&quot;Волна&quot;);
-    return (
-      &lt;K.SearchField
-        value={q}
-        placeholder=&quot;Поиск&quot;
-        onChange={(e) =&gt; set(e.target.value)}
-        onClear={() =&gt; set(&quot;&quot;)}
-      /&gt;
-    );
-  },
-};
+export const SearchField = inputStory(&quot;search&quot;, &quot;Поиск&quot;);
 </code></pre></div>
     </div>
         </div>
@@ -5177,38 +5468,61 @@ export const SearchField = {
     
         <div class="panel panel-stories">
           
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">Text Field</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected story to be csf factory, function or an object expression
+stories/01-Fields.stories.jsx: (36:25)
+&gt; 36 | export const TextField = inputStory(&quot;text&quot;, &quot;Однострочное поле&quot;);
+     |                          ^</code></pre>
+            </div>
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">Select</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected story to be csf factory, function or an object expression
+stories/01-Fields.stories.jsx: (37:22)
+&gt; 37 | export const Select = inputStory(&quot;select&quot;, &quot;Выпадающий список&quot;);
+     |                       ^</code></pre>
+            </div>
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">Search Field</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected story to be csf factory, function or an object expression
+stories/01-Fields.stories.jsx: (60:27)
+&gt; 60 | export const SearchField = inputStory(&quot;search&quot;, &quot;Поиск&quot;);
+     |                            ^</code></pre>
+            </div>
           
           
           <div class="note ok">
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { SearchField, Select, SelectMenu, SelectOption, TextField } from 'ghazali-prototype';</code></pre>
+                <pre><code>import { InputPreview, SelectMenu, SelectOption } from 'ghazali-prototype';</code></pre>
               </div>
           
           
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Однострочное поле</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              
-              <pre><code>const TextField = (a) =&gt; &lt;K.TextField {...a} /&gt;;</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Выпадающий список</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              
-              <pre><code>const Select = (a) =&gt; (
-  &lt;K.Select {...a} label=&quot;Тема&quot; options={[&quot;Доставка&quot;, &quot;Оплата&quot;, &quot;Другое&quot;]} /&gt;
-);</code></pre>
-              
-            </div>
             <div class="note ok">
               <div class="row">
                 <span class="ex-name">Вариант</span>
@@ -5237,26 +5551,6 @@ export const SearchField = {
       options={[&quot;Сначала новые&quot;, &quot;Сначала дешевле&quot;, &quot;Сначала дороже&quot;]}
       value={value}
       onChange={set}
-    /&gt;
-  );
-};</code></pre>
-              
-            </div>
-            <div class="note ok">
-              <div class="row">
-                <span class="ex-name">Поиск</span>
-                <span class="badge ok">story ok</span>
-              </div>
-              
-              
-              <pre><code>const SearchField = function Search() {
-  const [q, set] = useState(&quot;Волна&quot;);
-  return (
-    &lt;K.SearchField
-      value={q}
-      placeholder=&quot;Поиск&quot;
-      onChange={(e) =&gt; set(e.target.value)}
-      onClear={() =&gt; set(&quot;&quot;)}
     /&gt;
   );
 };</code></pre>

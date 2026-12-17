@@ -16,7 +16,7 @@ export default {
       storySort: {
         order: [
           "Поля",
-          ["Комментарий"],
+          ["Витрина", "Комментарий"],
           "Основы",
           "Действия",
           "Выбор",
@@ -30,15 +30,18 @@ export default {
     },
   },
   decorators: [
-    (Story, { parameters }) => (
-      <div id="main" className="kit-stage">
-        <section
-          className="kit-example"
-          style={{ maxWidth: parameters.width || 640 }}
-        >
-          <Story />
-        </section>
-      </div>
-    ),
+    (Story, { parameters }) =>
+      parameters.gallery ? (
+        <Story />
+      ) : (
+        <div id="main" className="kit-stage">
+          <section
+            className="kit-example"
+            style={{ maxWidth: parameters.width || 640 }}
+          >
+            <Story />
+          </section>
+        </div>
+      ),
   ],
 };

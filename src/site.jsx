@@ -457,9 +457,11 @@ function card(g, size = g.base, shape = 0, image = "rug" + g.id) {
           href: "#product/" + [g.id, size, shape].join("/"),
           shape,
           sizeIndex: size,
-          sizes: [...new Set([size, ...g.available])]
-            .filter((i) => g.available.includes(i) && (!shape || i < 4))
-            .map((i) => sizes[i]),
+          sizes: route === "favorites"
+            ? [sizes[size]]
+            : [...new Set([size, ...g.available])]
+                .filter((i) => g.available.includes(i) && (!shape || i < 4))
+                .map((i) => sizes[i]),
         },
       }}
     />

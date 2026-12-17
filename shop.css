@@ -356,9 +356,6 @@ nav a,
 .fav-bar h3 {
   font-size: 24px;
 }
-.fav-grid .card .crop {
-  aspect-ratio: 308/282;
-}
 .add-tile svg {
   background: var(--bg-surface);
   color: var(--blue);
@@ -2560,9 +2557,6 @@ body[data-page="success"] .success-links a {
   }
   [data-page="checkout"] #checkout .panel:has(.address-fields) {
     gap: 18px;
-  }
-  [data-page="favorites"] .fav-grid .card > div {
-    min-height: 210px;
   }
 }
 @media (min-width: 641px) and (max-width: 960px) {

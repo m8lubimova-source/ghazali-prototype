@@ -1,3 +1,47 @@
+/* Избранное */
+.fav-grid .product-card {
+  --fav-space: 16px;
+  --fav-photo: 308 / 283;
+  box-shadow: 0 0 16px var(--shadow-card-color);
+  align-self: start;
+}
+.grid.fav-grid .product-card .crop {
+  aspect-ratio: var(--fav-photo);
+}
+.grid.fav-grid .product-card > div {
+  padding: var(--fav-space);
+  row-gap: 0;
+}
+.grid.fav-grid .product-card .card-price {
+  font: 600 20px/26px Inter, sans-serif;
+  margin-bottom: 4px;
+}
+.fav-grid .size-tags,
+.fav-grid .product-card .size-tags + .soft {
+  margin: var(--fav-space) 0 0;
+}
+.fav-grid .size-token {
+  font: 600 12px/14px Inter, sans-serif;
+  min-width: 70px;
+  justify-content: center;
+}
+#main .fav-grid .product-card button.soft:not(:hover):not(:active) {
+  background-color: var(--bg-surface-muted);
+  color: var(--fg-primary);
+}
+@media (min-width: 721px) and (max-width: 960px) {
+  .fav-grid .product-card { --fav-photo: 352 / 323; }
+}
+@media (max-width: 720px) {
+  .fav-grid .product-card {
+    --fav-space: 8px;
+    --fav-photo: 167 / 154;
+    width: round(down, 100%, 1px);
+  }
+  .grid.fav-grid .product-card > div { padding: 10px; }
+  .fav-grid .product-card .heart svg { width: 18px; height: 18px; }
+}
+
 /* Каталог */
 .size-tags {
   position: relative;

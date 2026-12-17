@@ -1,20 +1,20 @@
 /* Ghazali · Figma variables (4709 · UI kit) */
 :root {
   --shadow-card-color: #0a17320d;
-  --shadow-float-color: #1514170a;
+  --shadow-float-color: #171b220a;
   --shadow-popover-color: #040e1b14;
-  --shadow-modal-color: #14141a1a;
+  --shadow-modal-color: #1418201a;
   --neutral-0: #ffffff;
-  --neutral-50: #fafafa;
-  --neutral-100: #f5f5f5;
-  --neutral-150: #efefef;
-  --neutral-200: #ededed;
-  --neutral-250: #e5e5e5;
-  --neutral-300: #d6d6d6;
-  --neutral-400: #b4b4b4;
-  --neutral-500: #8b8b8b;
-  --neutral-600: #767676;
-  --neutral-900: #151417;
+  --neutral-50: #f9fafc;
+  --neutral-100: #f3f5f8;
+  --neutral-150: #eef1f5;
+  --neutral-200: #e9edf2;
+  --neutral-250: #e1e6ed;
+  --neutral-300: #d2d9e2;
+  --neutral-400: #aab4c1;
+  --neutral-500: #788597;
+  --neutral-600: #596575;
+  --neutral-900: #171b22;
   --blue-50: #eff6ff;
   --blue-100: #e0edff;
   --blue-200: #cfe2fc;
@@ -41,10 +41,10 @@
   --ink-90: rgb(21 23 25 / 90%);
   --legacy-black: #000000;
   --legacy-blue-600: #2563eb;
-  --legacy-gray-300: #d9d9d9;
+  --legacy-gray-300: #d6dde5;
   --fg-primary: var(--neutral-900);
   --fg-secondary: var(--neutral-600);
-  --fg-tertiary: var(--neutral-500);
+  --fg-tertiary: var(--fg-secondary);
   --fg-disabled: var(--neutral-400);
   --fg-on-accent: var(--neutral-0);
   --fg-on-danger: var(--neutral-0);
@@ -55,12 +55,15 @@
   --fg-link: var(--blue-600);
   --fg-link-hover: var(--blue-700);
   --fg-link-pressed: var(--blue-800);
-  --fg-danger: var(--red-600);
+  --fg-danger: #ad3436;
   --fg-success: var(--green-700);
   --fg-rating: var(--amber-500);
   --fg-social: var(--slate-300);
   --fg-logo-inner: var(--red-logo);
-  --bg-page: var(--neutral-100);
+  --catalog-label: #415b7b;
+  --action-height: 48px;
+  --action-height-lg: 56px;
+  --bg-page: #f5f5f5;
   --bg-surface: var(--neutral-0);
   --bg-surface-subtle: var(--neutral-50);
   --bg-surface-muted: var(--neutral-100);
@@ -116,23 +119,23 @@
 }
 /* Lucide ChevronDown · fg/secondary */
 :root {
-  --icon-chevron-down: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23767676%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20class%3D%22lucide%20lucide-chevron-down%22%20aria-hidden%3D%22true%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E");
+  --icon-chevron-down: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23596575%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20class%3D%22lucide%20lucide-chevron-down%22%20aria-hidden%3D%22true%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E");
 }
 
 :root {
-  --control-surface: #edf1f6;
-  --control-hover: #e2e9f2;
-  --control-pressed: #d4dfee;
-  --control-focus: #e1eeff;
-  --control-selected: #dcebff;
-  --control-selected-hover: #cfe3ff;
-  --control-indicator: #b4c2d3;
-  --control-indicator-hover: #91a7c2;
-  --control-disabled: #f2f4f7;
-  --control-error: #fde8e9;
+  --control-surface: var(--neutral-150);
+  --control-hover: #e5eaf1;
+  --control-pressed: #dce3ed;
+  --control-focus: var(--control-selected);
+  --control-selected: #eaf0f9;
+  --control-selected-hover: #dfe9f7;
+  --control-indicator: var(--control-pressed);
+  --control-indicator-hover: #ccd6e3;
+  --control-disabled: var(--bg-surface-muted);
+  --control-error: #fbedeb;
   --control-accent: var(--bg-accent);
   --control-accent-hover: var(--bg-accent-hover);
   --control-accent-pressed: var(--bg-accent-pressed);
   --control-on-accent: var(--fg-on-accent);
-  --control-muted: #56667a;
+  --control-muted: var(--fg-secondary);
 }

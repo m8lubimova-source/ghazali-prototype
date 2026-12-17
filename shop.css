@@ -77,8 +77,8 @@ nav a,
   max-width: 390px;
 }
 .card .heart {
-  width: 36px;
-  height: 36px;
+  width: var(--action-height);
+  height: var(--action-height);
 }
 .card .heart svg {
   width: 20px;
@@ -201,7 +201,7 @@ nav a,
   margin-top: 24px;
 }
 .buy .heart {
-  background: var(--paper);
+  background: var(--bg-surface-muted);
 }
 .thumbs {
   gap: 10px;
@@ -456,7 +456,7 @@ body:is([data-page="cart"], [data-page="favorites"])
   font-size: 16px;
 }
 #filters input[type="number"] {
-  background: var(--paper);
+  background: var(--bg-surface-muted);
   border: 0;
   padding-inline: 12px;
 }
@@ -504,7 +504,7 @@ body:is([data-page="cart"], [data-page="favorites"])
   border-radius: 8px;
   color: var(--blue);
   background: var(--bg-surface-muted);
-  min-height: 36px;
+  min-height: var(--action-height);
 }
 #filters .size-filters input {
   position: absolute;
@@ -1006,7 +1006,7 @@ dialog.search-sheet {
     gap: 8px;
   }
   .catalog .grid .card:nth-child(odd) .tag {
-    background: var(--paper);
+    background: var(--bg-surface-muted);
     color: var(--ink);
   }
   .catalog .grid .card .tag {
@@ -2132,7 +2132,7 @@ body[data-page="success"] .success-links a {
   display: flex;
   align-items: center;
   gap: 16px;
-  background: var(--paper);
+  background: var(--bg-surface-muted);
   border-radius: 16px;
   padding: 12px;
 }

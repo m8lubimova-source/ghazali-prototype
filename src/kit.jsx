@@ -139,7 +139,7 @@ export function Logo({ variant = "full" }) {
 }
 export function Button({
   variant = "primary",
-  size = "lg",
+  size = "md",
   state,
   iconLeft,
   iconRight,
@@ -351,7 +351,7 @@ export function PhotoUpload({ maxFiles = 5, maxSizeMb = 10, onChange, ...p }) {
 }
 export function RatingStars({ value, count, size = "md" }) {
   return (
-    <span className="stars" aria-label={value + " из 5"}>
+    <span className="stars" role="img" aria-label={value + " из 5"}>
       {[1, 2, 3, 4, 5].map((i) => (
         <Icon
           key={i}

@@ -54,8 +54,8 @@ body .point-search {
   border-radius: 12px;
 }
 body :is(.soft.filter, .success-links .soft, .pickup-heading .soft) {
-  --fill: var(--control-selected);
-  color: var(--fg-accent);
+  --fill: var(--bg-surface);
+  color: var(--fg-accent-hover);
 }
 body
   :where(
@@ -298,14 +298,14 @@ body
   outline-offset: 2px;
 }
 body .size-list button[role="option"] {
-  min-height: 56px;
+  min-height: var(--action-height-lg);
   padding-block: 6px;
 }
 body .hero :is(.primary, .soft),
 body .buy .primary,
 body .success-links a,
 body .ui-lg:is(.primary, .soft) {
-  min-height: 56px;
+  min-height: var(--action-height-lg);
   padding-block: 12px;
   line-height: 24px;
 }
@@ -405,12 +405,12 @@ body .chip-applied > span {
     sans-serif;
   border-radius: 12px;
   padding: 12px;
-  min-height: 44px;
+  min-height: var(--action-height);
   margin: 16px 0 0;
 }
 #results .product-card .heart {
-  width: 36px;
-  height: 36px;
+  width: var(--action-height);
+  height: var(--action-height);
   top: 10px;
   right: 10px;
 }
@@ -440,8 +440,6 @@ body .chip-applied > span {
     margin: 8px 0 0;
   }
   #results .product-card .heart {
-    width: 32px;
-    height: 32px;
     top: 8px;
     right: 8px;
   }
@@ -633,5 +631,210 @@ body .ui-chip.chip-applied:disabled {
   body .tick input:checked,
   body .choice.chosen {
     outline: 2px solid Highlight;
+  }
+}
+
+/* Общие размеры действий. Размер S меняет шрифт и боковые поля. */
+body :is(.primary, .soft, .ui-link, .ui-overlay, .city, .tabs button),
+body header nav > a, body .navCatalog > a {
+  min-height: var(--action-height);
+  align-items: center;
+  justify-content: center;
+}
+body header nav > a, body .navCatalog > a {
+  display: inline-flex;
+}
+body .ui-link {
+  color: var(--fg-link);
+  font-weight: 600;
+  padding-inline: 0;
+  background: none;
+}
+body .ui-link:hover { text-decoration: underline; }
+body .soft:where(:not(.filter)) {
+  background-color: var(--bg-surface-muted);
+  color: var(--fg-primary);
+}
+body .soft:hover:not(:disabled) { background-color: var(--control-hover); }
+body .soft:active:not(:disabled) { background-color: var(--control-pressed); }
+body :is(.pickup-heading .soft, .soft.filter, .success-links .soft) {
+  --fill: var(--bg-surface);
+  color: var(--fg-accent-hover);
+}
+body .primary:disabled {
+  color: var(--fg-secondary);
+  background-color: var(--bg-disabled);
+}
+body .product-card .heart, body .product-title .heart {
+  min-width: var(--action-height);
+  min-height: var(--action-height);
+  border-radius: 50%;
+  place-items: center;
+}
+#main .product-card .tag.neutral {
+  color: var(--catalog-label);
+  background-color: var(--control-selected);
+}
+#main .product-card .soft {
+  min-height: var(--action-height);
+  padding-block: 12px;
+}
+#main .product-card a.soft {
+  color: var(--fg-accent-hover);
+  background-color: var(--bg-accent-subtle);
+}
+#main .product-card a.soft:hover { background-color: var(--bg-accent-subtle-hover); }
+#main .product-card a.soft:active { background-color: var(--bg-accent-subtle-pressed); }
+#main #checkout .empty-pick {
+  background-color: var(--control-selected) !important;
+  border: 0;
+  gap: 12px;
+}
+.empty-pick .pickup-pin {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--bg-accent);
+  color: var(--fg-on-accent);
+}
+#main #checkout .empty-pick .ui-link {
+  font-size: 14px;
+  text-align: center;
+}
+#filters .quick-prices, #filters .size-filters {
+  gap: 8px;
+}
+#filters .size-filters { max-width: 200px; }
+#filters .size-filters label { min-width: 80px; }
+body #filters .quick-prices button, body #filters .size-filters label,
+body .filter-sheet #filters .size-filters label,
+body .filter-sheet #filters > fieldset:nth-of-type(n + 2) .tick {
+  padding: 4px 10px;
+  font: 500 12px/16px inter, sans-serif;
+  min-height: 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bg-accent-subtle-hover) !important;
+  color: var(--fg-accent-pressed);
+  white-space: nowrap;
+}
+#filters .quick-prices button:hover, #filters .size-filters label:hover {
+  background: var(--bg-accent-subtle-pressed) !important;
+}
+body .filter-sheet #filters .size-filters label:has(:checked),
+body #filters .size-filters label:has(:checked),
+body .filter-sheet #filters > fieldset:nth-of-type(n + 2) .tick:has(:checked) {
+  background: var(--bg-accent-hover) !important;
+  color: var(--fg-on-accent);
+}
+#filters .price-filter, #filters .dimension-filter > span {
+  background: var(--control-selected);
+}
+@media (max-width: 960px) {
+  .filter-sheet #filters .size-filters { max-width: none; }
+  .filter-sheet #filters :is(.size-filters, fieldset) { row-gap: 0; }
+  body .filter-sheet #filters .size-filters label,
+  body .filter-sheet #filters > fieldset:nth-of-type(n + 2) .tick {
+    min-width: 0;
+    margin-block: 12px;
+    position: relative;
+  }
+  .filter-sheet #filters .size-filters label::before,
+  body .filter-sheet #filters > fieldset:nth-of-type(n + 2) .tick::before {
+    content: "";
+    position: absolute;
+    inset: -12px 0;
+    cursor: pointer;
+  }
+}
+
+
+#main :is(.primary, .soft, .ui-link), dialog :is(.primary, .soft, .ui-link) {
+  min-block-size: var(--action-height);
+}
+#main .success-links > a,
+#main .summary .sticky .primary,
+#main .hero :is(.primary, .soft),
+#main .product-info:not(.scrolled) .buy .primary,
+#main .ui-lg:is(.primary, .soft) {
+  min-block-size: var(--action-height-lg);
+}
+#main .soft.filter, #main .pickup-heading .soft, #main .review-cta .soft {
+  --fill: var(--bg-surface);
+  color: var(--fg-accent-hover);
+}
+#results > .row select { --fill: var(--bg-surface); }
+#main .product-title .heart { background: var(--control-surface); }
+#main .ui-link, dialog .ui-link {
+  justify-content: center;
+  font-size: 16px;
+  line-height: 22px;
+}
+#main .support-row .ui-link { flex-shrink: 0; }
+#main > .pickup-heading { gap: 12px; }
+#main > .pickup-heading h1 { margin-bottom: 8px; }
+#main .ui-link:hover { color: var(--fg-link-hover); }
+#main .primary:disabled { background-color: var(--bg-disabled); color: var(--fg-secondary); }
+#main .soft.track-link { background: var(--bg-surface-muted); color: var(--fg-primary); }
+#main > .applied-filters .blue, #main .point-more { min-height: 44px; }
+#main .providers button { min-height: 44px; }
+body[data-page="faq"] #main .i-toc button { min-height: 44px; }
+#main .map :is(.zoom-map button,.map-center), dialog .close { min-height: 44px; min-width: 44px; }
+dialog.filter-sheet .ui-link { padding-inline: 8px; }
+dialog .cities button { min-height: 48px; }
+body .ico:is(.search,.menu) { min-height: 44px; }
+
+/* Вкладки на светлой подложке отличаются от основных действий. */
+body[data-page="articles"] #main .i-tabs a {
+  --fill: var(--control-pressed);
+  color: var(--fg-primary);
+}
+body[data-page="articles"] #main .i-tabs a.sel {
+  --fill: var(--bg-inverse);
+  color: var(--fg-inverse);
+}
+@media (max-width: 960px) {
+  body[data-page="faq"] #main .i-toc {
+    background: transparent;
+  }
+  body[data-page="faq"] #main .i-toc button:not([aria-current]) {
+    --fill: var(--control-pressed);
+    color: var(--fg-primary);
+  }
+  body[data-page="faq"] #main .i-toc button[aria-current] {
+    --fill: var(--bg-inverse);
+    color: var(--fg-inverse);
+  }
+}
+body[data-page="reviews"] #main > .panel > .flex button {
+  min-height: var(--action-height);
+}
+#main > .pickup-heading .soft, #main > .soft.filter {
+  --fill: var(--bg-surface);
+  color: var(--fg-primary);
+}
+#main > .soft.filter { color: var(--fg-accent-hover); }
+#main .product-card button.soft:hover { background-color: var(--control-hover); }
+#main .received-call > .soft {
+  background: var(--bg-surface);
+  color: var(--fg-primary);
+  align-self: center;
+}
+#main .received-call > .soft:hover { background: var(--control-hover); }
+
+#main .received-call > .soft, #main .panel > button.soft {
+  padding-block: 10px;
+  min-height: var(--action-height);
+  line-height: 22px;
+}
+@media (max-width: 640px) {
+  #main > .soft.filter { min-height: var(--action-height-lg); }
+  #main .support-row .ui-link {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 100%;
+    padding: 0;
   }
 }

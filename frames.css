@@ -172,7 +172,7 @@
     box-shadow: none;
   }
   .map .points .primary {
-    min-height: 52px;
+    min-height: var(--action-height-lg);
   }
 }
 @media (min-width: 641px) and (max-width: 960px) {
@@ -357,7 +357,7 @@
   height: 44px;
   border-radius: 50%;
   padding: 11px;
-  background: var(--paper);
+  background: var(--bg-surface-muted);
 }
 .support-row > div {
   flex: 1;
@@ -810,7 +810,7 @@ dialog.city-select {
   gap: 8px;
 }
 .city-select .cities button {
-  background: var(--paper);
+  background: var(--bg-surface-muted);
   font-size: 14px;
   font-weight: 400;
   padding: 10px 16px;
@@ -838,8 +838,7 @@ dialog.city-select {
   grid-template-columns: 1fr 1fr;
 }
 .city-pop .two button {
-  height: 44px;
-  min-height: 44px;
+  min-height: var(--action-height);
   font-size: 14px;
 }
 nav .navCatalog .subnav {
@@ -962,7 +961,7 @@ dialog.zoom .close {
   position: sticky;
   top: 0;
   z-index: 12;
-  background: var(--paper);
+  background: var(--bg-page);
 }
 .product-info.scrolled {
   padding-bottom: 136px;
@@ -1045,7 +1044,7 @@ dialog.zoom .close {
   }
   .filter-sheet #filters > fieldset:nth-of-type(n + 2) .tick {
     padding: 8px 12px;
-    background: var(--paper);
+    background: var(--bg-surface-muted);
     border-radius: 32px;
     position: relative;
     font-size: 14px;
@@ -1247,7 +1246,7 @@ main .grid.reviews .card .row {
   font-size: 12px;
 }
 [data-page="reviews"] main > .panel > .soft {
-  height: 50px;
+  height: var(--action-height);
   padding-inline: 24px;
 }
 @media (min-width: 641px) and (max-width: 960px) {
@@ -1361,7 +1360,7 @@ dialog.review-modal small {
   height: 47px;
 }
 #code .primary {
-  min-height: 45px;
+  min-height: var(--action-height);
   padding: 10px;
   font-size: 15px;
 }
@@ -1663,7 +1662,7 @@ dialog.zoom .zoom-actions button {
   font-size: 14px;
   line-height: 20px;
   font-weight: 500;
-  min-height: 36px;
+  min-height: var(--action-height);
 }
 #filters .size-filters {
   column-gap: 8px;
@@ -2070,7 +2069,7 @@ dialog.filter-sheet h3 {
     column-gap: 32px;
     align-items: center;
   }
-  .received-call .primary {
+  .received-call .soft {
     grid-column: 2;
     grid-row: 1/3;
     margin: 0;
@@ -2090,9 +2089,8 @@ dialog.filter-sheet h3 {
     .filter {
     padding: 0 16px;
     font-size: 14px;
-    height: 44px;
+    min-height: var(--action-height);
     margin-top: -68px;
-    min-height: 44px;
   }
   body:is([data-page="catalog"], [data-page="search"])
     main:not(:has(> .flex))
@@ -2207,11 +2205,11 @@ dialog.filter-sheet h3 {
     font-size: 14px;
     line-height: 20px;
   }
-  body[data-page="tracking"] .support-row .soft {
+  body[data-page="tracking"] .support-row .ui-link {
     grid-column: 1/-1;
     justify-self: start;
     font-size: 14px;
-    min-height: 36px;
+    min-height: var(--action-height);
     padding: 8px 16px;
   }
   body[data-page="tracking"] .split > .stack > .panel.received-call {
@@ -2222,7 +2220,7 @@ dialog.filter-sheet h3 {
       500 24px/32px playfair-display,
       serif;
   }
-  body[data-page="tracking"] .received-call .primary {
+  body[data-page="tracking"] .received-call .soft {
     width: 100%;
     margin-top: 8px;
   }
@@ -2410,8 +2408,8 @@ hr,
     font-size: 24px;
     line-height: 32px;
   }
-  body[data-page="tracking"] .split > .stack > .panel.received-call > .primary {
-    min-height: 52px;
+  body[data-page="tracking"] .split > .stack > .panel.received-call > .soft {
+    min-height: var(--action-height);
     margin-top: 8px;
   }
   body[data-page="tracking"] .split > .stack > .panel.support-row > * {
@@ -2520,7 +2518,7 @@ hr,
   border-radius: 8px;
 }
 .catalog .grid .card > div > .soft {
-  height: 44px;
+  min-height: var(--action-height);
   margin: 0;
 }
 .catalog .grid .card .crop {
@@ -3379,7 +3377,7 @@ body:is([data-page="checkout"], [data-page="payment"]) #main + footer {
     sans-serif;
 }
 @media (min-width: 961px) {
-  #main #checkout .empty-pick .soft {
+  #main #checkout .empty-pick .ui-link {
     flex-basis: auto;
     width: auto;
   }
@@ -3398,14 +3396,14 @@ body:is([data-page="checkout"], [data-page="payment"]) #main + footer {
     max-height: 239px;
   }
   #main .map .points .primary {
-    min-height: 52px;
+    min-height: var(--action-height-lg);
   }
   #main .map .points .point-more {
     padding: 4px;
     line-height: 20px;
     margin: 0;
   }
-  #main #checkout .empty-pick .soft {
+  #main #checkout .empty-pick .ui-link {
     flex-basis: auto;
     width: auto;
   }
@@ -3420,7 +3418,7 @@ body:is([data-page="checkout"], [data-page="payment"]) #main + footer {
   }
 }
 @media (max-width: 640px) {
-  #main #checkout .empty-pick .soft {
+  #main #checkout .empty-pick .ui-link {
     flex-basis: 100%;
   }
   #main #checkout .methods {

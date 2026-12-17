@@ -39,7 +39,7 @@ body {
   margin: 0 auto;
   width: min(1280px, calc(100% - 96px));
   color: var(--ink);
-  background: var(--paper);
+  background: var(--bg-page);
   font:
     500 16px/1.4 inter,
     Arial,
@@ -417,7 +417,7 @@ nav a:hover,
   font-size: 24px;
 }
 .card small {
-  background: var(--paper);
+  background: var(--bg-surface-muted);
   border-radius: 8px;
   padding: 4px 8px;
   justify-self: start;
@@ -462,7 +462,7 @@ nav a:hover,
   gap: 52px;
 }
 .graph {
-  background: var(--paper);
+  background: var(--bg-surface-muted);
   border-radius: 16px;
   padding: 36px;
   font-size: 14px;

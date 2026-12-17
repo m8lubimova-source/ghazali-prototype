@@ -2,7 +2,6 @@
   --ink: var(--fg-primary);
   --blue: var(--fg-accent);
   --soft: var(--bg-accent-subtle);
-  --paper: var(--bg-page);
   --line: var(--br-default);
   --muted: var(--fg-secondary);
   --radius-md: 12px;
@@ -86,7 +85,7 @@ svg.lucide {
 .ui-sm.soft,
 .ui-sm.primary {
   font-size: 14px;
-  min-height: 40px;
+  min-height: var(--action-height);
 }
 .ui-link,
 .ui-chip,
@@ -138,7 +137,7 @@ svg.lucide {
 .ui-stepper,
 .icon-soft,
 .tag {
-  background: var(--paper);
+  background: var(--bg-surface-muted);
   border-radius: 12px;
 }
 .ui-note {
@@ -775,7 +774,7 @@ footer {
     font-size: 12px;
   }
   .card .soft {
-    min-height: 36px;
+    min-height: var(--action-height);
     font-size: 14px;
   }
   .card .heart svg {
@@ -1089,7 +1088,7 @@ footer {
 .empty-pick div {
   flex: 1;
 }
-.empty-pick .soft {
+.empty-pick .ui-link {
   flex-basis: 100%;
 }
 .methods .choice {
@@ -1163,7 +1162,7 @@ footer {
   font-family: playfair-display, Georgia, serif;
 }
 .info .i-blocks > div:not(.facts > div, .four > div) {
-  background: var(--paper);
+  background: var(--bg-surface-muted);
 }
 .info .i-blocks b {
   font-size: 18px;
@@ -1494,7 +1493,7 @@ dialog:has(#city) h2 {
   gap: 12px;
   flex-wrap: wrap;
 }
-.support-row > .soft {
+.support-row > .ui-link {
   margin: 0 !important;
 }
 [data-page="success"] main {

@@ -334,7 +334,7 @@ const help = () =>
           Почта<strong className="blue">hello@ghazali.ru</strong>
         </div>
       </div>
-      {link("contacts", "Написать нам", "soft")}
+      <Kit.LinkButton href="#contacts">Написать нам</Kit.LinkButton>
     </>,
     "center",
   );
@@ -597,7 +597,7 @@ function HomePage() {
               зарплаты продавцов. У нас нет залов и продавцов, поэтому расходов
               меньше. На самом ковре мы не экономим.
             </p>
-            {link("about", "Подробнее о нас", "soft")}
+            <Kit.LinkButton href="#about">Подробнее о нас</Kit.LinkButton>
           </div>
           {graph}
         </>,
@@ -811,7 +811,7 @@ function FilterPanel({ mobile }) {
             Показать {amount} {plural(amount)}
           </Kit.Button>
         )}
-        {btn("clear", <> {icon("reset")} Сбросить</>, "soft")}
+        {btn("clear", <> {icon("reset")} Сбросить</>, "ui-link blue")}
       </div>
     </form>
   );
@@ -999,7 +999,7 @@ function results() {
           </div>
           {pages > 1 && (
             <div className="more-list">
-              {currentPage < pages && btn("moreGoods", "Показать ещё", "blue")}
+              {currentPage < pages && btn("moreGoods", "Показать ещё", "ui-link blue")}
               <small>
                 Показано {Math.min(items.length, per * currentPage)} из{" "}
                 {items.length}
@@ -1404,7 +1404,7 @@ function ProductPage() {
           {link(
             "reviews/" + g.id,
             g.id === 3 ? "Все 23 отзыва" : "Все отзывы",
-            "soft",
+            "ui-link blue",
           )}
         </>,
       )}
@@ -2027,12 +2027,14 @@ function CheckoutPage() {
             каждого своя цена и срок.
           </small>
           <div className="pickup-card empty-pick">
-            {icon("pin")}
+            <span className="pickup-pin">
+              <Kit.Icon name="pin" size={20} />
+            </span>
             <div>
               <b>Пункт ещё не выбран</b>
               <small>Цена и срок доставки появятся после выбора.</small>
             </div>
-            {link("pickup", "Выбрать на карте", "soft")}
+            <Kit.LinkButton href="#pickup">Выбрать на карте</Kit.LinkButton>
           </div>
         </>
       )}
@@ -2619,7 +2621,7 @@ function TrackingPage({ order: o }) {
                 s.company === "СДЭК" && (
                   <a
                     href="https://www.cdek.ru/ru/tracking/"
-                    className="primary track-link"
+                    className="soft track-link"
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -2637,7 +2639,7 @@ function TrackingPage({ order: o }) {
                 <b>Возникли вопросы по заказу?</b>
                 <small>Ответим в течение дня</small>
               </div>
-              {link("contacts", "Написать нам", "soft")}
+              <Kit.LinkButton href="#contacts">Написать нам</Kit.LinkButton>
             </>,
             "support-row",
           )}
@@ -2649,7 +2651,7 @@ function TrackingPage({ order: o }) {
                     Пришлите фото и пару слов — по таким отзывам выбирают
                     следующие покупатели.
                   </p>
-                  {link("review-new/" + o.id, "Оставить отзыв", "primary")}
+                  {link("review-new/" + o.id, "Оставить отзыв", "soft")}
                 </>,
                 "received-call",
               )
@@ -3085,7 +3087,7 @@ function Shop() {
       ...extraStates[route],
       <>
         {link("", "На главную", "primary")}{" "}
-        {link("contacts", "Написать нам", "soft")}
+        <Kit.LinkButton href="#contacts">Написать нам</Kit.LinkButton>
       </>,
     );
   switch (route) {
@@ -3412,8 +3414,8 @@ document.addEventListener("click", (e) => {
           <h3>Ваш город — {S.city}?</h3>
           <p>По городу считаем цену и срок доставки.</p>
           <div className="two">
-            {btn("close", "Да, верно", "primary")}
-            {btn("city", "Другой город")}
+            {btn("close", "Да, верно", "soft")}
+            {btn("city", "Другой город", "ui-link blue")}
           </div>
         </div>,
         "city-pop",

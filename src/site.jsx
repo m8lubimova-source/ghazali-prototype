@@ -195,6 +195,7 @@ function pop(body, cls = "") {
   );
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
+  modal.querySelector(".filter-groups")?.scrollTo(0, 0);
 }
 modal.onclick = (e) => {
   if (
@@ -665,7 +666,50 @@ function filterPanel(mobile = false) {
 }
 function FilterPanel({ mobile }) {
   const [draft, update] = React.useState(filters);
+  const prices = [
+    ["", "8000"],
+    ["8000", "11000"],
+    ["11000", "15000"],
+  ];
+  const selectedPrice = prices.findIndex(
+    ([min, max]) => (draft.f00 || "") === min && draft.f01 === max,
+  );
+  function preview(form) {
+    const next = Object.fromEntries(new FormData(form));
+    update(next);
+    if (!mobile && form.checkValidity()) {
+      // Keep focus while typing. The applied chips are refreshed on commit.
+      currentPage = 1;
+      expanded = false;
+      if ($("#results")) draw($("#results"), results(next));
+    }
+  }
   const amount = mobile ? catalogueItems(draft).items.length : 0;
+  const facet = (key, title, values) => (
+    <fieldset key={key} className={"facet facet-" + key}>
+      <legend>{title}</legend>
+      {(key === "room"
+        ? [3, 1, 0, 2, 4]
+        : key === "style"
+          ? [1, 2, 0, 3]
+          : [0, 1]
+      ).map((i) => (
+        <Kit.Checkbox
+          key={i}
+          name={key + i}
+          defaultChecked={!!filters[key + i]}
+          label={values[i]}
+          count={
+            key === "room"
+              ? [180, 150, 70, 60, 40][i]
+              : key === "style"
+                ? [124, 48, 62, 66][i]
+                : null
+          }
+        />
+      ))}
+    </fieldset>
+  );
   const range = (i, title) =>
     i ? (
       <label className="dimension-filter">
@@ -674,7 +718,9 @@ function FilterPanel({ mobile }) {
           <input
             type="number"
             min="0"
-            placeholder="—"
+            placeholder={
+              mobile ? (i === 2 ? "30" : "400") : i === 2 ? "50" : "450"
+            }
             name={"f" + i + "0"}
             defaultValue={filters["f" + i + "0"] || ""}
           />
@@ -693,7 +739,9 @@ function FilterPanel({ mobile }) {
                 min={0}
                 defaultValue={filters["f0" + j] || ""}
                 name={"f0" + j}
-                placeholder={j ? "15 000" : "6 000"}
+                placeholder={
+                  mobile ? (j ? "15 000" : "6 000") : j ? "108 000" : "1 400"
+                }
                 aria-label={title + " " + ph}
               />
             </label>
@@ -703,28 +751,30 @@ function FilterPanel({ mobile }) {
     );
   return (
     <form
-      id="filters"
+      id={mobile ? "filter-draft" : "filters"}
       onKeyDown={(e) => {
         if (e.key === "Enter" && e.target.type === "number") {
           e.preventDefault();
-          e.currentTarget.requestSubmit();
+          if (mobile) e.target.blur();
+          else e.currentTarget.requestSubmit();
         }
       }}
-      onChange={
-        mobile
-          ? (e) => update(Object.fromEntries(new FormData(e.currentTarget)))
-          : (e) => {
-              if (e.target.type === "checkbox") e.currentTarget.requestSubmit();
-            }
-      }
+      onChange={(e) => {
+        if (!mobile && e.target.type === "checkbox")
+          e.currentTarget.requestSubmit();
+        else preview(e.currentTarget);
+      }}
       onBlur={
         mobile
           ? undefined
           : (e) => {
               if (
                 e.target.type === "number" &&
-                e.target.value !== String(filters[e.target.name] || "") &&
-                !e.currentTarget.contains(e.relatedTarget)
+                ["f00", "f01", "f10", "f20"].some(
+                  (k) => (draft[k] || "") !== (filters[k] || ""),
+                ) &&
+                !e.currentTarget.contains(e.relatedTarget) &&
+                !e.relatedTarget?.closest(".applied-filters")
               )
                 e.currentTarget.requestSubmit();
             }
@@ -735,83 +785,84 @@ function FilterPanel({ mobile }) {
           Фильтры
         </h3>
       )}
-      <div>
-        {range(0, mobile ? "Цена, ₽" : "Цена")}
-        <div className="quick-prices">
-          {["до 8 000 ₽", "8 000–11 000 ₽", "11 000–15 000 ₽"].map(
-            (label, i) => (
-              <Kit.Chip
-                key={label}
-                onClick={(e) => {
-                  let f = e.currentTarget.form;
-                  f.elements.f00.value = ["", 8000, 11000][i];
-                  f.elements.f01.value = [8000, 11000, 15000][i];
-                  if (!mobile) f.requestSubmit();
-                }}
-              >
-                {label}
-              </Kit.Chip>
-            ),
-          )}
+      <div className="filter-groups">
+        <div className="filter-column">
+          <div className="price-group">
+            {range(0, mobile ? "Цена, ₽" : "Цена")}
+            <div className="quick-prices">
+              {["до 8 000 ₽", "8 000–11 000 ₽", "11 000–15 000 ₽"].map(
+                (label, i) => (
+                  <Kit.Chip
+                    key={label}
+                    selected={selectedPrice === i}
+                    onClick={(e) => {
+                      let f = e.currentTarget.form;
+                      const [min, max] =
+                        selectedPrice === i ? ["", ""] : prices[i];
+                      f.elements.f00.value = min;
+                      f.elements.f01.value = max;
+                      f.elements.f01.setCustomValidity("");
+                      if (mobile) preview(f);
+                      else f.requestSubmit();
+                    }}
+                  >
+                    {label}
+                  </Kit.Chip>
+                ),
+              )}
+            </div>
+          </div>
+          <fieldset className="dimensions">
+            <legend>Размер</legend>
+            <div className="measure">
+              {range(2, "Длина")}
+              {range(1, "Ширина")}
+            </div>
+            <div className="size-filters">
+              {(mobile ? [2, 3, 4, 1] : [1, 2, 3, 4]).map((i) => (
+                <label key={i}>
+                  <input
+                    type="checkbox"
+                    name={"size" + i}
+                    defaultChecked={!!filters["size" + i]}
+                  />
+                  {sizes[i]}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          {facet("shape", "Форма", shapes)}
+        </div>
+        <div className="filter-column">
+          {facet("room", "Комната", rooms)}
+          {facet("style", "Стиль", styles)}
         </div>
       </div>
-      <fieldset>
-        <legend>Размер</legend>
-        <div className="measure">
-          {range(2, "Длина")}
-          {range(1, "Ширина")}
-        </div>
-        <div className="size-filters">
-          {sizes.map((size, i) =>
-            i === 0 ? null : (
-              <label key={size}>
-                <input
-                  type="checkbox"
-                  name={"size" + i}
-                  defaultChecked={!!filters["size" + i]}
-                />
-                {size}
-              </label>
-            ),
-          )}
-        </div>
-      </fieldset>
-      {[
-        ["shape", "Форма", shapes],
-        ["room", "Комната", rooms],
-        ["style", "Стиль", styles],
-      ].map(([key, title, values]) => (
-        <fieldset key={key}>
-          <legend>{title}</legend>
-          {(key === "room"
-            ? [3, 1, 0, 2, 4]
-            : key === "style"
-              ? [1, 2, 0, 3]
-              : [0, 1]
-          ).map((i) => (
-            <Kit.Checkbox
-              key={i}
-              name={key + i}
-              defaultChecked={!!filters[key + i]}
-              label={values[i]}
-              count={
-                key === "room"
-                  ? [180, 150, 70, 60, 40][i]
-                  : key === "style"
-                    ? [124, 48, 62, 66][i]
-                    : null
-              }
-            />
-          ))}
-        </fieldset>
-      ))}
-      <div className="flex">
-        {mobile && (
-          <Kit.Button size="md" type="submit">
-            Показать {amount} {plural(amount)}
-          </Kit.Button>
+      <div className="flex filter-actions">
+        {mobile ? (
+          <>
+            <Kit.LinkButton
+              onClick={(e) => {
+                const form = e.currentTarget.form;
+                for (const el of form.elements) {
+                  if (el.type === "checkbox") el.checked = false;
+                  if (el.type === "number") {
+                    el.value = "";
+                    el.setCustomValidity("");
+                  }
+                }
+                preview(form);
+              }}
+            >
+              Сбросить
+            </Kit.LinkButton>
+            <Kit.Button size="md" type="submit" aria-live="polite">
+              Показать {amount} {plural(amount)}
+            </Kit.Button>
+          </>
+        ) : (
+          btn("clear", <> {icon("reset")} Сбросить</>, "ui-link blue")
         )}
-        {btn("clear", <> {icon("reset")} Сбросить</>, "ui-link blue")}
       </div>
     </form>
   );
@@ -961,8 +1012,8 @@ function catalogueItems(filters) {
   }
   return { items, oval };
 }
-function results() {
-  let { items, oval } = catalogueItems(filters);
+function results(selection = filters) {
+  let { items, oval } = catalogueItems(selection);
   if (sort)
     items.sort(
       ([a, i], [b, j]) =>
@@ -1017,7 +1068,7 @@ function results() {
             ""
           )}
         </>
-      ) : route === "search" ? (
+      ) : route === "search" && !Object.values(selection).some(Boolean) ? (
         empty(
           "По запросу ничего не нашли",
           "Проверьте написание или поищите по‑другому: «волна», «200 × 300», «в детскую». Можно начать с комнаты — в каталоге 300 ковров.",
@@ -4064,6 +4115,7 @@ document.addEventListener("submit", (e) => {
   if (d.phone && !/^[78]\d{10}$/.test(d.phone.replace(/\D/g, "")))
     return invalid("phone", "Введите номер из 11 цифр с 7 или 8");
   switch (f.id) {
+    case "filter-draft":
     case "filters":
       for (let i = 0; i < 3; i++) {
         let l = d["f" + i + 0],
@@ -4077,7 +4129,7 @@ document.addEventListener("submit", (e) => {
       }
       currentPage = 1;
       expanded = false;
-      filters = d;
+      filters = Object.fromEntries(Object.entries(d).filter(([, value]) => value !== ""));
       remember();
       modal.close();
       render();

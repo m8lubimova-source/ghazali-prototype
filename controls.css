@@ -31,7 +31,7 @@ body
     .soft.filter,
     .success-links .soft
   ) {
-  --fill: var(--control-surface);
+  --fill: var(--control-field);
   background-color: var(--fill) !important;
   border-color: transparent !important;
   box-shadow: none !important;
@@ -50,7 +50,7 @@ body .point-search input {
   box-shadow: none !important;
 }
 body .point-search {
-  background: var(--control-surface);
+  background: var(--control-field);
   border-radius: 12px;
 }
 body :is(.soft.filter, .success-links .soft, .pickup-heading .soft) {
@@ -243,15 +243,6 @@ body .choice:disabled::before {
 }
 body .tick input[type="checkbox"]:disabled:checked {
   background: var(--control-indicator) !important;
-}
-body .filter-sheet #filters > fieldset:nth-of-type(n + 2) .tick {
-  background: var(--control-surface) !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-}
-body .filter-sheet #filters > fieldset:nth-of-type(n + 2) .tick:has(:checked) {
-  background: var(--control-selected) !important;
-  color: var(--fg-accent);
 }
 body .tabs button {
   border-color: transparent !important;
@@ -449,19 +440,17 @@ body .chip-applied > span {
 }
 
 body[data-page="reviews"] #main > .panel > .flex button,
-body .tick:has(input[type="radio"]),
-body .filter-sheet #filters .size-filters label {
+body .tick:has(input[type="radio"]) {
   border-color: transparent !important;
   box-shadow: none !important;
-  background: var(--control-surface);
+  background: var(--control-field);
 }
 body[data-page="reviews"] #main > .panel > .flex button:hover,
 body .tick:has(input[type="radio"]):hover {
   background: var(--control-hover);
 }
 body[data-page="reviews"] #main > .panel > .flex button.primary,
-body .tick:has(input[type="radio"]:checked),
-body .filter-sheet #filters .size-filters label:has(:checked) {
+body .tick:has(input[type="radio"]:checked) {
   background: var(--control-selected);
   color: var(--fg-accent);
 }
@@ -474,13 +463,6 @@ body .ui-pages button[aria-current] {
 }
 body :is(.i-toc button, .i-tabs a):is([aria-current], .sel) {
   color: var(--fg-accent);
-}
-body .filter-sheet #filters .tick:has(:focus-visible) {
-  outline: 2px solid var(--br-focus) !important;
-  outline-offset: 2px;
-}
-body .filter-sheet #filters .tick .check-box input {
-  outline: none !important;
 }
 #main > .applied-filters .chip-applied {
   letter-spacing: 0.08px;
@@ -708,48 +690,6 @@ body .product-card .heart, body .product-title .heart {
 }
 #filters .size-filters { max-width: 200px; }
 #filters .size-filters label { min-width: 80px; }
-body #filters .quick-prices button, body #filters .size-filters label,
-body .filter-sheet #filters .size-filters label,
-body .filter-sheet #filters > fieldset:nth-of-type(n + 2) .tick {
-  padding: 4px 10px;
-  font: 500 12px/16px inter, sans-serif;
-  min-height: 24px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--bg-accent-subtle-hover) !important;
-  color: var(--fg-accent-pressed);
-  white-space: nowrap;
-}
-#filters .quick-prices button:hover, #filters .size-filters label:hover {
-  background: var(--bg-accent-subtle-pressed) !important;
-}
-body .filter-sheet #filters .size-filters label:has(:checked),
-body #filters .size-filters label:has(:checked),
-body .filter-sheet #filters > fieldset:nth-of-type(n + 2) .tick:has(:checked) {
-  background: var(--bg-accent-hover) !important;
-  color: var(--fg-on-accent);
-}
-#filters .price-filter, #filters .dimension-filter > span {
-  background: var(--control-selected);
-}
-@media (max-width: 960px) {
-  .filter-sheet #filters .size-filters { max-width: none; }
-  .filter-sheet #filters :is(.size-filters, fieldset) { row-gap: 0; }
-  body .filter-sheet #filters .size-filters label,
-  body .filter-sheet #filters > fieldset:nth-of-type(n + 2) .tick {
-    min-width: 0;
-    margin-block: 12px;
-    position: relative;
-  }
-  .filter-sheet #filters .size-filters label::before,
-  body .filter-sheet #filters > fieldset:nth-of-type(n + 2) .tick::before {
-    content: "";
-    position: absolute;
-    inset: -12px 0;
-    cursor: pointer;
-  }
-}
-
 
 #main :is(.primary, .soft, .ui-link), dialog :is(.primary, .soft, .ui-link) {
   min-block-size: var(--action-height);
@@ -788,7 +728,7 @@ body .ico:is(.search,.menu) { min-height: 44px; }
 
 /* Вкладки на светлой подложке отличаются от основных действий. */
 body[data-page="articles"] #main .i-tabs a {
-  --fill: var(--control-pressed);
+  --fill: var(--control-on-page);
   color: var(--fg-primary);
 }
 body[data-page="articles"] #main .i-tabs a.sel {
@@ -800,7 +740,7 @@ body[data-page="articles"] #main .i-tabs a.sel {
     background: transparent;
   }
   body[data-page="faq"] #main .i-toc button:not([aria-current]) {
-    --fill: var(--control-pressed);
+    --fill: var(--control-on-page);
     color: var(--fg-primary);
   }
   body[data-page="faq"] #main .i-toc button[aria-current] {
@@ -837,4 +777,230 @@ body[data-page="reviews"] #main > .panel > .flex button {
     width: 100%;
     padding: 0;
   }
+}
+
+/* Поля ввода на карточках и на фоне страницы */
+
+#main .empty-pick, #main #checkout .empty-pick,
+#filters .price-filter, #filters .dimension-filter > span,
+body .point-search, .search-bar > div:has(input) {
+  background-color: var(--control-field) !important;
+}
+body :is(.choice.chosen,.choice[aria-pressed=true],.choice[aria-checked=true]) {
+  --fill: var(--control-selected);
+}
+#results .row select, #main .fav-title select, #main > .row select, #main > select {
+  --fill: var(--control-on-page);
+}
+#main :is(.primary,.soft,.ui-link), dialog :is(.primary,.soft,.ui-link) {
+  font: 600 16px/22px inter, sans-serif;
+}
+#main :is(.primary,.soft).ui-sm, #main .product-card .soft,
+#main #checkout .empty-pick .ui-link, dialog .ui-sm {
+  font: 600 14px/20px inter, sans-serif;
+}
+body .tag { border-radius: 8px; }
+body .point-search input:not([type=checkbox]) { background-color: transparent !important; }
+body .point-search:focus-within { outline: 2px solid var(--br-focus); }
+#main > .applied-filters .chip-applied { position: relative; }
+#main > .applied-filters .chip-applied::before { content: ""; position: absolute; inset: -8px 0; }
+body .providers button[aria-pressed=true] { --fill: var(--bg-accent-subtle); }
+#filters .price-filter input[type=number]::placeholder { color: var(--fg-disabled); }
+body .ui-chip, #main > .applied-filters .chip-applied, body .providers button, body .cities button, body .i-tabs a {
+  border-radius: 999px;
+}
+#filters .filter-groups, #filters .filter-column { display: contents; }
+:is(#filters,#filter-draft) .tick input[type=checkbox]:not(:checked):not(:hover) {
+  background: var(--control-selected-hover) !important;
+}
+body :is(#filters,#filter-draft) :is(.quick-prices button,.size-filters label) {
+  position: relative;
+  min-height: 24px;
+  padding: 4px 10px;
+  font: 500 12px/16px inter, sans-serif;
+  color: var(--fg-secondary);
+  background: var(--bg-surface-pressed) !important;
+  border: none;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: none;
+}
+body :is(#filters,#filter-draft) :is(.quick-prices button,.size-filters label):hover {
+  background: var(--bg-accent-subtle-pressed) !important;
+  color: var(--fg-accent-pressed);
+}
+body :is(#filters,#filter-draft) .quick-prices button[aria-pressed=true],
+body :is(#filters,#filter-draft) .size-filters label:has(:checked) {
+  color: var(--fg-on-accent);
+  background: var(--bg-accent-hover) !important;
+}
+#filter-draft .filter-groups { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+dialog.filter-sheet[open] {
+  --gutter: 24px;
+  --space: 20px;
+  padding: 0;
+  width: min(100%, 960px);
+  max-width: 100%;
+  max-height: calc(100dvh - 20px);
+  overflow: hidden;
+  border: 0;
+  inset: auto 0 0;
+  margin: auto auto 0;
+  border-radius: 24px 24px 0 0;
+}
+dialog.filter-sheet > .close {
+  position: absolute;
+  inset: 31px calc(var(--gutter) - 10px) auto auto;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  z-index: 1;
+}
+#filter-draft {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+  max-height: calc(100dvh - 20px);
+  padding: 12px var(--gutter) max(var(--gutter),env(safe-area-inset-bottom));
+}
+#filter-draft::before {
+  content: "";
+  align-self: center;
+  flex: none;
+  width: 40px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--br-strong);
+}
+#filter-draft h3 {
+  flex: none;
+  margin: 0;
+  font: 500 28px/34px playfair-display,serif;
+}
+#filter-draft .filter-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 32px;
+  align-items: start;
+}
+#filter-draft .filter-column {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
+#filter-draft fieldset {
+  display: block;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#filter-draft legend {
+  margin: 0 0 16px;
+  padding: 0;
+  font: 700 14px/20px inter,sans-serif;
+}
+#filter-draft :is(.two,.measure) {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+  margin: 0;
+}
+#filter-draft .dimension-filter {
+  display: grid;
+  gap: 8px;
+  font: 500 14px/20px inter,sans-serif;
+  min-width: 0;
+}
+#filter-draft :is(.price-filter,.dimension-filter > span) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--control-field);
+  height: 48px;
+  border-radius: 12px;
+  padding-inline: 16px;
+  min-width: 0;
+  color: var(--fg-secondary);
+  font: 400 16px/22px inter,sans-serif;
+}
+#filter-draft input[type=number] {
+  appearance: textfield;
+  padding: 0;
+  background: transparent !important;
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  color: var(--fg-primary);
+  border: 0;
+  font: inherit;
+  outline: none !important;
+}
+#filter-draft input::-webkit-inner-spin-button { appearance: none; }
+#filter-draft .price-filter input::placeholder { color: var(--fg-primary); }
+#filter-draft .dimension-filter input::placeholder { color: var(--fg-disabled); }
+#filter-draft :is(.price-filter,.dimension-filter > span):focus-within {
+  outline: 2px solid var(--br-focus);
+}
+#filter-draft :is(.quick-prices,.size-filters) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin: 0 0 -12px;
+}
+#filter-draft :is(.quick-prices button,.size-filters label) {
+  margin-block: 12px;
+}
+#filter-draft .size-filters input {
+  inset: -12px 0;
+  height: 48px;
+  width: 100%;
+  opacity: 0;
+  position: absolute;
+  margin: 0;
+  cursor: pointer;
+}
+#filter-draft .quick-prices button::before {
+  content: "";
+  position: absolute;
+  inset: -12px 0;
+}
+body #filter-draft .size-filters label { min-width: 76px; padding-inline: 8px; }
+@media (min-width: 721px) { body #filter-draft .size-filters label { min-width: 80px; } }
+#filter-draft .size-filters label:has(:focus-visible) { outline: 2px solid var(--br-focus); }
+#filter-draft .facet legend { margin-bottom: 8px; }
+#filter-draft .tick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  min-height: 44px;
+  font: 400 16px/22px inter,sans-serif;
+}
+#filter-draft .tick small { display: inline; font: inherit; color: inherit; }
+#filter-draft .filter-actions {
+  flex: none;
+  gap: 8px;
+  flex-wrap: nowrap;
+  padding: 4px 0;
+}
+#filter-draft .filter-actions button { padding: 0 16px; height: 48px; }
+#filter-draft .filter-actions .primary { flex: 1; }
+@media (max-width: 720px) {
+  dialog.filter-sheet[open] { --gutter: 16px; --space: 16px; }
+  dialog.filter-sheet > .close { top: 26px; }
+  #filter-draft h3 { font-size: 24px; line-height: 32px; }
+  #filter-draft .filter-groups { display: flex; flex-direction: column; gap: 24px; padding-bottom: 16px; }
+  #filter-draft .filter-column { gap: 24px; }
+  #filter-draft .filter-groups > * { width: 100%; flex: none; }
+  #filter-draft legend { margin-bottom: 12px; }
+  #filter-draft .facet legend { margin-bottom: 8px; }
+  #filter-draft .tick { min-height: 40px; }
+  #filter-draft .facet-shape { display: flex; flex-wrap: wrap; gap: 16px; }
+}
+@media (max-width: 360px) {
+  #filter-draft .filter-actions button { padding-inline: 8px; }
+  #filter-draft .tick { font-size: 14px; gap: 8px; }
 }

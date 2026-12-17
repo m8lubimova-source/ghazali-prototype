@@ -123,6 +123,8 @@
 }
 
 :root {
+  --control-field: var(--bg-page);
+  --control-on-page: var(--bg-surface);
   --control-surface: var(--neutral-150);
   --control-hover: #e5eaf1;
   --control-pressed: #dce3ed;

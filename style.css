@@ -1409,9 +1409,6 @@ dialog h2 {
   dialog {
     padding: 48px 20px 24px;
   }
-  dialog:has(#filters) {
-    padding: 36px 0 0;
-  }
   .zoom > img {
     height: 55vh;
   }

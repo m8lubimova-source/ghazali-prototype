@@ -128,6 +128,10 @@
 }
 
 :root {
+  --textarea-surface: var(--bg-surface-muted);
+  --textarea-hover: var(--neutral-150);
+  --textarea-focus: var(--bg-surface);
+  --textarea-ring: var(--blue-600);
   --control-field: var(--bg-page);
   --control-on-page: var(--bg-surface);
   --control-surface: var(--neutral-150);

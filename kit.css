@@ -1306,9 +1306,6 @@ nav .subnav {
   #checkout .stack > .panel {
     gap: 24px;
   }
-  #checkout .stack > .panel > label:has(textarea) {
-    gap: 20px;
-  }
   #checkout .stack > .panel > .two {
     gap: 16px;
   }

@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "description": "[Открыть демомагазин](https://m8lubimova-source.github.io/ghazali-prototype/)",
   "scripts": {
-    "build": "esbuild src/site.jsx --bundle --minify --outfile=ui.js --legal-comments=linked --charset=utf8"
+    "build": "esbuild src/site.jsx --bundle --minify --outfile=ui.js --legal-comments=linked --charset=utf8",
+    "storybook": "storybook dev -p 6006 --no-open",
+    "build-storybook": "storybook build -o storybook --disable-telemetry"
   },
   "repository": {
     "type": "git",
@@ -22,6 +24,9 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2"
+    "@storybook/react-vite": "^11.0.7",
+    "esbuild": "^0.28.2",
+    "storybook": "^11.0.7",
+    "vite": "^8.4.4"
   }
 }

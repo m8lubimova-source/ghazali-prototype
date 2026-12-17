@@ -1,5 +1,9 @@
 # Ghazali
 
+[Storybook компонентов](https://marialubimova.ru/ghazali-prototype/storybook/)
+
+Для разработки установите зависимости через `npm ci` и запустите `npm run storybook`. Примеры в `stories/` используют компоненты `src/kit.jsx` и стили магазина. Перед публикацией пересоберите магазин командой `npm run build` и библиотеку командой `npm run build-storybook`. GitHub Pages публикует готовые файлы из `storybook/`.
+
 [Открыть демомагазин](https://marialubimova.ru/ghazali-prototype/)
 
 Прототип на React 19 и JavaScript. Готовая сборка сайта хранится в ui.js. Для локального запуска откройте index.html или раздайте каталог любым статическим HTTP-сервером. Маршруты используют якоря, поэтому прямые ссылки работают на GitHub Pages.

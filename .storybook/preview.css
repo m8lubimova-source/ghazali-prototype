@@ -1,0 +1,80 @@
+body.sb-show-main {
+  margin: 0;
+  width: auto;
+  padding: 0;
+  background: var(--bg-page);
+}
+#main.kit-stage {
+  display: grid;
+  place-items: start center;
+  width: 100%;
+  padding: clamp(12px, 4vw, 48px);
+  min-height: 100vh;
+}
+.kit-example {
+  background: white;
+  border-radius: 24px;
+  padding: clamp(16px, 3vw, 32px);
+  width: 100%;
+  min-width: 0;
+}
+.kit-stack {
+  display: grid;
+  gap: 24px;
+}
+.kit-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.kit-swatch {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.kit-swatch i {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+}
+.kit-example .pin {
+  position: static;
+  transform: none;
+}
+.kit-example .kit-card {
+  display: block;
+  max-width: 308px;
+}
+.kit-example .kit-caption {
+  color: var(--fg-secondary);
+  font:
+    500 13px/18px Inter,
+    sans-serif;
+  margin-bottom: 8px;
+}
+.kit-example .ui-photo img {
+  object-fit: cover;
+}
+.kit-example .kit-map {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 180px;
+  background: center/cover url(../images/arbat.png);
+  border-radius: 16px;
+}
+.kit-map a {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+}
+.kit-example .kit-map .pin {
+  position: static;
+}
+.kit-example .kit-card > .card {
+  width: 100%;
+}
+.kit-example .kit-stack > section {
+  min-width: 0;
+}

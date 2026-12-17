@@ -254,11 +254,39 @@ export function TextField({ label, error, hint, ...p }) {
     </Field>
   );
 }
-export function Textarea({ label, error, hint, ...p }) {
+export function Textarea({ label, error, hint, showCount, ...props }) {
+  const [length, setLength] = useState(
+    () => String(props.defaultValue ?? "").length,
+  );
+  const counter = showCount && props.maxLength;
+  const description = React.useId();
   return (
-    <Field {...{ label, error, hint }}>
-      <textarea aria-invalid={!!error} {...p} />
-    </Field>
+    <label className="ui-textarea">
+      <span>{label}</span>
+      <textarea
+        aria-invalid={!!error}
+        aria-describedby={error || hint || counter ? description : undefined}
+        {...props}
+        onInput={(event) => {
+          if (counter) setLength(event.currentTarget.value.length);
+          props.onInput?.(event);
+        }}
+      />
+      {(error || hint || counter) && (
+        <small id={description} className={error ? "error" : undefined}>
+          {counter ? (
+            <span className="row">
+              {error || hint}
+              <span>
+                {props.value?.length ?? length}/{props.maxLength}
+              </span>
+            </span>
+          ) : (
+            error || hint
+          )}
+        </small>
+      )}
+    </label>
   );
 }
 export function SelectOption({ children, selected, ...p }) {

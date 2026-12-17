@@ -1,0 +1,450 @@
+{
+  "v": 0,
+  "components": {
+    "поля-комментарий": {
+      "id": "поля-комментарий",
+      "path": "./stories/00-Comment.stories.jsx",
+      "name": "Textarea",
+      "jsDocTags": {},
+      "error": {
+        "name": "SB_CORE-COMMON_0034 (TypeScriptWithoutCompilerApiError)",
+        "message": "Storybook found TypeScript 7.0.2 as the `typescript` package. TypeScript 7 does not include the compiler API that Storybook uses to read your component types for Controls and the Docs args table.\n\nIf package.json has no `typescript` entry, your package manager installed TypeScript 7 for Storybook's peer dependency. Add `typescript@^6` to the devDependencies in package.json.\n\nIf your project uses TypeScript 7, install TypeScript 7 and TypeScript 6 side by side. In package.json, replace the `typescript` entry in devDependencies with these two entries:\n\n  \"@typescript/native\": \"npm:typescript@^7.0.2\",\n  \"typescript\": \"npm:@typescript/typescript6@^6.0.2\"\n\n`tsc` stays on TypeScript 7, and the `typescript` package is TypeScript 6. Both entries are necessary.\n\nThen install dependencies and restart Storybook.\n\nMore info: https://storybook.js.org/docs/configure/integration/typescript?ref=error#typescript-7\n"
+      },
+      "stories": [
+        {
+          "id": "поля-комментарий--playground",
+          "name": "Комментарий к заказу",
+          "snippet": "const Playground = () => <Textarea\n  key=\"\"\n  label=\"Комментарий к заказу\"\n  hint=\"Необязательно. Прочитаем до отправки.\"\n  placeholder=\"Например: проверьте, что размер 130 × 200\"\n  disabled={false}\n  error=\"\"\n  defaultValue=\"\"\n/>;"
+        },
+        {
+          "id": "поля-комментарий--focus",
+          "name": "Ввод",
+          "snippet": "const Focus = () => <Textarea\n  key=\"\"\n  label=\"Комментарий к заказу\"\n  hint=\"Необязательно. Прочитаем до отправки.\"\n  placeholder=\"Например: проверьте, что размер 130 × 200\"\n  disabled={false}\n  error=\"\"\n  defaultValue=\"\"\n  autoFocus\n/>;"
+        },
+        {
+          "id": "поля-комментарий--filled",
+          "name": "Заполнено",
+          "snippet": "const Filled = () => <Textarea\n  key=\"Пожалуйста, позвоните за час до доставки.\"\n  label=\"Комментарий к заказу\"\n  hint=\"Необязательно. Прочитаем до отправки.\"\n  placeholder=\"Например: проверьте, что размер 130 × 200\"\n  disabled={false}\n  error=\"\"\n  defaultValue=\"Пожалуйста, позвоните за час до доставки.\"\n/>;"
+        },
+        {
+          "id": "поля-комментарий--error-state",
+          "name": "Ошибка",
+          "snippet": "const ErrorState = () => <Textarea\n  key=\"Ок\"\n  label=\"Расскажите о ковре\"\n  hint=\"Необязательно. Прочитаем до отправки.\"\n  placeholder=\"Например: проверьте, что размер 130 × 200\"\n  disabled={false}\n  error=\"Напишите хотя бы 10 символов\"\n  defaultValue=\"Ок\"\n/>;"
+        },
+        {
+          "id": "поля-комментарий--disabled",
+          "name": "Недоступно",
+          "snippet": "const Disabled = () => <Textarea\n  key=\"\"\n  label=\"Комментарий к заказу\"\n  hint=\"Необязательно. Прочитаем до отправки.\"\n  placeholder=\"Например: проверьте, что размер 130 × 200\"\n  disabled\n  error=\"\"\n  defaultValue=\"\"\n/>;"
+        },
+        {
+          "id": "поля-комментарий--review",
+          "name": "Отзыв со счётчиком",
+          "snippet": "const Review = () => <Textarea\n  key=\"\"\n  label=\"Расскажите о ковре\"\n  hint=\"До 500 символов\"\n  placeholder=\"Совпал с фото. Через два дня следы от рулона ушли.\"\n  disabled={false}\n  error=\"\"\n  defaultValue=\"\"\n  showCount\n  maxLength={500}\n/>;"
+        },
+        {
+          "id": "поля-комментарий--compare",
+          "name": "Сравнить состояния",
+          "snippet": "const Compare = () => (\n  <div className=\"kit-stack\">\n    <Textarea {...example} />\n    <Textarea\n      {...example}\n      label=\"Комментарий для курьера\"\n      defaultValue=\"Позвоните за час до доставки\"\n      hint=\"Необязательно. Передадим курьеру.\"\n    />\n    <Textarea {...ErrorState.args} />\n    <Textarea {...example} disabled />\n  </div>\n);"
+        }
+      ],
+      "import": "import { Textarea } from 'ghazali-prototype';"
+    },
+    "поля-элементы-формы": {
+      "id": "поля-элементы-формы",
+      "path": "./stories/01-Fields.stories.jsx",
+      "name": "Элементыформы",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component found",
+        "message": "We could not detect the component from your story file. Specify meta.component.\nstories/01-Fields.stories.jsx: (3:0)\n> 3 | export default { title: \"Поля/Элементы формы\" };\n    | ^\n\n./stories/01-Fields.stories.jsx:\nimport React, { useState } from \"react\";\nimport * as K from \"../src/kit\";\nexport default { title: \"Поля/Элементы формы\" };\nexport const TextField = {\n  name: \"Однострочное поле\",\n  component: K.TextField,\n  args: {\n    label: \"Имя\",\n    placeholder: \"Анна\",\n    disabled: false,\n    hint: \"\",\n    error: \"\",\n  },\n  render: (a) => <K.TextField {...a} />,\n};\nexport const Select = {\n  name: \"Выпадающий список\",\n  args: { disabled: false },\n  render: (a) => (\n    <K.Select {...a} label=\"Тема\" options={[\"Доставка\", \"Оплата\", \"Другое\"]} />\n  ),\n};\nexport const SelectOption = {\n  name: \"Вариант\",\n  args: { selected: true, children: \"Доставка\" },\n  render: (a) => (\n    <div className=\"ui-options\">\n      <K.SelectOption {...a} />\n    </div>\n  ),\n};\nexport const SelectMenu = {\n  name: \"Меню\",\n  render: function Menu() {\n    const [value, set] = useState(0);\n    return (\n      <K.SelectMenu\n        options={[\"Сначала новые\", \"Сначала дешевле\", \"Сначала дороже\"]}\n        value={value}\n        onChange={set}\n      />\n    );\n  },\n};\nexport const SearchField = {\n  name: \"Поиск\",\n  render: function Search() {\n    const [q, set] = useState(\"Волна\");\n    return (\n      <K.SearchField\n        value={q}\n        placeholder=\"Поиск\"\n        onChange={(e) => set(e.target.value)}\n        onClear={() => set(\"\")}\n      />\n    );\n  },\n};\n"
+      },
+      "stories": [
+        {
+          "id": "поля-элементы-формы--text-field",
+          "name": "Однострочное поле",
+          "snippet": "const TextField = (a) => <K.TextField {...a} />;"
+        },
+        {
+          "id": "поля-элементы-формы--select",
+          "name": "Выпадающий список",
+          "snippet": "const Select = (a) => (\n  <K.Select {...a} label=\"Тема\" options={[\"Доставка\", \"Оплата\", \"Другое\"]} />\n);"
+        },
+        {
+          "id": "поля-элементы-формы--select-option",
+          "name": "Вариант",
+          "snippet": "const SelectOption = (a) => (\n  <div className=\"ui-options\">\n    <K.SelectOption {...a} />\n  </div>\n);"
+        },
+        {
+          "id": "поля-элементы-формы--select-menu",
+          "name": "Меню",
+          "snippet": "const SelectMenu = function Menu() {\n  const [value, set] = useState(0);\n  return (\n    <K.SelectMenu\n      options={[\"Сначала новые\", \"Сначала дешевле\", \"Сначала дороже\"]}\n      value={value}\n      onChange={set}\n    />\n  );\n};"
+        },
+        {
+          "id": "поля-элементы-формы--search-field",
+          "name": "Поиск",
+          "snippet": "const SearchField = function Search() {\n  const [q, set] = useState(\"Волна\");\n  return (\n    <K.SearchField\n      value={q}\n      placeholder=\"Поиск\"\n      onChange={(e) => set(e.target.value)}\n      onClear={() => set(\"\")}\n    />\n  );\n};"
+        }
+      ],
+      "import": "import { SearchField, Select, SelectMenu, SelectOption, TextField } from 'ghazali-prototype';"
+    },
+    "действия-дополнительные": {
+      "id": "действия-дополнительные",
+      "path": "./stories/Actions.stories.jsx",
+      "name": "Дополнительные",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component found",
+        "message": "We could not detect the component from your story file. Specify meta.component.\nstories/Actions.stories.jsx: (3:0)\n> 3 | export default { title: \"Действия/Дополнительные\" };\n    | ^\n\n./stories/Actions.stories.jsx:\nimport React from \"react\";\nimport * as K from \"../src/kit\";\nexport default { title: \"Действия/Дополнительные\" };\nexport const LinkButton = {\n  name: \"Ссылка\",\n  args: { children: \"Подробнее\", icon: \"right\" },\n  render: (a) => <K.LinkButton {...a} />,\n};\nexport const IconButton = {\n  name: \"Кнопка с иконкой\",\n  args: { label: \"В избранное\", icon: \"heart\", active: true, disabled: false },\n  render: (a) => <K.IconButton {...a} />,\n};\nexport const OverlayButton = {\n  name: \"Поверх фотографии\",\n  args: { icon: \"camera\", count: 5 },\n  render: (a) => <K.OverlayButton {...a} />,\n};\nexport const CartBadge = {\n  name: \"Счётчик корзины\",\n  args: { count: 2 },\n  render: (a) => (\n    <div className=\"actions\">\n      <span className=\"ico cart\">\n        <K.Icon name=\"cart\" />\n        <K.CartBadge {...a} />\n      </span>\n    </div>\n  ),\n};\n"
+      },
+      "stories": [
+        {
+          "id": "действия-дополнительные--link-button",
+          "name": "Ссылка",
+          "snippet": "const LinkButton = (a) => <K.LinkButton {...a} />;"
+        },
+        {
+          "id": "действия-дополнительные--icon-button",
+          "name": "Кнопка с иконкой",
+          "snippet": "const IconButton = (a) => <K.IconButton {...a} />;"
+        },
+        {
+          "id": "действия-дополнительные--overlay-button",
+          "name": "Поверх фотографии",
+          "snippet": "const OverlayButton = (a) => <K.OverlayButton {...a} />;"
+        },
+        {
+          "id": "действия-дополнительные--cart-badge",
+          "name": "Счётчик корзины",
+          "snippet": "const CartBadge = (a) => (\n  <div className=\"actions\">\n    <span className=\"ico cart\">\n      <K.Icon name=\"cart\" />\n      <K.CartBadge {...a} />\n    </span>\n  </div>\n);"
+        }
+      ],
+      "import": "import { CartBadge, Icon, IconButton, LinkButton, OverlayButton } from 'ghazali-prototype';"
+    },
+    "основы-стиль": {
+      "id": "основы-стиль",
+      "path": "./stories/Base.stories.jsx",
+      "name": "Стиль",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component found",
+        "message": "We could not detect the component from your story file. Specify meta.component.\nstories/Base.stories.jsx: (3:0)\n> 3 | export default { title: \"Основы/Стиль\" };\n    | ^\n\n./stories/Base.stories.jsx:\nimport React from \"react\";\nimport * as K from \"../src/kit\";\nexport default { title: \"Основы/Стиль\" };\nexport const Logo = { name: \"Логотип\", render: () => <K.Logo /> };\nexport const Icon = {\n  name: \"Иконки\",\n  args: { size: 24 },\n  render: ({ size }) => (\n    <div className=\"kit-row\">\n      {[\n        \"heart\",\n        \"cart\",\n        \"search\",\n        \"check\",\n        \"map-pin\",\n        \"filter\",\n        \"star\",\n        \"truck\",\n        \"phone\",\n        \"copy\",\n        \"upload\",\n        \"close\",\n        \"chevron-down\",\n        \"arrow-right\",\n        \"menu\",\n        \"shield\",\n        \"camera\",\n        \"plus\",\n        \"minus\",\n        \"chat\",\n        \"share\",\n        \"trash\",\n        \"mail\",\n        \"package\",\n        \"clock\",\n      ].map((n) => (\n        <span title={n} key={n}>\n          <K.Icon size={size} name={n} />\n        </span>\n      ))}\n    </div>\n  ),\n};\nexport const Colors = {\n  name: \"Цвета полей\",\n  render: () => (\n    <div className=\"kit-stack\">\n      {[\n        \"textarea-surface\",\n        \"textarea-hover\",\n        \"textarea-focus\",\n        \"textarea-ring\",\n        \"fg-primary\",\n        \"fg-secondary\",\n        \"bg-danger-subtle\",\n        \"br-danger\",\n      ].map((token) => (\n        <div className=\"kit-swatch\" key={token}>\n          <i\n            style={{\n              background: \"var(--\" + token + \")\",\n              boxShadow: \"inset 0 0 0 1px var(--br-default)\",\n            }}\n          />\n          <code>{token}</code>\n        </div>\n      ))}\n    </div>\n  ),\n};\nexport const Type = {\n  name: \"Типографика\",\n  render: () => (\n    <div className=\"kit-stack\">\n      {[\n        [\"Основной текст\", \"400 16px/22px Inter\"],\n        [\"Подпись\", \"500 14px/20px Inter\"],\n        [\"Подсказка\", \"400 14px/20px Inter\"],\n        [\"Кнопка L и M\", \"var(--font-button)\"],\n        [\"Кнопка S\", \"var(--font-button-sm)\"],\n      ].map(([label, font]) => (\n        <div key={label} style={{ font }}>\n          {label} · {font}\n        </div>\n      ))}\n    </div>\n  ),\n};\n"
+      },
+      "stories": [
+        {
+          "id": "основы-стиль--logo",
+          "name": "Логотип",
+          "snippet": "const Logo = () => <K.Logo />;"
+        },
+        {
+          "id": "основы-стиль--icon",
+          "name": "Иконки",
+          "snippet": "const Icon = ({ size }) => (\n  <div className=\"kit-row\">\n    {[\n      \"heart\",\n      \"cart\",\n      \"search\",\n      \"check\",\n      \"map-pin\",\n      \"filter\",\n      \"star\",\n      \"truck\",\n      \"phone\",\n      \"copy\",\n      \"upload\",\n      \"close\",\n      \"chevron-down\",\n      \"arrow-right\",\n      \"menu\",\n      \"shield\",\n      \"camera\",\n      \"plus\",\n      \"minus\",\n      \"chat\",\n      \"share\",\n      \"trash\",\n      \"mail\",\n      \"package\",\n      \"clock\",\n    ].map((n) => (\n      <span title={n} key={n}>\n        <K.Icon size={size} name={n} />\n      </span>\n    ))}\n  </div>\n);"
+        },
+        {
+          "id": "основы-стиль--colors",
+          "name": "Цвета полей",
+          "snippet": "const Colors = () => (\n  <div className=\"kit-stack\">\n    {[\n      \"textarea-surface\",\n      \"textarea-hover\",\n      \"textarea-focus\",\n      \"textarea-ring\",\n      \"fg-primary\",\n      \"fg-secondary\",\n      \"bg-danger-subtle\",\n      \"br-danger\",\n    ].map((token) => (\n      <div className=\"kit-swatch\" key={token}>\n        <i\n          style={{\n            background: \"var(--\" + token + \")\",\n            boxShadow: \"inset 0 0 0 1px var(--br-default)\",\n          }}\n        />\n        <code>{token}</code>\n      </div>\n    ))}\n  </div>\n);"
+        },
+        {
+          "id": "основы-стиль--type",
+          "name": "Типографика",
+          "snippet": "const Type = () => (\n  <div className=\"kit-stack\">\n    {[\n      [\"Основной текст\", \"400 16px/22px Inter\"],\n      [\"Подпись\", \"500 14px/20px Inter\"],\n      [\"Подсказка\", \"400 14px/20px Inter\"],\n      [\"Кнопка L и M\", \"var(--font-button)\"],\n      [\"Кнопка S\", \"var(--font-button-sm)\"],\n    ].map(([label, font]) => (\n      <div key={label} style={{ font }}>\n        {label} · {font}\n      </div>\n    ))}\n  </div>\n);"
+        }
+      ],
+      "import": "import { Icon, Logo } from 'ghazali-prototype';"
+    },
+    "действия-кнопка": {
+      "id": "действия-кнопка",
+      "path": "./stories/Buttons.stories.jsx",
+      "name": "Button",
+      "jsDocTags": {},
+      "error": {
+        "name": "SB_CORE-COMMON_0034 (TypeScriptWithoutCompilerApiError)",
+        "message": "Storybook found TypeScript 7.0.2 as the `typescript` package. TypeScript 7 does not include the compiler API that Storybook uses to read your component types for Controls and the Docs args table.\n\nIf package.json has no `typescript` entry, your package manager installed TypeScript 7 for Storybook's peer dependency. Add `typescript@^6` to the devDependencies in package.json.\n\nIf your project uses TypeScript 7, install TypeScript 7 and TypeScript 6 side by side. In package.json, replace the `typescript` entry in devDependencies with these two entries:\n\n  \"@typescript/native\": \"npm:typescript@^7.0.2\",\n  \"typescript\": \"npm:@typescript/typescript6@^6.0.2\"\n\n`tsc` stays on TypeScript 7, and the `typescript` package is TypeScript 6. Both entries are necessary.\n\nThen install dependencies and restart Storybook.\n\nMore info: https://storybook.js.org/docs/configure/integration/typescript?ref=error#typescript-7\n"
+      },
+      "stories": [
+        {
+          "id": "действия-кнопка--action",
+          "name": "Основная",
+          "snippet": "const Action = () => (\n  <Button\n    size=\"md\"\n    variant=\"primary\"\n    state=\"default\"\n    fullWidth={false}\n    disabled={false}\n  >\n    В корзину\n  </Button>\n);"
+        },
+        {
+          "id": "действия-кнопка--secondary",
+          "name": "Второстепенная",
+          "snippet": "const Secondary = () => (\n  <Button\n    size=\"md\"\n    variant=\"secondary\"\n    state=\"default\"\n    fullWidth={false}\n    disabled={false}\n  >\n    Продолжить покупки\n  </Button>\n);"
+        },
+        {
+          "id": "действия-кнопка--all",
+          "name": "Размеры и состояния",
+          "snippet": "const All = () => (\n  <div className=\"kit-stack\">\n    {[\"lg\", \"md\", \"sm\"].map((size) => (\n      <section key={size}>\n        <div className=\"kit-caption\">\n          {size.toUpperCase()} · Inter SemiBold{\" \"}\n          {size === \"sm\" ? \"14/20\" : \"16/22\"}\n        </div>\n        <div className=\"kit-row\">\n          {[\"primary\", \"secondary\"].flatMap((variant) =>\n            [\"default\", \"loading\", \"disabled\"].map((state) => (\n              <Button key={variant + state} {...{ variant, size, state }}>\n                В корзину\n              </Button>\n            )),\n          )}\n        </div>\n      </section>\n    ))}\n  </div>\n);"
+        }
+      ],
+      "import": "import { Button } from 'ghazali-prototype';"
+    },
+    "каталог-товары": {
+      "id": "каталог-товары",
+      "path": "./stories/Catalog.stories.jsx",
+      "name": "Товары",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component found",
+        "message": "We could not detect the component from your story file. Specify meta.component.\nstories/Catalog.stories.jsx: (5:0)\n> 5 | export default { title: \"Каталог/Товары\" };\n    | ^\n\n./stories/Catalog.stories.jsx:\nimport React, { useState } from \"react\";\nimport * as K from \"../src/kit\";\nimport image from \"../images/rug3.webp\";\n\nexport default { title: \"Каталог/Товары\" };\nconst sizes = [\"130×200\", \"160×230\", \"200×300\"];\nconst product = {\n  id: 3,\n  image,\n  price: \"6 890 ₽\",\n  title: \"Волна\",\n  href: \"#product\",\n  sizeIndex: 1,\n  sizes,\n};\nfunction Card({ saved, width }) {\n  const [fav, set] = useState(saved);\n  const [added, add] = useState(false);\n  return (\n    <div\n      className={saved ? \"fav-grid\" : \"catalog\"}\n      style={{ display: \"block\" }}\n    >\n      <div\n        className=\"grid kit-card\"\n        style={{ width, maxWidth: \"100%\" }}\n        onClick={(e) => {\n          if (e.target.closest('[data-a^=\"toCart\"]')) add(true);\n        }}\n      >\n        <K.ProductCard\n          product={{ ...product, sizes: saved ? sizes.slice(0, 1) : sizes }}\n          favorite={fav}\n          canAdd={saved}\n          onFavorite={() => set(!fav)}\n        />\n        {added && <p role=\"status\">Волна · 130×200 · 1 шт.</p>}\n      </div>\n    </div>\n  );\n}\nexport const ProductCard = {\n  name: \"Карточка товара\",\n  args: { width: 225, saved: false },\n  render: (a) => <Card key={String(a.saved)} {...a} />,\n};\nexport const Saved = {\n  name: \"Избранное\",\n  args: { width: 308, saved: true },\n  render: ProductCard.render,\n};\nexport const SizeTags = {\n  name: \"Размеры в одну строку\",\n  args: { width: 193, count: 4 },\n  argTypes: {\n    count: { control: { type: \"range\", min: 1, max: 24 } },\n    width: { control: { type: \"range\", min: 112, max: 450 } },\n  },\n  render: ({ width, count }) => (\n    <div style={{ width, maxWidth: \"100%\" }}>\n      <K.SizeTags\n        values={Array.from(\n          { length: count },\n          (_, i) => sizes[i] || 130 + i + \"×200\",\n        )}\n      />\n    </div>\n  ),\n};\nexport const SizeSelect = {\n  name: \"Выбор размера\",\n  render: function Sizes() {\n    const [index, set] = useState(1);\n    return (\n      <div\n        className=\"two dimensions\"\n        onClick={(e) => {\n          let b = e.target.closest('[data-a^=\"pickSize\"]');\n          if (b) {\n            set(Number(b.dataset.a.split(\":\")[1]));\n            b.closest(\"[popover]\").hidePopover();\n          }\n        }}\n        onChange={(e) => set(+e.target.value)}\n      >\n        <K.SizeSelect\n          key={index}\n          sizes={[\"80×150\", ...sizes, \"200×400\"]}\n          prices={[\"\", \"6 890 ₽\", \"9 490 ₽\", \"12 990 ₽\", \"\"]}\n          index={index}\n          wave\n        />\n      </div>\n    );\n  },\n};\nexport const Thumbnail = {\n  name: \"Миниатюра\",\n  args: { selected: true },\n  render: (a) => (\n    <div className=\"thumbs\">\n      <K.Thumbnail src={image} alt=\"Волна\" {...a} />\n    </div>\n  ),\n};\nexport const Tag = {\n  name: \"Метка\",\n  args: { children: \"В наличии\", tone: \"neutral\" },\n  render: (a) => <K.Tag {...a} />,\n};\nexport const SpecsList = {\n  name: \"Характеристики\",\n  render: () => (\n    <K.SpecsList\n      rows={[\n        [\"Размер\", \"130 × 200 см\"],\n        [\"Форма\", \"Прямоугольный\"],\n      ]}\n    />\n  ),\n};\n"
+      },
+      "stories": [
+        {
+          "id": "каталог-товары--product-card",
+          "name": "Карточка товара",
+          "snippet": "const ProductCard = (a) => <Card key={String(a.saved)} {...a} />;"
+        },
+        {
+          "id": "каталог-товары--saved",
+          "name": "Избранное",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected render to be an arrow function or function expression\nstories/Catalog.stories.jsx: (50:10)\n> 50 |   render: ProductCard.render,\n     |           ^"
+          }
+        },
+        {
+          "id": "каталог-товары--size-tags",
+          "name": "Размеры в одну строку",
+          "snippet": "const SizeTags = ({ width, count }) => (\n  <div style={{ width, maxWidth: \"100%\" }}>\n    <K.SizeTags\n      values={Array.from(\n        { length: count },\n        (_, i) => sizes[i] || 130 + i + \"×200\",\n      )}\n    />\n  </div>\n);"
+        },
+        {
+          "id": "каталог-товары--size-select",
+          "name": "Выбор размера",
+          "snippet": "const SizeSelect = function Sizes() {\n  const [index, set] = useState(1);\n  return (\n    <div\n      className=\"two dimensions\"\n      onClick={(e) => {\n        let b = e.target.closest('[data-a^=\"pickSize\"]');\n        if (b) {\n          set(Number(b.dataset.a.split(\":\")[1]));\n          b.closest(\"[popover]\").hidePopover();\n        }\n      }}\n      onChange={(e) => set(+e.target.value)}\n    >\n      <K.SizeSelect\n        key={index}\n        sizes={[\"80×150\", ...sizes, \"200×400\"]}\n        prices={[\"\", \"6 890 ₽\", \"9 490 ₽\", \"12 990 ₽\", \"\"]}\n        index={index}\n        wave\n      />\n    </div>\n  );\n};"
+        },
+        {
+          "id": "каталог-товары--thumbnail",
+          "name": "Миниатюра",
+          "snippet": "const Thumbnail = (a) => (\n  <div className=\"thumbs\">\n    <K.Thumbnail src={image} alt=\"Волна\" {...a} />\n  </div>\n);"
+        },
+        {
+          "id": "каталог-товары--tag",
+          "name": "Метка",
+          "snippet": "const Tag = (a) => <K.Tag {...a} />;"
+        },
+        {
+          "id": "каталог-товары--specs-list",
+          "name": "Характеристики",
+          "snippet": "const SpecsList = () => (\n  <K.SpecsList\n    rows={[\n      [\"Размер\", \"130 × 200 см\"],\n      [\"Форма\", \"Прямоугольный\"],\n    ]}\n  />\n);"
+        }
+      ],
+      "import": "import { ProductCard, SizeSelect, SizeTags, SpecsList, Tag, Thumbnail } from 'ghazali-prototype';"
+    },
+    "выбор-фильтры-и-варианты": {
+      "id": "выбор-фильтры-и-варианты",
+      "path": "./stories/Choice.stories.jsx",
+      "name": "Фильтрыиварианты",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component found",
+        "message": "We could not detect the component from your story file. Specify meta.component.\nstories/Choice.stories.jsx: (3:0)\n> 3 | export default { title: \"Выбор/Фильтры и варианты\" };\n    | ^\n\n./stories/Choice.stories.jsx:\nimport React, { useState } from \"react\";\nimport * as K from \"../src/kit\";\nexport default { title: \"Выбор/Фильтры и варианты\" };\nexport const Checkbox = {\n  name: \"Чекбокс\",\n  args: { label: \"Гостиная\", count: 180, disabled: false },\n  render: (a) => (\n    <div id=\"filter-draft\">\n      <div className=\"facet\">\n        <K.Checkbox {...a} />\n      </div>\n    </div>\n  ),\n};\nexport const Radio = {\n  name: \"Радиокнопка\",\n  render: () => (\n    <div className=\"kit-stack\">\n      <K.Radio name=\"method\" defaultChecked label=\"Пункт выдачи\" />\n      <K.Radio name=\"method\" label=\"Курьер до двери\" />\n    </div>\n  ),\n};\nexport const OptionCard = {\n  name: \"Способ доставки\",\n  render: function Delivery() {\n    const [value, set] = useState(0);\n    return (\n      <div className=\"kit-stack\">\n        {[\"Пункт выдачи\", \"Курьер до двери\", \"Недоступно\"].map((name, i) => (\n          <K.OptionCard\n            key={name}\n            state={i === 2 ? \"disabled\" : value === i ? \"selected\" : \"default\"}\n            onClick={() => set(i)}\n          >\n            {name}\n          </K.OptionCard>\n        ))}\n      </div>\n    );\n  },\n};\nexport const Chip = {\n  name: \"Быстрые и применённые фильтры\",\n  render: function Filters() {\n    const [active, set] = useState([\"160×230\"]);\n    return (\n      <div id=\"filters\">\n        <div className=\"quick-prices\">\n          {[\"130×200\", \"160×230\", \"200×300\"].map((v) => (\n            <K.Chip\n              key={v}\n              selected={active.includes(v)}\n              onClick={() =>\n                set(\n                  active.includes(v)\n                    ? active.filter((a) => a !== v)\n                    : [...active, v],\n                )\n              }\n            >\n              {v}\n            </K.Chip>\n          ))}\n        </div>\n        <div className=\"kit-row\">\n          {active.map((v) => (\n            <K.Chip\n              key={v}\n              variant=\"applied\"\n              onRemove={() => set(active.filter((a) => a !== v))}\n            >\n              {v}\n            </K.Chip>\n          ))}\n        </div>\n      </div>\n    );\n  },\n};\n"
+      },
+      "stories": [
+        {
+          "id": "выбор-фильтры-и-варианты--checkbox",
+          "name": "Чекбокс",
+          "snippet": "const Checkbox = (a) => (\n  <div id=\"filter-draft\">\n    <div className=\"facet\">\n      <K.Checkbox {...a} />\n    </div>\n  </div>\n);"
+        },
+        {
+          "id": "выбор-фильтры-и-варианты--radio",
+          "name": "Радиокнопка",
+          "snippet": "const Radio = () => (\n  <div className=\"kit-stack\">\n    <K.Radio name=\"method\" defaultChecked label=\"Пункт выдачи\" />\n    <K.Radio name=\"method\" label=\"Курьер до двери\" />\n  </div>\n);"
+        },
+        {
+          "id": "выбор-фильтры-и-варианты--option-card",
+          "name": "Способ доставки",
+          "snippet": "const OptionCard = function Delivery() {\n  const [value, set] = useState(0);\n  return (\n    <div className=\"kit-stack\">\n      {[\"Пункт выдачи\", \"Курьер до двери\", \"Недоступно\"].map((name, i) => (\n        <K.OptionCard\n          key={name}\n          state={i === 2 ? \"disabled\" : value === i ? \"selected\" : \"default\"}\n          onClick={() => set(i)}\n        >\n          {name}\n        </K.OptionCard>\n      ))}\n    </div>\n  );\n};"
+        },
+        {
+          "id": "выбор-фильтры-и-варианты--chip",
+          "name": "Быстрые и применённые фильтры",
+          "snippet": "const Chip = function Filters() {\n  const [active, set] = useState([\"160×230\"]);\n  return (\n    <div id=\"filters\">\n      <div className=\"quick-prices\">\n        {[\"130×200\", \"160×230\", \"200×300\"].map((v) => (\n          <K.Chip\n            key={v}\n            selected={active.includes(v)}\n            onClick={() =>\n              set(\n                active.includes(v)\n                  ? active.filter((a) => a !== v)\n                  : [...active, v],\n              )\n            }\n          >\n            {v}\n          </K.Chip>\n        ))}\n      </div>\n      <div className=\"kit-row\">\n        {active.map((v) => (\n          <K.Chip\n            key={v}\n            variant=\"applied\"\n            onRemove={() => set(active.filter((a) => a !== v))}\n          >\n            {v}\n          </K.Chip>\n        ))}\n      </div>\n    </div>\n  );\n};"
+        }
+      ],
+      "import": "import { Checkbox, Chip, OptionCard, Radio } from 'ghazali-prototype';"
+    },
+    "сообщения-состояния": {
+      "id": "сообщения-состояния",
+      "path": "./stories/Messages.stories.jsx",
+      "name": "Состояния",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component found",
+        "message": "We could not detect the component from your story file. Specify meta.component.\nstories/Messages.stories.jsx: (3:0)\n> 3 | export default { title: \"Сообщения/Состояния\" };\n    | ^\n\n./stories/Messages.stories.jsx:\nimport React, { useState } from \"react\";\nimport * as K from \"../src/kit\";\nexport default { title: \"Сообщения/Состояния\" };\nexport const Alert = {\n  name: \"Ошибка\",\n  render: () => <K.Alert>Не удалось рассчитать доставку</K.Alert>,\n};\nexport const Note = {\n  name: \"Подсказка\",\n  render: () => (\n    <K.Note>После выбора пункта покажем точную сумму и срок доставки.</K.Note>\n  ),\n};\nexport const StatusIllustration = {\n  name: \"Иконка статуса\",\n  args: { variant: \"success\" },\n  render: (a) => <K.StatusIllustration {...a} />,\n};\nexport const StatusMessage = {\n  name: \"Пустой экран\",\n  args: {\n    title: \"В избранном пока пусто\",\n    description: \"Нажмите на сердечко у ковра в каталоге.\",\n    variant: \"empty-favorites\",\n  },\n  render: (a) => (\n    <K.StatusMessage {...a}>\n      <K.Button>Перейти в каталог</K.Button>\n    </K.StatusMessage>\n  ),\n};\nexport const FaqItem = {\n  name: \"Ответ на вопрос\",\n  render: () => (\n    <K.FaqItem title=\"Когда нужно оплатить заказ?\">\n      В течение двух часов после оформления.\n    </K.FaqItem>\n  ),\n};\nfunction Dialog({ Component }) {\n  const [open, set] = useState(false);\n  return (\n    <>\n      <K.Button onClick={() => set(true)}>Открыть</K.Button>\n      <Component\n        title=\"Ваш город — Москва?\"\n        open={open}\n        onClose={() => set(false)}\n      >\n        <p>По городу считаем цену и срок доставки.</p>\n        <K.Button onClick={() => set(false)}>Да, верно</K.Button>\n      </Component>\n    </>\n  );\n}\nexport const Modal = {\n  name: \"Диалог\",\n  render: () => <Dialog Component={K.Modal} />,\n};\nexport const BottomSheet = {\n  name: \"Нижняя панель\",\n  render: () => <Dialog Component={K.BottomSheet} />,\n};\n"
+      },
+      "stories": [
+        {
+          "id": "сообщения-состояния--alert",
+          "name": "Ошибка",
+          "snippet": "const Alert = () => <K.Alert>Не удалось рассчитать доставку</K.Alert>;"
+        },
+        {
+          "id": "сообщения-состояния--note",
+          "name": "Подсказка",
+          "snippet": "const Note = () => (\n  <K.Note>После выбора пункта покажем точную сумму и срок доставки.</K.Note>\n);"
+        },
+        {
+          "id": "сообщения-состояния--status-illustration",
+          "name": "Иконка статуса",
+          "snippet": "const StatusIllustration = (a) => <K.StatusIllustration {...a} />;"
+        },
+        {
+          "id": "сообщения-состояния--status-message",
+          "name": "Пустой экран",
+          "snippet": "const StatusMessage = (a) => (\n  <K.StatusMessage {...a}>\n    <K.Button>Перейти в каталог</K.Button>\n  </K.StatusMessage>\n);"
+        },
+        {
+          "id": "сообщения-состояния--faq-item",
+          "name": "Ответ на вопрос",
+          "snippet": "const FaqItem = () => (\n  <K.FaqItem title=\"Когда нужно оплатить заказ?\">\n    В течение двух часов после оформления.\n  </K.FaqItem>\n);"
+        },
+        {
+          "id": "сообщения-состояния--modal",
+          "name": "Диалог",
+          "snippet": "const Modal = () => <Dialog Component={K.Modal} />;"
+        },
+        {
+          "id": "сообщения-состояния--bottom-sheet",
+          "name": "Нижняя панель",
+          "snippet": "const BottomSheet = () => <Dialog Component={K.BottomSheet} />;"
+        }
+      ],
+      "import": "import { Alert, Button, FaqItem, Note, StatusIllustration, StatusMessage } from 'ghazali-prototype';"
+    },
+    "навигация-магазин": {
+      "id": "навигация-магазин",
+      "path": "./stories/Navigation.stories.jsx",
+      "name": "Магазин",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component found",
+        "message": "We could not detect the component from your story file. Specify meta.component.\nstories/Navigation.stories.jsx: (3:0)\n> 3 | export default { title: \"Навигация/Магазин\" };\n    | ^\n\n./stories/Navigation.stories.jsx:\nimport React, { useState } from \"react\";\nimport * as K from \"../src/kit\";\nexport default { title: \"Навигация/Магазин\" };\nexport const NavLink = {\n  name: \"Меню\",\n  args: { hasMenu: true, children: \"Каталог\" },\n  render: (a) => <K.NavLink href=\"#catalog\" {...a} />,\n};\nexport const CitySelector = {\n  name: \"Город\",\n  args: { children: \"Москва\" },\n  render: (a) => <K.CitySelector {...a} />,\n};\nexport const Breadcrumbs = {\n  name: \"Хлебные крошки\",\n  render: () => (\n    <K.Breadcrumbs\n      items={[\n        { href: \"#\", title: \"Главная\" },\n        { href: \"#catalog\", title: \"Каталог\" },\n        { title: \"Волна\" },\n      ]}\n    />\n  ),\n};\nexport const FooterLink = {\n  name: \"Ссылка подвала\",\n  render: () => <K.FooterLink href=\"#contacts\">Контакты</K.FooterLink>,\n};\nexport const Tabs = {\n  name: \"Вкладки\",\n  render: function TabsDemo() {\n    let [value, set] = useState(0);\n    return (\n      <K.Tabs\n        items={[\"Описание\", \"Доставка\", \"Оплата\", \"Возврат\"]}\n        value={value}\n        onChange={set}\n      />\n    );\n  },\n};\nexport const Pagination = {\n  name: \"Страницы\",\n  render: function Pages() {\n    let [page, set] = useState(1);\n    return <K.Pagination pageCount={12} page={page} onChange={set} />;\n  },\n};\n"
+      },
+      "stories": [
+        {
+          "id": "навигация-магазин--nav-link",
+          "name": "Меню",
+          "snippet": "const NavLink = (a) => <K.NavLink href=\"#catalog\" {...a} />;"
+        },
+        {
+          "id": "навигация-магазин--city-selector",
+          "name": "Город",
+          "snippet": "const CitySelector = (a) => <K.CitySelector {...a} />;"
+        },
+        {
+          "id": "навигация-магазин--breadcrumbs",
+          "name": "Хлебные крошки",
+          "snippet": "const Breadcrumbs = () => (\n  <K.Breadcrumbs\n    items={[\n      { href: \"#\", title: \"Главная\" },\n      { href: \"#catalog\", title: \"Каталог\" },\n      { title: \"Волна\" },\n    ]}\n  />\n);"
+        },
+        {
+          "id": "навигация-магазин--footer-link",
+          "name": "Ссылка подвала",
+          "snippet": "const FooterLink = () => <K.FooterLink href=\"#contacts\">Контакты</K.FooterLink>;"
+        },
+        {
+          "id": "навигация-магазин--tabs",
+          "name": "Вкладки",
+          "snippet": "const Tabs = function TabsDemo() {\n  let [value, set] = useState(0);\n  return (\n    <K.Tabs\n      items={[\"Описание\", \"Доставка\", \"Оплата\", \"Возврат\"]}\n      value={value}\n      onChange={set}\n    />\n  );\n};"
+        },
+        {
+          "id": "навигация-магазин--pagination",
+          "name": "Страницы",
+          "snippet": "const Pagination = function Pages() {\n  let [page, set] = useState(1);\n  return <K.Pagination pageCount={12} page={page} onChange={set} />;\n};"
+        }
+      ],
+      "import": "import { Breadcrumbs, CitySelector, FooterLink, NavLink, Pagination, Tabs } from 'ghazali-prototype';"
+    },
+    "заказ-оформление": {
+      "id": "заказ-оформление",
+      "path": "./stories/Order.stories.jsx",
+      "name": "Оформление",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component found",
+        "message": "We could not detect the component from your story file. Specify meta.component.\nstories/Order.stories.jsx: (3:0)\n> 3 | export default { title: \"Заказ/Оформление\" };\n    | ^\n\n./stories/Order.stories.jsx:\nimport React, { useState } from \"react\";\nimport * as K from \"../src/kit\";\nexport default { title: \"Заказ/Оформление\" };\nexport const QuantityStepper = {\n  name: \"Количество\",\n  render: function Quantity() {\n    const [value, set] = useState(1);\n    return <K.QuantityStepper value={value} onChange={set} max={3} index={0} />;\n  },\n};\nexport const OrderTimeline = {\n  name: \"Отслеживание\",\n  args: { status: 2 },\n  argTypes: { status: { control: { type: \"range\", min: 0, max: 4 } } },\n  render: (a) => (\n    <K.OrderTimeline\n      {...a}\n      items={[\"Принят\", \"Собран\", \"Передан перевозчику\", \"В пути\", \"Получен\"]}\n    />\n  ),\n};\nexport const OrderStatus = {\n  name: \"Статус\",\n  args: { status: \"shipped\" },\n  argTypes: {\n    status: {\n      options: [\"accepted\", \"packed\", \"shipped\", \"delivered\", \"delayed\"],\n      control: \"select\",\n    },\n  },\n  render: (a) => <K.OrderStatus {...a} />,\n};\nexport const CheckoutSteps = {\n  name: \"Шаги\",\n  args: { step: \"delivery\" },\n  argTypes: { step: { options: [\"delivery\", \"payment\"], control: \"radio\" } },\n  render: (a) => <K.CheckoutSteps {...a} />,\n};\nexport const OrderSummary = {\n  name: \"Сводка\",\n  parameters: { width: 464 },\n  args: { courier: false },\n  render: ({ courier }) => (\n    <K.OrderSummary\n      items={[\n        [\"1 товар\", \"6 890 ₽\"],\n        ...(courier\n          ? [\n              [\"Курьер СДЭК\", \"690 ₽\"],\n              [\"Подъём на этаж\", \"350 ₽\"],\n            ]\n          : [[\"Пункт выдачи СДЭК\", \"450 ₽\"]]),\n      ]}\n      total={courier ? \"7 930 ₽\" : \"7 340 ₽\"}\n      cta={<K.Button fullWidth>Перейти к оплате</K.Button>}\n    />\n  ),\n};\nexport const MapPin = {\n  name: \"Метка пункта выдачи\",\n  render: function Pin() {\n    const [active, set] = useState(true);\n    return (\n      <div className=\"kit-map\">\n        <K.MapPin\n          state={active ? \"selected\" : \"default\"}\n          onClick={() => set(!active)}\n        >\n          450 ₽\n        </K.MapPin>\n        <a\n          className=\"map-credit\"\n          href=\"https://www.openstreetmap.org/copyright\"\n        >\n          © OpenStreetMap contributors\n        </a>\n      </div>\n    );\n  },\n};\n"
+      },
+      "stories": [
+        {
+          "id": "заказ-оформление--quantity-stepper",
+          "name": "Количество",
+          "snippet": "const QuantityStepper = function Quantity() {\n  const [value, set] = useState(1);\n  return <K.QuantityStepper value={value} onChange={set} max={3} index={0} />;\n};"
+        },
+        {
+          "id": "заказ-оформление--order-timeline",
+          "name": "Отслеживание",
+          "snippet": "const OrderTimeline = (a) => (\n  <K.OrderTimeline\n    {...a}\n    items={[\"Принят\", \"Собран\", \"Передан перевозчику\", \"В пути\", \"Получен\"]}\n  />\n);"
+        },
+        {
+          "id": "заказ-оформление--order-status",
+          "name": "Статус",
+          "snippet": "const OrderStatus = (a) => <K.OrderStatus {...a} />;"
+        },
+        {
+          "id": "заказ-оформление--checkout-steps",
+          "name": "Шаги",
+          "snippet": "const CheckoutSteps = (a) => <K.CheckoutSteps {...a} />;"
+        },
+        {
+          "id": "заказ-оформление--order-summary",
+          "name": "Сводка",
+          "snippet": "const OrderSummary = ({ courier }) => (\n  <K.OrderSummary\n    items={[\n      [\"1 товар\", \"6 890 ₽\"],\n      ...(courier\n        ? [\n            [\"Курьер СДЭК\", \"690 ₽\"],\n            [\"Подъём на этаж\", \"350 ₽\"],\n          ]\n        : [[\"Пункт выдачи СДЭК\", \"450 ₽\"]]),\n    ]}\n    total={courier ? \"7 930 ₽\" : \"7 340 ₽\"}\n    cta={<K.Button fullWidth>Перейти к оплате</K.Button>}\n  />\n);"
+        },
+        {
+          "id": "заказ-оформление--map-pin",
+          "name": "Метка пункта выдачи",
+          "snippet": "const MapPin = function Pin() {\n  const [active, set] = useState(true);\n  return (\n    <div className=\"kit-map\">\n      <K.MapPin\n        state={active ? \"selected\" : \"default\"}\n        onClick={() => set(!active)}\n      >\n        450 ₽\n      </K.MapPin>\n      <a\n        className=\"map-credit\"\n        href=\"https://www.openstreetmap.org/copyright\"\n      >\n        © OpenStreetMap contributors\n      </a>\n    </div>\n  );\n};"
+        }
+      ],
+      "import": "import {\n  Button,\n  CheckoutSteps,\n  MapPin,\n  OrderStatus,\n  OrderSummary,\n  OrderTimeline,\n  QuantityStepper,\n} from 'ghazali-prototype';"
+    },
+    "отзывы-оценки-и-фото": {
+      "id": "отзывы-оценки-и-фото",
+      "path": "./stories/Reviews.stories.jsx",
+      "name": "Оценкиифото",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component found",
+        "message": "We could not detect the component from your story file. Specify meta.component.\nstories/Reviews.stories.jsx: (4:0)\n> 4 | export default { title: \"Отзывы/Оценки и фото\" };\n    | ^\n\n./stories/Reviews.stories.jsx:\nimport React, { useState } from \"react\";\nimport * as K from \"../src/kit\";\nimport img from \"../images/rug3.webp\";\nexport default { title: \"Отзывы/Оценки и фото\" };\nexport const RatingInput = {\n  name: \"Поставить оценку\",\n  render: function Rate() {\n    let [value, set] = useState(4);\n    return <K.RatingInput value={value} onChange={set} />;\n  },\n};\nexport const RatingStars = {\n  name: \"Рейтинг\",\n  args: { value: 4, count: 23 },\n  render: (a) => <K.RatingStars {...a} />,\n};\nexport const AddPhotoButton = {\n  name: \"Добавить фото\",\n  render: () => <K.AddPhotoButton />,\n};\nexport const PhotoThumbnail = {\n  name: \"Превью фотографии\",\n  render: function Photo() {\n    const [visible, set] = useState(true);\n    return visible ? (\n      <K.PhotoThumbnail src={img} onRemove={() => set(false)} />\n    ) : (\n      <K.LinkButton onClick={() => set(true)}>Вернуть</K.LinkButton>\n    );\n  },\n};\nexport const PhotoUpload = {\n  name: \"Загрузка\",\n  args: { maxFiles: 5, maxSizeMb: 10 },\n  render: (a) => <K.PhotoUpload {...a} />,\n};\nexport const ReviewCard = {\n  name: \"Отзыв\",\n  parameters: { width: 410 },\n  args: {\n    author: \"Анна, Казань\",\n    text: \"Совпал с фото. Через два дня следы от рулона ушли.\",\n    date: \"12 октября\",\n    rating: 5,\n  },\n  render: (a) => (\n    <div className=\"reviews grid kit-card\">\n      <K.ReviewCard {...a} photos={[img]} />\n    </div>\n  ),\n};\n"
+      },
+      "stories": [
+        {
+          "id": "отзывы-оценки-и-фото--rating-input",
+          "name": "Поставить оценку",
+          "snippet": "const RatingInput = function Rate() {\n  let [value, set] = useState(4);\n  return <K.RatingInput value={value} onChange={set} />;\n};"
+        },
+        {
+          "id": "отзывы-оценки-и-фото--rating-stars",
+          "name": "Рейтинг",
+          "snippet": "const RatingStars = (a) => <K.RatingStars {...a} />;"
+        },
+        {
+          "id": "отзывы-оценки-и-фото--add-photo-button",
+          "name": "Добавить фото",
+          "snippet": "const AddPhotoButton = () => <K.AddPhotoButton />;"
+        },
+        {
+          "id": "отзывы-оценки-и-фото--photo-thumbnail",
+          "name": "Превью фотографии",
+          "snippet": "const PhotoThumbnail = function Photo() {\n  const [visible, set] = useState(true);\n  return visible ? (\n    <K.PhotoThumbnail src={img} onRemove={() => set(false)} />\n  ) : (\n    <K.LinkButton onClick={() => set(true)}>Вернуть</K.LinkButton>\n  );\n};"
+        },
+        {
+          "id": "отзывы-оценки-и-фото--photo-upload",
+          "name": "Загрузка",
+          "snippet": "const PhotoUpload = (a) => <K.PhotoUpload {...a} />;"
+        },
+        {
+          "id": "отзывы-оценки-и-фото--review-card",
+          "name": "Отзыв",
+          "snippet": "const ReviewCard = (a) => (\n  <div className=\"reviews grid kit-card\">\n    <K.ReviewCard {...a} photos={[img]} />\n  </div>\n);"
+        }
+      ],
+      "import": "import {\n  AddPhotoButton,\n  LinkButton,\n  PhotoThumbnail,\n  PhotoUpload,\n  RatingInput,\n  RatingStars,\n  ReviewCard,\n} from 'ghazali-prototype';"
+    }
+  },
+  "meta": {
+    "docgen": "react-docgen",
+    "durationMs": 65
+  }
+}

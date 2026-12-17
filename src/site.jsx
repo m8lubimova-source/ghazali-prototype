@@ -457,11 +457,12 @@ function card(g, size = g.base, shape = 0, image = "rug" + g.id) {
           href: "#product/" + [g.id, size, shape].join("/"),
           shape,
           sizeIndex: size,
-          sizes: route === "favorites"
-            ? [sizes[size]]
-            : [...new Set([size, ...g.available])]
-                .filter((i) => g.available.includes(i) && (!shape || i < 4))
-                .map((i) => sizes[i]),
+          sizes:
+            route === "favorites"
+              ? [sizes[size]]
+              : [...new Set([size, ...g.available])]
+                  .filter((i) => g.available.includes(i) && (!shape || i < 4))
+                  .map((i) => sizes[i]),
         },
       }}
     />
@@ -1834,7 +1835,10 @@ function PickupPage() {
             ))}
           </div>
           {shown.length > 3 && !more && !list && point !== 3 && (
-            <button className="point-more blue ui-sm" onClick={() => expand(true)}>
+            <button
+              className="point-more blue ui-sm"
+              onClick={() => expand(true)}
+            >
               Ещё 45 пунктов
             </button>
           )}
@@ -2279,25 +2283,23 @@ function CheckoutPage() {
             "stack",
           )}
           {wrap(
-            <label>
-              <h3>
-                {s.courier ? "Комментарий для курьера" : "Комментарий к заказу"}
-              </h3>
-              <textarea
-                name="note"
-                placeholder={
-                  s.courier
-                    ? "Например: позвоните за час, есть грузовой лифт"
-                    : "Например: проверьте, что размер 130 × 200"
-                }
-                defaultValue={c.note}
-              />
-              <small>
-                {s.courier
+            <Kit.Textarea
+              label={
+                s.courier ? "Комментарий для курьера" : "Комментарий к заказу"
+              }
+              name="note"
+              placeholder={
+                s.courier
+                  ? "Например: позвоните за час, есть грузовой лифт"
+                  : "Например: проверьте, что размер 130 × 200"
+              }
+              defaultValue={c.note}
+              hint={
+                s.courier
                   ? "Необязательно. Передадим курьеру."
-                  : "Необязательно. Прочитаем до отправки."}
-              </small>
-            </label>,
+                  : "Необязательно. Прочитаем до отправки."
+              }
+            />,
           )}
         </div>
         {summary(
@@ -3125,21 +3127,14 @@ function ReviewPage({ order: o }) {
               />
             </label>
           </div>
-          <label>
-            Расскажите о ковре
-            <textarea
-              name="text"
-              placeholder="Совпал с фото. Через два дня следы от рулона ушли."
-              maxLength="500"
-              onInput={(e) =>
-                (e.target.nextElementSibling.lastElementChild.textContent =
-                  e.target.value.length + "/500")
-              }
-            />
-            <small className="row">
-              До 500 символов<span>0/500</span>
-            </small>
-          </label>
+          <Kit.Textarea
+            label="Расскажите о ковре"
+            name="text"
+            placeholder="Совпал с фото. Через два дня следы от рулона ушли."
+            maxLength={500}
+            hint="До 500 символов"
+            showCount
+          />
           {input("author", "Как подписать отзыв", "", "text", {
             placeholder: "Анна, Казань",
           })}

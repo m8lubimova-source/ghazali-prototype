@@ -920,16 +920,14 @@ export function InformationPage({ route, arg = "", sent = false }) {
                   <option>Другое</option>
                 </select>
               </label>
-              <label>
-                Сообщение
-                <textarea
-                  name="message"
-                  rows="5"
-                  required
-                  maxLength="1200"
-                  placeholder="Например: подойдёт ли 160 × 230 под диван шириной 200 см?"
-                ></textarea>
-              </label>
+              <Kit.Textarea
+                label="Сообщение"
+                name="message"
+                rows="5"
+                required
+                maxLength="1200"
+                placeholder="Например: подойдёт ли 160 × 230 под диван шириной 200 см?"
+              />
               <label className="tick">
                 <span className="check-box">
                   <input type="checkbox" required />

@@ -1,0 +1,5662 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Components Manifest</title>
+  <style>
+      :root {
+          --bg: #0b0c10;
+          --panel: #121318;
+          --muted: #9aa0a6;
+          --fg: #e8eaed;
+          --ok: #22c55e;
+          --info: #1e88e5;
+          --err: #c62828;
+          --ok-bg: #0c1a13;
+          --info-bg: #0c1624;
+          --err-bg: #1a0e0e;
+          --chip: #1f2330;
+          --border: #2b2f3a;
+          --link: #8ab4f8;
+          --active-ring: 1px; /* 1px active ring for pills and toggles */
+      }
+
+      * {
+          box-sizing: border-box;
+      }
+
+      html,
+      body {
+          margin: 0;
+          background: var(--bg);
+          color: var(--fg);
+          font: 14px/1.5 system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          Ubuntu,
+          Cantarell,
+          'Helvetica Neue',
+          Arial,
+          'Noto Sans';
+      }
+
+      .wrap {
+          max-width: 1100px;
+          margin: 0 auto;
+          padding: 16px 20px;
+      }
+
+      header {
+          position: sticky;
+          top: 0;
+          backdrop-filter: blur(6px);
+          background: color-mix(in srgb, var(--bg) 84%, transparent);
+          border-bottom: 1px solid var(--border);
+          z-index: 10;
+      }
+
+      h1 {
+          font-size: 20px;
+          margin: 0 0 6px;
+      }
+
+      .summary {
+          display: flex;
+          gap: 12px;
+          flex-wrap: wrap;
+          align-items: center;
+      }
+
+      /* Top filter pills */
+      .filter-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 6px 12px;
+          border: 1px solid var(--border);
+          border-radius: 999px;
+          background: var(--panel);
+          text-decoration: none;
+          cursor: pointer;
+          user-select: none;
+          color: var(--fg);
+      }
+
+      .filter-pill.ok {
+          color: #b9f6ca;
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+          background: color-mix(in srgb, var(--ok) 18%, #000);
+      }
+
+      .filter-pill.info {
+          color: #b3d9ff;
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+          background: var(--info-bg);
+      }
+
+      .filter-pill.err {
+          color: #ff9aa0;
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+          background: var(--err-bg);
+      }
+
+      .filter-pill.all {
+          color: #d7dbe0;
+          border-color: var(--border);
+          background: var(--panel);
+      }
+
+      .filter-pill[aria-disabled='true'] {
+          cursor: default;
+          text-decoration: none;
+      }
+
+      .filter-pill:focus,
+      .filter-pill:active {
+          outline: none;
+          box-shadow: none;
+      }
+
+      /* Selected top pill ring via :target */
+      #filter-all:target ~ header .filter-pill[data-k='all'],
+      #filter-errors:target ~ header .filter-pill[data-k='errors'],
+      #filter-infos:target ~ header .filter-pill[data-k='infos'],
+      #filter-story-errors:target ~ header .filter-pill[data-k='story-errors'],
+      #filter-story-warnings:target ~ header .filter-pill[data-k='story-warnings'],
+      #filter-no-api:target ~ header .filter-pill[data-k='no-api'],
+      #filter-doc-errors:target ~ header .filter-pill[data-k='docs'],
+      #filter-docs:target ~ header .filter-pill[data-k='docs'] {
+          box-shadow: 0 0 0 var(--active-ring) currentColor;
+          border-color: currentColor;
+      }
+
+      /* Hidden targets for filtering */
+      #filter-all,
+      #filter-errors,
+      #filter-infos,
+      #filter-story-errors,
+      #filter-story-warnings,
+      #filter-no-api,
+      #filter-doc-errors,
+      #filter-docs {
+          display: none;
+      }
+
+      main {
+          padding: 36px 0 40px;
+      }
+
+      .grid {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 18px;
+      }
+
+      /* one card per row */
+
+      .card {
+          border: 1px solid var(--border);
+          background: var(--panel);
+          border-radius: 14px;
+          padding: 14px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          /* Keep a deep-linked card clear of the sticky header when scrolled into view */
+          scroll-margin-top: 110px;
+      }
+
+      /* Highlight the card deep-linked via components.html#<manifest-id> */
+      .card:target {
+          box-shadow: 0 0 0 2px var(--info);
+          border-color: var(--info);
+      }
+
+      .head {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+      }
+
+      .title {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+      }
+
+      .title h2 {
+          font-size: 16px;
+          margin: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+      }
+
+      .meta {
+          font-size: 12px;
+          color: var(--muted);
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+      }
+
+      .kv {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+      }
+
+      .chip {
+          font-size: 12px;
+          padding: 4px 8px;
+          border-radius: 999px;
+          background: var(--chip);
+          border: 1px solid var(--border);
+      }
+
+      .hint {
+          color: var(--muted);
+          font-size: 12px;
+      }
+
+      .badges {
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+      }
+
+      /* Per-card badges: labels become toggles when clickable */
+      .badge {
+          font-size: 12px;
+          padding: 3px 8px;
+          border-radius: 999px;
+          border: 1px solid var(--border);
+          background: var(--chip);
+          color: #d7dbe0;
+      }
+
+      .badge.ok {
+          color: #b9f6ca;
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+      }
+
+      .badge.info {
+          color: #b3d9ff;
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+      }
+
+      .badge.err {
+          color: #ff9aa0;
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+      }
+
+      .snippet-warning {
+          margin-top: 8px;
+          padding: 8px 10px;
+          border-radius: 8px;
+          border: 1px solid color-mix(in srgb, var(--info) 45%, var(--border));
+          background: var(--info-bg);
+          color: #b3d9ff;
+          font-size: 12px;
+      }
+
+      .as-toggle {
+          cursor: pointer;
+      }
+
+      /* 1px ring on active toggle */
+      .tg-err:checked + label.as-toggle,
+      .tg-info:checked + label.as-toggle,
+      .tg-stories:checked + label.as-toggle,
+      .tg-docs:checked + label.as-toggle,
+      .tg-subcomponents:checked + label.as-toggle,
+      .tg-content:checked + label.as-toggle,
+      .tg-props:checked + label.as-toggle {
+          box-shadow: 0 0 0 var(--active-ring) currentColor;
+          border-color: currentColor;
+      }
+
+      /* Panels: hidden by default, shown when respective toggle checked */
+      .panels {
+          display: grid;
+          gap: 10px;
+      }
+
+      .panel {
+          display: none;
+      }
+
+      .tg-err:checked ~ .panels .panel-err {
+          display: grid;
+      }
+
+      .tg-info:checked ~ .panels .panel-info {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-stories:checked ~ .panels .panel-stories {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-docs:checked ~ .panels .panel-docs {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-subcomponents:checked ~ .panels .panel-subcomponents {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-content:checked ~ .panels .panel-content {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-props:checked ~ .panels .panel-props {
+          display: grid;
+      }
+
+      /* Colored notes for API error + info */
+      .note {
+          padding: 12px;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+      }
+
+      .note.err {
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+          background: var(--err-bg);
+          color: #ffd1d4;
+      }
+
+      .note.info {
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+          background: var(--info-bg);
+          color: #d6e8ff;
+      }
+
+      .note.ok {
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+          background: var(--ok-bg);
+          color: var(--fg);
+      }
+
+      .note-title {
+          font-weight: 600;
+          margin-bottom: 6px;
+      }
+
+      .note-body {
+          white-space: normal;
+      }
+
+      /* Story error cards */
+      .ex {
+          padding: 10px;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          background: #0f131b;
+      }
+
+      .ex.err {
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+      }
+
+      .row {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+      }
+
+      .status-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          display: inline-block;
+      }
+
+      .dot-ok {
+          background: var(--ok);
+      }
+
+      .dot-err {
+          background: var(--err);
+      }
+
+      .ex-name {
+          font-weight: 600;
+      }
+
+      /* Error groups (visible in errors filter) */
+      .error-groups {
+          display: none;
+          margin-bottom: 16px;
+      }
+
+      .group {
+          border: 1px solid var(--border);
+          background: var(--panel);
+          border-radius: 14px;
+          overflow: hidden;
+      }
+
+      .group + .group {
+          margin-top: 12px;
+      }
+
+      .group-header {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 12px 14px;
+          cursor: pointer;
+          border-bottom: 1px solid var(--border);
+      }
+
+      .group-header:hover {
+          background: #141722;
+      }
+
+      .group-title {
+          font-weight: 600;
+          flex: 1;
+      }
+
+      .group-count {
+          font-size: 12px;
+          color: var(--muted);
+      }
+
+      .group-cards {
+          display: none;
+          padding: 12px;
+      }
+
+      .group .card {
+          margin: 12px 0;
+      }
+
+      .group .card:first-child {
+          margin-top: 0;
+      }
+
+      .group .card:last-child {
+          margin-bottom: 0;
+      }
+
+      /* caret rotation */
+      .group-tg:checked + label .caret {
+          transform: rotate(90deg);
+      }
+
+      .caret {
+          transition: transform 0.15s ease;
+      }
+
+      /* toggle body */
+      .group-tg:checked ~ .group-cards {
+          display: block;
+      }
+
+      /* CSS-only filtering of cards via top pills */
+      #filter-errors:target ~ main .card:not(.has-error):not(.has-story-error) {
+          display: none;
+      }
+
+      #filter-infos:target ~ main .card:not(.has-info) {
+          display: none;
+      }
+
+      #filter-story-errors:target ~ main .card:not(.has-story-error) {
+          display: none;
+      }
+
+      #filter-story-warnings:target ~ main .card:not(.has-story-warning) {
+          display: none;
+      }
+
+      #filter-no-api:target ~ main .card:not(.missing-api) {
+          display: none;
+      }
+
+      #filter-doc-errors:target ~ main .card:not(.has-doc-error) {
+          display: none;
+      }
+
+      #filter-docs:target ~ main .card:has(> .tg-docs),
+      #filter-docs:target ~ main .card.is-doc {
+          display: block;
+      }
+
+      #filter-docs:target ~ main .card:not(:has(> .tg-docs)):not(.is-doc) {
+          display: none;
+      }
+
+      #filter-all:target ~ main .card {
+          display: block;
+      }
+
+      /* In errors view, hide standalone component-error cards in the regular grid (they will appear in groups) */
+      #filter-errors:target ~ main .grid .card.has-error {
+          display: none;
+      }
+
+      /* Show grouped section only in errors view */
+      #filter-errors:target ~ main .error-groups {
+          display: block;
+      }
+
+      /* Section titles */
+      .section-title {
+          font-size: 16px;
+          font-weight: 600;
+          color: var(--muted);
+          margin: 24px 0 12px;
+          padding-bottom: 8px;
+          border-bottom: 1px solid var(--border);
+      }
+      .section-title:first-child {
+          margin-top: 0;
+      }
+
+      /* When a toggle is checked, show the corresponding panel */
+      .card > .tg-err:checked ~ .panels .panel-err {
+          display: grid;
+      }
+      
+      .card > .tg-info:checked ~ .panels .panel-info {
+          display: grid;
+      }
+      
+      .card > .tg-stories:checked ~ .panels .panel-stories {
+          display: grid;
+      }
+
+      .card > .tg-docs:checked ~ .panels .panel-docs {
+          display: grid;
+      }
+
+      .card > .tg-subcomponents:checked ~ .panels .panel-subcomponents {
+          display: grid;
+      }
+
+      .card > .tg-content:checked ~ .panels .panel-content {
+          display: grid;
+      }
+
+      /* Add vertical spacing around panels only when any panel is visible */
+      .card > .tg-err:checked ~ .panels,
+      .card > .tg-info:checked ~ .panels,
+      .card > .tg-stories:checked ~ .panels,
+      .card > .tg-docs:checked ~ .panels,
+      .card > .tg-subcomponents:checked ~ .panels,
+      .card > .tg-content:checked ~ .panels,
+      .card > .tg-props:checked ~ .panels {
+          margin: 10px 0;
+      }
+
+      /* Optional: a subtle 1px ring on the active badge, using :has() if available */
+      @supports selector(.card:has(.tg-err:checked)) {
+          .card:has(.tg-err:checked) label[for$='-err'],
+          .card:has(.tg-info:checked) label[for$='-info'],
+          .card:has(.tg-stories:checked) label[for$='-stories'],
+          .card:has(.tg-docs:checked) label[for$='-docs'],
+          .card:has(.tg-subcomponents:checked) label[for$='-subcomponents'],
+          .card:has(.tg-content:checked) label[for$='-content'],
+          .card:has(.tg-props:checked) label[for$='-props'] {
+              box-shadow: 0 0 0 1px currentColor;
+              border-color: currentColor;
+          }
+      }
+
+      /* Wrap long lines in code blocks at ~120 characters */
+      pre, code {
+          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      }
+      pre {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+          word-break: break-word;
+          overflow-x: auto; /* fallback for extremely long tokens */
+          margin: 8px 0 0;
+      }
+      pre > code {
+          display: block;
+          white-space: inherit;
+          overflow-wrap: inherit;
+          word-break: inherit;
+          inline-size: min(100%, 120ch);
+      }
+
+      /* MDX content container for docs */
+      .mdx-content {
+          background: #0f131b;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          padding: 12px;
+          max-height: 400px;
+          overflow-y: auto;
+          margin-top: 8px;
+      }
+  </style>
+</head>
+<body>
+<!-- Hidden targets for the top-level filters -->
+<span id="filter-all"></span>
+<span id="filter-errors"></span>
+<span id="filter-infos"></span>
+<span id="filter-story-errors"></span>
+<span id="filter-story-warnings"></span>
+<span id="filter-no-api"></span>
+<span id="filter-doc-errors"></span>
+<span id="filter-docs"></span>
+<header>
+  <div class="wrap">
+    <h1>Manifest Debugger</h1>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">11/11 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">11/11 infos</a><a class="filter-pill err" data-k="story-errors" href="#filter-story-errors">1/59 story errors</a></div>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="note info" style="margin-bottom: 16px;">
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>0.1s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <pre><code>typescript: {
+  reactDocgen: 'react-docgen-typescript',
+}</code></pre>
+            Note: <code>react-docgen-typescript</code> can be slower. If performance is acceptable for your project, it generally produces better results.
+            <a href="https://storybook.js.org/docs/api/main-config/main-config-typescript#reactdocgen" target="_blank">Learn more</a>
+          </div>
+    <h2 class="section-title">Components</h2>
+    <div class="grid" role="list">
+      
+<article
+  id="действия-дополнительные"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Дополнительные">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Дополнительные</h2>
+      <div class="badges">
+        <label for="c-0--err" class="badge err as-toggle">API error</label>
+        <label for="c-0--info" class="badge info as-toggle">1 info</label>
+        <label for="c-0--stories" class="badge ok as-toggle">4 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Actions.stories.jsx">действия-дополнительные · ./stories/Actions.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-0--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-0--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-0--stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Actions.stories.jsx: (3:0)
+&gt; 3 | export default { title: &quot;Действия/Дополнительные&quot; };
+    | ^
+
+./stories/Actions.stories.jsx:
+import React from &quot;react&quot;;
+import * as K from &quot;../src/kit&quot;;
+export default { title: &quot;Действия/Дополнительные&quot; };
+export const LinkButton = {
+  name: &quot;Ссылка&quot;,
+  args: { children: &quot;Подробнее&quot;, icon: &quot;right&quot; },
+  render: (a) =&gt; &lt;K.LinkButton {...a} /&gt;,
+};
+export const IconButton = {
+  name: &quot;Кнопка с иконкой&quot;,
+  args: { label: &quot;В избранное&quot;, icon: &quot;heart&quot;, active: true, disabled: false },
+  render: (a) =&gt; &lt;K.IconButton {...a} /&gt;,
+};
+export const OverlayButton = {
+  name: &quot;Поверх фотографии&quot;,
+  args: { icon: &quot;camera&quot;, count: 5 },
+  render: (a) =&gt; &lt;K.OverlayButton {...a} /&gt;,
+};
+export const CartBadge = {
+  name: &quot;Счётчик корзины&quot;,
+  args: { count: 2 },
+  render: (a) =&gt; (
+    &lt;div className=&quot;actions&quot;&gt;
+      &lt;span className=&quot;ico cart&quot;&gt;
+        &lt;K.Icon name=&quot;cart&quot; /&gt;
+        &lt;K.CartBadge {...a} /&gt;
+      &lt;/span&gt;
+    &lt;/div&gt;
+  ),
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { CartBadge, Icon, IconButton, LinkButton, OverlayButton } from 'ghazali-prototype';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Ссылка</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const LinkButton = (a) =&gt; &lt;K.LinkButton {...a} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Кнопка с иконкой</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const IconButton = (a) =&gt; &lt;K.IconButton {...a} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Поверх фотографии</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const OverlayButton = (a) =&gt; &lt;K.OverlayButton {...a} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Счётчик корзины</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CartBadge = (a) =&gt; (
+  &lt;div className=&quot;actions&quot;&gt;
+    &lt;span className=&quot;ico cart&quot;&gt;
+      &lt;K.Icon name=&quot;cart&quot; /&gt;
+      &lt;K.CartBadge {...a} /&gt;
+    &lt;/span&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="навигация-магазин"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Магазин">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Магазин</h2>
+      <div class="badges">
+        <label for="c-1--err" class="badge err as-toggle">API error</label>
+        <label for="c-1--info" class="badge info as-toggle">1 info</label>
+        <label for="c-1--stories" class="badge ok as-toggle">6 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Navigation.stories.jsx">навигация-магазин · ./stories/Navigation.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-1--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-1--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-1--stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Navigation.stories.jsx: (3:0)
+&gt; 3 | export default { title: &quot;Навигация/Магазин&quot; };
+    | ^
+
+./stories/Navigation.stories.jsx:
+import React, { useState } from &quot;react&quot;;
+import * as K from &quot;../src/kit&quot;;
+export default { title: &quot;Навигация/Магазин&quot; };
+export const NavLink = {
+  name: &quot;Меню&quot;,
+  args: { hasMenu: true, children: &quot;Каталог&quot; },
+  render: (a) =&gt; &lt;K.NavLink href=&quot;#catalog&quot; {...a} /&gt;,
+};
+export const CitySelector = {
+  name: &quot;Город&quot;,
+  args: { children: &quot;Москва&quot; },
+  render: (a) =&gt; &lt;K.CitySelector {...a} /&gt;,
+};
+export const Breadcrumbs = {
+  name: &quot;Хлебные крошки&quot;,
+  render: () =&gt; (
+    &lt;K.Breadcrumbs
+      items={[
+        { href: &quot;#&quot;, title: &quot;Главная&quot; },
+        { href: &quot;#catalog&quot;, title: &quot;Каталог&quot; },
+        { title: &quot;Волна&quot; },
+      ]}
+    /&gt;
+  ),
+};
+export const FooterLink = {
+  name: &quot;Ссылка подвала&quot;,
+  render: () =&gt; &lt;K.FooterLink href=&quot;#contacts&quot;&gt;Контакты&lt;/K.FooterLink&gt;,
+};
+export const Tabs = {
+  name: &quot;Вкладки&quot;,
+  render: function TabsDemo() {
+    let [value, set] = useState(0);
+    return (
+      &lt;K.Tabs
+        items={[&quot;Описание&quot;, &quot;Доставка&quot;, &quot;Оплата&quot;, &quot;Возврат&quot;]}
+        value={value}
+        onChange={set}
+      /&gt;
+    );
+  },
+};
+export const Pagination = {
+  name: &quot;Страницы&quot;,
+  render: function Pages() {
+    let [page, set] = useState(1);
+    return &lt;K.Pagination pageCount={12} page={page} onChange={set} /&gt;;
+  },
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Breadcrumbs, CitySelector, FooterLink, NavLink, Pagination, Tabs } from 'ghazali-prototype';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Меню</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const NavLink = (a) =&gt; &lt;K.NavLink href=&quot;#catalog&quot; {...a} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Город</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CitySelector = (a) =&gt; &lt;K.CitySelector {...a} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Хлебные крошки</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Breadcrumbs = () =&gt; (
+  &lt;K.Breadcrumbs
+    items={[
+      { href: &quot;#&quot;, title: &quot;Главная&quot; },
+      { href: &quot;#catalog&quot;, title: &quot;Каталог&quot; },
+      { title: &quot;Волна&quot; },
+    ]}
+  /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Ссылка подвала</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FooterLink = () =&gt; &lt;K.FooterLink href=&quot;#contacts&quot;&gt;Контакты&lt;/K.FooterLink&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Вкладки</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Tabs = function TabsDemo() {
+  let [value, set] = useState(0);
+  return (
+    &lt;K.Tabs
+      items={[&quot;Описание&quot;, &quot;Доставка&quot;, &quot;Оплата&quot;, &quot;Возврат&quot;]}
+      value={value}
+      onChange={set}
+    /&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Страницы</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Pagination = function Pages() {
+  let [page, set] = useState(1);
+  return &lt;K.Pagination pageCount={12} page={page} onChange={set} /&gt;;
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="заказ-оформление"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Оформление">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Оформление</h2>
+      <div class="badges">
+        <label for="c-2--err" class="badge err as-toggle">API error</label>
+        <label for="c-2--info" class="badge info as-toggle">1 info</label>
+        <label for="c-2--stories" class="badge ok as-toggle">6 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Order.stories.jsx">заказ-оформление · ./stories/Order.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-2--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-2--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-2--stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Order.stories.jsx: (3:0)
+&gt; 3 | export default { title: &quot;Заказ/Оформление&quot; };
+    | ^
+
+./stories/Order.stories.jsx:
+import React, { useState } from &quot;react&quot;;
+import * as K from &quot;../src/kit&quot;;
+export default { title: &quot;Заказ/Оформление&quot; };
+export const QuantityStepper = {
+  name: &quot;Количество&quot;,
+  render: function Quantity() {
+    const [value, set] = useState(1);
+    return &lt;K.QuantityStepper value={value} onChange={set} max={3} index={0} /&gt;;
+  },
+};
+export const OrderTimeline = {
+  name: &quot;Отслеживание&quot;,
+  args: { status: 2 },
+  argTypes: { status: { control: { type: &quot;range&quot;, min: 0, max: 4 } } },
+  render: (a) =&gt; (
+    &lt;K.OrderTimeline
+      {...a}
+      items={[&quot;Принят&quot;, &quot;Собран&quot;, &quot;Передан перевозчику&quot;, &quot;В пути&quot;, &quot;Получен&quot;]}
+    /&gt;
+  ),
+};
+export const OrderStatus = {
+  name: &quot;Статус&quot;,
+  args: { status: &quot;shipped&quot; },
+  argTypes: {
+    status: {
+      options: [&quot;accepted&quot;, &quot;packed&quot;, &quot;shipped&quot;, &quot;delivered&quot;, &quot;delayed&quot;],
+      control: &quot;select&quot;,
+    },
+  },
+  render: (a) =&gt; &lt;K.OrderStatus {...a} /&gt;,
+};
+export const CheckoutSteps = {
+  name: &quot;Шаги&quot;,
+  args: { step: &quot;delivery&quot; },
+  argTypes: { step: { options: [&quot;delivery&quot;, &quot;payment&quot;], control: &quot;radio&quot; } },
+  render: (a) =&gt; &lt;K.CheckoutSteps {...a} /&gt;,
+};
+export const OrderSummary = {
+  name: &quot;Сводка&quot;,
+  parameters: { width: 464 },
+  args: { courier: false },
+  render: ({ courier }) =&gt; (
+    &lt;K.OrderSummary
+      items={[
+        [&quot;1 товар&quot;, &quot;6 890 ₽&quot;],
+        ...(courier
+          ? [
+              [&quot;Курьер СДЭК&quot;, &quot;690 ₽&quot;],
+              [&quot;Подъём на этаж&quot;, &quot;350 ₽&quot;],
+            ]
+          : [[&quot;Пункт выдачи СДЭК&quot;, &quot;450 ₽&quot;]]),
+      ]}
+      total={courier ? &quot;7 930 ₽&quot; : &quot;7 340 ₽&quot;}
+      cta={&lt;K.Button fullWidth&gt;Перейти к оплате&lt;/K.Button&gt;}
+    /&gt;
+  ),
+};
+export const MapPin = {
+  name: &quot;Метка пункта выдачи&quot;,
+  render: function Pin() {
+    const [active, set] = useState(true);
+    return (
+      &lt;div className=&quot;kit-map&quot;&gt;
+        &lt;K.MapPin
+          state={active ? &quot;selected&quot; : &quot;default&quot;}
+          onClick={() =&gt; set(!active)}
+        &gt;
+          450 ₽
+        &lt;/K.MapPin&gt;
+        &lt;a
+          className=&quot;map-credit&quot;
+          href=&quot;https://www.openstreetmap.org/copyright&quot;
+        &gt;
+          © OpenStreetMap contributors
+        &lt;/a&gt;
+      &lt;/div&gt;
+    );
+  },
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import {
+  Button,
+  CheckoutSteps,
+  MapPin,
+  OrderStatus,
+  OrderSummary,
+  OrderTimeline,
+  QuantityStepper,
+} from 'ghazali-prototype';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Количество</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const QuantityStepper = function Quantity() {
+  const [value, set] = useState(1);
+  return &lt;K.QuantityStepper value={value} onChange={set} max={3} index={0} /&gt;;
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Отслеживание</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const OrderTimeline = (a) =&gt; (
+  &lt;K.OrderTimeline
+    {...a}
+    items={[&quot;Принят&quot;, &quot;Собран&quot;, &quot;Передан перевозчику&quot;, &quot;В пути&quot;, &quot;Получен&quot;]}
+  /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Статус</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const OrderStatus = (a) =&gt; &lt;K.OrderStatus {...a} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Шаги</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CheckoutSteps = (a) =&gt; &lt;K.CheckoutSteps {...a} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Сводка</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const OrderSummary = ({ courier }) =&gt; (
+  &lt;K.OrderSummary
+    items={[
+      [&quot;1 товар&quot;, &quot;6 890 ₽&quot;],
+      ...(courier
+        ? [
+            [&quot;Курьер СДЭК&quot;, &quot;690 ₽&quot;],
+            [&quot;Подъём на этаж&quot;, &quot;350 ₽&quot;],
+          ]
+        : [[&quot;Пункт выдачи СДЭК&quot;, &quot;450 ₽&quot;]]),
+    ]}
+    total={courier ? &quot;7 930 ₽&quot; : &quot;7 340 ₽&quot;}
+    cta={&lt;K.Button fullWidth&gt;Перейти к оплате&lt;/K.Button&gt;}
+  /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Метка пункта выдачи</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const MapPin = function Pin() {
+  const [active, set] = useState(true);
+  return (
+    &lt;div className=&quot;kit-map&quot;&gt;
+      &lt;K.MapPin
+        state={active ? &quot;selected&quot; : &quot;default&quot;}
+        onClick={() =&gt; set(!active)}
+      &gt;
+        450 ₽
+      &lt;/K.MapPin&gt;
+      &lt;a
+        className=&quot;map-credit&quot;
+        href=&quot;https://www.openstreetmap.org/copyright&quot;
+      &gt;
+        © OpenStreetMap contributors
+      &lt;/a&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="отзывы-оценки-и-фото"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Оценкиифото">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Оценкиифото</h2>
+      <div class="badges">
+        <label for="c-3--err" class="badge err as-toggle">API error</label>
+        <label for="c-3--info" class="badge info as-toggle">1 info</label>
+        <label for="c-3--stories" class="badge ok as-toggle">6 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Reviews.stories.jsx">отзывы-оценки-и-фото · ./stories/Reviews.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-3--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-3--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-3--stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Reviews.stories.jsx: (4:0)
+&gt; 4 | export default { title: &quot;Отзывы/Оценки и фото&quot; };
+    | ^
+
+./stories/Reviews.stories.jsx:
+import React, { useState } from &quot;react&quot;;
+import * as K from &quot;../src/kit&quot;;
+import img from &quot;../images/rug3.webp&quot;;
+export default { title: &quot;Отзывы/Оценки и фото&quot; };
+export const RatingInput = {
+  name: &quot;Поставить оценку&quot;,
+  render: function Rate() {
+    let [value, set] = useState(4);
+    return &lt;K.RatingInput value={value} onChange={set} /&gt;;
+  },
+};
+export const RatingStars = {
+  name: &quot;Рейтинг&quot;,
+  args: { value: 4, count: 23 },
+  render: (a) =&gt; &lt;K.RatingStars {...a} /&gt;,
+};
+export const AddPhotoButton = {
+  name: &quot;Добавить фото&quot;,
+  render: () =&gt; &lt;K.AddPhotoButton /&gt;,
+};
+export const PhotoThumbnail = {
+  name: &quot;Превью фотографии&quot;,
+  render: function Photo() {
+    const [visible, set] = useState(true);
+    return visible ? (
+      &lt;K.PhotoThumbnail src={img} onRemove={() =&gt; set(false)} /&gt;
+    ) : (
+      &lt;K.LinkButton onClick={() =&gt; set(true)}&gt;Вернуть&lt;/K.LinkButton&gt;
+    );
+  },
+};
+export const PhotoUpload = {
+  name: &quot;Загрузка&quot;,
+  args: { maxFiles: 5, maxSizeMb: 10 },
+  render: (a) =&gt; &lt;K.PhotoUpload {...a} /&gt;,
+};
+export const ReviewCard = {
+  name: &quot;Отзыв&quot;,
+  parameters: { width: 410 },
+  args: {
+    author: &quot;Анна, Казань&quot;,
+    text: &quot;Совпал с фото. Через два дня следы от рулона ушли.&quot;,
+    date: &quot;12 октября&quot;,
+    rating: 5,
+  },
+  render: (a) =&gt; (
+    &lt;div className=&quot;reviews grid kit-card&quot;&gt;
+      &lt;K.ReviewCard {...a} photos={[img]} /&gt;
+    &lt;/div&gt;
+  ),
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import {
+  AddPhotoButton,
+  LinkButton,
+  PhotoThumbnail,
+  PhotoUpload,
+  RatingInput,
+  RatingStars,
+  ReviewCard,
+} from 'ghazali-prototype';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Поставить оценку</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const RatingInput = function Rate() {
+  let [value, set] = useState(4);
+  return &lt;K.RatingInput value={value} onChange={set} /&gt;;
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Рейтинг</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const RatingStars = (a) =&gt; &lt;K.RatingStars {...a} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Добавить фото</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const AddPhotoButton = () =&gt; &lt;K.AddPhotoButton /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Превью фотографии</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const PhotoThumbnail = function Photo() {
+  const [visible, set] = useState(true);
+  return visible ? (
+    &lt;K.PhotoThumbnail src={img} onRemove={() =&gt; set(false)} /&gt;
+  ) : (
+    &lt;K.LinkButton onClick={() =&gt; set(true)}&gt;Вернуть&lt;/K.LinkButton&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Загрузка</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const PhotoUpload = (a) =&gt; &lt;K.PhotoUpload {...a} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Отзыв</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ReviewCard = (a) =&gt; (
+  &lt;div className=&quot;reviews grid kit-card&quot;&gt;
+    &lt;K.ReviewCard {...a} photos={[img]} /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="сообщения-состояния"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Состояния">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Состояния</h2>
+      <div class="badges">
+        <label for="c-4--err" class="badge err as-toggle">API error</label>
+        <label for="c-4--info" class="badge info as-toggle">1 info</label>
+        <label for="c-4--stories" class="badge ok as-toggle">7 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Messages.stories.jsx">сообщения-состояния · ./stories/Messages.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-4--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-4--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-4--stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Messages.stories.jsx: (3:0)
+&gt; 3 | export default { title: &quot;Сообщения/Состояния&quot; };
+    | ^
+
+./stories/Messages.stories.jsx:
+import React, { useState } from &quot;react&quot;;
+import * as K from &quot;../src/kit&quot;;
+export default { title: &quot;Сообщения/Состояния&quot; };
+export const Alert = {
+  name: &quot;Ошибка&quot;,
+  render: () =&gt; &lt;K.Alert&gt;Не удалось рассчитать доставку&lt;/K.Alert&gt;,
+};
+export const Note = {
+  name: &quot;Подсказка&quot;,
+  render: () =&gt; (
+    &lt;K.Note&gt;После выбора пункта покажем точную сумму и срок доставки.&lt;/K.Note&gt;
+  ),
+};
+export const StatusIllustration = {
+  name: &quot;Иконка статуса&quot;,
+  args: { variant: &quot;success&quot; },
+  render: (a) =&gt; &lt;K.StatusIllustration {...a} /&gt;,
+};
+export const StatusMessage = {
+  name: &quot;Пустой экран&quot;,
+  args: {
+    title: &quot;В избранном пока пусто&quot;,
+    description: &quot;Нажмите на сердечко у ковра в каталоге.&quot;,
+    variant: &quot;empty-favorites&quot;,
+  },
+  render: (a) =&gt; (
+    &lt;K.StatusMessage {...a}&gt;
+      &lt;K.Button&gt;Перейти в каталог&lt;/K.Button&gt;
+    &lt;/K.StatusMessage&gt;
+  ),
+};
+export const FaqItem = {
+  name: &quot;Ответ на вопрос&quot;,
+  render: () =&gt; (
+    &lt;K.FaqItem title=&quot;Когда нужно оплатить заказ?&quot;&gt;
+      В течение двух часов после оформления.
+    &lt;/K.FaqItem&gt;
+  ),
+};
+function Dialog({ Component }) {
+  const [open, set] = useState(false);
+  return (
+    &lt;&gt;
+      &lt;K.Button onClick={() =&gt; set(true)}&gt;Открыть&lt;/K.Button&gt;
+      &lt;Component
+        title=&quot;Ваш город — Москва?&quot;
+        open={open}
+        onClose={() =&gt; set(false)}
+      &gt;
+        &lt;p&gt;По городу считаем цену и срок доставки.&lt;/p&gt;
+        &lt;K.Button onClick={() =&gt; set(false)}&gt;Да, верно&lt;/K.Button&gt;
+      &lt;/Component&gt;
+    &lt;/&gt;
+  );
+}
+export const Modal = {
+  name: &quot;Диалог&quot;,
+  render: () =&gt; &lt;Dialog Component={K.Modal} /&gt;,
+};
+export const BottomSheet = {
+  name: &quot;Нижняя панель&quot;,
+  render: () =&gt; &lt;Dialog Component={K.BottomSheet} /&gt;,
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Alert, Button, FaqItem, Note, StatusIllustration, StatusMessage } from 'ghazali-prototype';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Ошибка</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Alert = () =&gt; &lt;K.Alert&gt;Не удалось рассчитать доставку&lt;/K.Alert&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Подсказка</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Note = () =&gt; (
+  &lt;K.Note&gt;После выбора пункта покажем точную сумму и срок доставки.&lt;/K.Note&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Иконка статуса</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const StatusIllustration = (a) =&gt; &lt;K.StatusIllustration {...a} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Пустой экран</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const StatusMessage = (a) =&gt; (
+  &lt;K.StatusMessage {...a}&gt;
+    &lt;K.Button&gt;Перейти в каталог&lt;/K.Button&gt;
+  &lt;/K.StatusMessage&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Ответ на вопрос</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FaqItem = () =&gt; (
+  &lt;K.FaqItem title=&quot;Когда нужно оплатить заказ?&quot;&gt;
+    В течение двух часов после оформления.
+  &lt;/K.FaqItem&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Диалог</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Modal = () =&gt; &lt;Dialog Component={K.Modal} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Нижняя панель</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const BottomSheet = () =&gt; &lt;Dialog Component={K.BottomSheet} /&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="основы-стиль"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Стиль">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Стиль</h2>
+      <div class="badges">
+        <label for="c-5--err" class="badge err as-toggle">API error</label>
+        <label for="c-5--info" class="badge info as-toggle">1 info</label>
+        <label for="c-5--stories" class="badge ok as-toggle">4 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Base.stories.jsx">основы-стиль · ./stories/Base.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-5--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-5--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-5--stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Base.stories.jsx: (3:0)
+&gt; 3 | export default { title: &quot;Основы/Стиль&quot; };
+    | ^
+
+./stories/Base.stories.jsx:
+import React from &quot;react&quot;;
+import * as K from &quot;../src/kit&quot;;
+export default { title: &quot;Основы/Стиль&quot; };
+export const Logo = { name: &quot;Логотип&quot;, render: () =&gt; &lt;K.Logo /&gt; };
+export const Icon = {
+  name: &quot;Иконки&quot;,
+  args: { size: 24 },
+  render: ({ size }) =&gt; (
+    &lt;div className=&quot;kit-row&quot;&gt;
+      {[
+        &quot;heart&quot;,
+        &quot;cart&quot;,
+        &quot;search&quot;,
+        &quot;check&quot;,
+        &quot;map-pin&quot;,
+        &quot;filter&quot;,
+        &quot;star&quot;,
+        &quot;truck&quot;,
+        &quot;phone&quot;,
+        &quot;copy&quot;,
+        &quot;upload&quot;,
+        &quot;close&quot;,
+        &quot;chevron-down&quot;,
+        &quot;arrow-right&quot;,
+        &quot;menu&quot;,
+        &quot;shield&quot;,
+        &quot;camera&quot;,
+        &quot;plus&quot;,
+        &quot;minus&quot;,
+        &quot;chat&quot;,
+        &quot;share&quot;,
+        &quot;trash&quot;,
+        &quot;mail&quot;,
+        &quot;package&quot;,
+        &quot;clock&quot;,
+      ].map((n) =&gt; (
+        &lt;span title={n} key={n}&gt;
+          &lt;K.Icon size={size} name={n} /&gt;
+        &lt;/span&gt;
+      ))}
+    &lt;/div&gt;
+  ),
+};
+export const Colors = {
+  name: &quot;Цвета полей&quot;,
+  render: () =&gt; (
+    &lt;div className=&quot;kit-stack&quot;&gt;
+      {[
+        &quot;textarea-surface&quot;,
+        &quot;textarea-hover&quot;,
+        &quot;textarea-focus&quot;,
+        &quot;textarea-ring&quot;,
+        &quot;fg-primary&quot;,
+        &quot;fg-secondary&quot;,
+        &quot;bg-danger-subtle&quot;,
+        &quot;br-danger&quot;,
+      ].map((token) =&gt; (
+        &lt;div className=&quot;kit-swatch&quot; key={token}&gt;
+          &lt;i
+            style={{
+              background: &quot;var(--&quot; + token + &quot;)&quot;,
+              boxShadow: &quot;inset 0 0 0 1px var(--br-default)&quot;,
+            }}
+          /&gt;
+          &lt;code&gt;{token}&lt;/code&gt;
+        &lt;/div&gt;
+      ))}
+    &lt;/div&gt;
+  ),
+};
+export const Type = {
+  name: &quot;Типографика&quot;,
+  render: () =&gt; (
+    &lt;div className=&quot;kit-stack&quot;&gt;
+      {[
+        [&quot;Основной текст&quot;, &quot;400 16px/22px Inter&quot;],
+        [&quot;Подпись&quot;, &quot;500 14px/20px Inter&quot;],
+        [&quot;Подсказка&quot;, &quot;400 14px/20px Inter&quot;],
+        [&quot;Кнопка L и M&quot;, &quot;var(--font-button)&quot;],
+        [&quot;Кнопка S&quot;, &quot;var(--font-button-sm)&quot;],
+      ].map(([label, font]) =&gt; (
+        &lt;div key={label} style={{ font }}&gt;
+          {label} · {font}
+        &lt;/div&gt;
+      ))}
+    &lt;/div&gt;
+  ),
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Icon, Logo } from 'ghazali-prototype';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Логотип</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Logo = () =&gt; &lt;K.Logo /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Иконки</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Icon = ({ size }) =&gt; (
+  &lt;div className=&quot;kit-row&quot;&gt;
+    {[
+      &quot;heart&quot;,
+      &quot;cart&quot;,
+      &quot;search&quot;,
+      &quot;check&quot;,
+      &quot;map-pin&quot;,
+      &quot;filter&quot;,
+      &quot;star&quot;,
+      &quot;truck&quot;,
+      &quot;phone&quot;,
+      &quot;copy&quot;,
+      &quot;upload&quot;,
+      &quot;close&quot;,
+      &quot;chevron-down&quot;,
+      &quot;arrow-right&quot;,
+      &quot;menu&quot;,
+      &quot;shield&quot;,
+      &quot;camera&quot;,
+      &quot;plus&quot;,
+      &quot;minus&quot;,
+      &quot;chat&quot;,
+      &quot;share&quot;,
+      &quot;trash&quot;,
+      &quot;mail&quot;,
+      &quot;package&quot;,
+      &quot;clock&quot;,
+    ].map((n) =&gt; (
+      &lt;span title={n} key={n}&gt;
+        &lt;K.Icon size={size} name={n} /&gt;
+      &lt;/span&gt;
+    ))}
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Цвета полей</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Colors = () =&gt; (
+  &lt;div className=&quot;kit-stack&quot;&gt;
+    {[
+      &quot;textarea-surface&quot;,
+      &quot;textarea-hover&quot;,
+      &quot;textarea-focus&quot;,
+      &quot;textarea-ring&quot;,
+      &quot;fg-primary&quot;,
+      &quot;fg-secondary&quot;,
+      &quot;bg-danger-subtle&quot;,
+      &quot;br-danger&quot;,
+    ].map((token) =&gt; (
+      &lt;div className=&quot;kit-swatch&quot; key={token}&gt;
+        &lt;i
+          style={{
+            background: &quot;var(--&quot; + token + &quot;)&quot;,
+            boxShadow: &quot;inset 0 0 0 1px var(--br-default)&quot;,
+          }}
+        /&gt;
+        &lt;code&gt;{token}&lt;/code&gt;
+      &lt;/div&gt;
+    ))}
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Типографика</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Type = () =&gt; (
+  &lt;div className=&quot;kit-stack&quot;&gt;
+    {[
+      [&quot;Основной текст&quot;, &quot;400 16px/22px Inter&quot;],
+      [&quot;Подпись&quot;, &quot;500 14px/20px Inter&quot;],
+      [&quot;Подсказка&quot;, &quot;400 14px/20px Inter&quot;],
+      [&quot;Кнопка L и M&quot;, &quot;var(--font-button)&quot;],
+      [&quot;Кнопка S&quot;, &quot;var(--font-button-sm)&quot;],
+    ].map(([label, font]) =&gt; (
+      &lt;div key={label} style={{ font }}&gt;
+        {label} · {font}
+      &lt;/div&gt;
+    ))}
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="каталог-товары"
+  class="card 
+  has-error
+  has-info
+  has-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Товары">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Товары</h2>
+      <div class="badges">
+        <label for="c-6--err" class="badge err as-toggle">API error</label>
+        <label for="c-6--info" class="badge info as-toggle">1 info</label>
+        <label for="c-6--stories" class="badge err as-toggle">1/7 story errors</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Catalog.stories.jsx">каталог-товары · ./stories/Catalog.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-6--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-6--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-6--stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Catalog.stories.jsx: (5:0)
+&gt; 5 | export default { title: &quot;Каталог/Товары&quot; };
+    | ^
+
+./stories/Catalog.stories.jsx:
+import React, { useState } from &quot;react&quot;;
+import * as K from &quot;../src/kit&quot;;
+import image from &quot;../images/rug3.webp&quot;;
+
+export default { title: &quot;Каталог/Товары&quot; };
+const sizes = [&quot;130×200&quot;, &quot;160×230&quot;, &quot;200×300&quot;];
+const product = {
+  id: 3,
+  image,
+  price: &quot;6 890 ₽&quot;,
+  title: &quot;Волна&quot;,
+  href: &quot;#product&quot;,
+  sizeIndex: 1,
+  sizes,
+};
+function Card({ saved, width }) {
+  const [fav, set] = useState(saved);
+  const [added, add] = useState(false);
+  return (
+    &lt;div
+      className={saved ? &quot;fav-grid&quot; : &quot;catalog&quot;}
+      style={{ display: &quot;block&quot; }}
+    &gt;
+      &lt;div
+        className=&quot;grid kit-card&quot;
+        style={{ width, maxWidth: &quot;100%&quot; }}
+        onClick={(e) =&gt; {
+          if (e.target.closest(&#39;[data-a^=&quot;toCart&quot;]&#39;)) add(true);
+        }}
+      &gt;
+        &lt;K.ProductCard
+          product={{ ...product, sizes: saved ? sizes.slice(0, 1) : sizes }}
+          favorite={fav}
+          canAdd={saved}
+          onFavorite={() =&gt; set(!fav)}
+        /&gt;
+        {added &amp;&amp; &lt;p role=&quot;status&quot;&gt;Волна · 130×200 · 1 шт.&lt;/p&gt;}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+export const ProductCard = {
+  name: &quot;Карточка товара&quot;,
+  args: { width: 225, saved: false },
+  render: (a) =&gt; &lt;Card key={String(a.saved)} {...a} /&gt;,
+};
+export const Saved = {
+  name: &quot;Избранное&quot;,
+  args: { width: 308, saved: true },
+  render: ProductCard.render,
+};
+export const SizeTags = {
+  name: &quot;Размеры в одну строку&quot;,
+  args: { width: 193, count: 4 },
+  argTypes: {
+    count: { control: { type: &quot;range&quot;, min: 1, max: 24 } },
+    width: { control: { type: &quot;range&quot;, min: 112, max: 450 } },
+  },
+  render: ({ width, count }) =&gt; (
+    &lt;div style={{ width, maxWidth: &quot;100%&quot; }}&gt;
+      &lt;K.SizeTags
+        values={Array.from(
+          { length: count },
+          (_, i) =&gt; sizes[i] || 130 + i + &quot;×200&quot;,
+        )}
+      /&gt;
+    &lt;/div&gt;
+  ),
+};
+export const SizeSelect = {
+  name: &quot;Выбор размера&quot;,
+  render: function Sizes() {
+    const [index, set] = useState(1);
+    return (
+      &lt;div
+        className=&quot;two dimensions&quot;
+        onClick={(e) =&gt; {
+          let b = e.target.closest(&#39;[data-a^=&quot;pickSize&quot;]&#39;);
+          if (b) {
+            set(Number(b.dataset.a.split(&quot;:&quot;)[1]));
+            b.closest(&quot;[popover]&quot;).hidePopover();
+          }
+        }}
+        onChange={(e) =&gt; set(+e.target.value)}
+      &gt;
+        &lt;K.SizeSelect
+          key={index}
+          sizes={[&quot;80×150&quot;, ...sizes, &quot;200×400&quot;]}
+          prices={[&quot;&quot;, &quot;6 890 ₽&quot;, &quot;9 490 ₽&quot;, &quot;12 990 ₽&quot;, &quot;&quot;]}
+          index={index}
+          wave
+        /&gt;
+      &lt;/div&gt;
+    );
+  },
+};
+export const Thumbnail = {
+  name: &quot;Миниатюра&quot;,
+  args: { selected: true },
+  render: (a) =&gt; (
+    &lt;div className=&quot;thumbs&quot;&gt;
+      &lt;K.Thumbnail src={image} alt=&quot;Волна&quot; {...a} /&gt;
+    &lt;/div&gt;
+  ),
+};
+export const Tag = {
+  name: &quot;Метка&quot;,
+  args: { children: &quot;В наличии&quot;, tone: &quot;neutral&quot; },
+  render: (a) =&gt; &lt;K.Tag {...a} /&gt;,
+};
+export const SpecsList = {
+  name: &quot;Характеристики&quot;,
+  render: () =&gt; (
+    &lt;K.SpecsList
+      rows={[
+        [&quot;Размер&quot;, &quot;130 × 200 см&quot;],
+        [&quot;Форма&quot;, &quot;Прямоугольный&quot;],
+      ]}
+    /&gt;
+  ),
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">Избранное</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected render to be an arrow function or function expression
+stories/Catalog.stories.jsx: (50:10)
+&gt; 50 |   render: ProductCard.render,
+     |           ^</code></pre>
+            </div>
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { ProductCard, SizeSelect, SizeTags, SpecsList, Tag, Thumbnail } from 'ghazali-prototype';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Карточка товара</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ProductCard = (a) =&gt; &lt;Card key={String(a.saved)} {...a} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Размеры в одну строку</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SizeTags = ({ width, count }) =&gt; (
+  &lt;div style={{ width, maxWidth: &quot;100%&quot; }}&gt;
+    &lt;K.SizeTags
+      values={Array.from(
+        { length: count },
+        (_, i) =&gt; sizes[i] || 130 + i + &quot;×200&quot;,
+      )}
+    /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Выбор размера</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SizeSelect = function Sizes() {
+  const [index, set] = useState(1);
+  return (
+    &lt;div
+      className=&quot;two dimensions&quot;
+      onClick={(e) =&gt; {
+        let b = e.target.closest(&#39;[data-a^=&quot;pickSize&quot;]&#39;);
+        if (b) {
+          set(Number(b.dataset.a.split(&quot;:&quot;)[1]));
+          b.closest(&quot;[popover]&quot;).hidePopover();
+        }
+      }}
+      onChange={(e) =&gt; set(+e.target.value)}
+    &gt;
+      &lt;K.SizeSelect
+        key={index}
+        sizes={[&quot;80×150&quot;, ...sizes, &quot;200×400&quot;]}
+        prices={[&quot;&quot;, &quot;6 890 ₽&quot;, &quot;9 490 ₽&quot;, &quot;12 990 ₽&quot;, &quot;&quot;]}
+        index={index}
+        wave
+      /&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Миниатюра</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Thumbnail = (a) =&gt; (
+  &lt;div className=&quot;thumbs&quot;&gt;
+    &lt;K.Thumbnail src={image} alt=&quot;Волна&quot; {...a} /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Метка</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Tag = (a) =&gt; &lt;K.Tag {...a} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Характеристики</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SpecsList = () =&gt; (
+  &lt;K.SpecsList
+    rows={[
+      [&quot;Размер&quot;, &quot;130 × 200 см&quot;],
+      [&quot;Форма&quot;, &quot;Прямоугольный&quot;],
+    ]}
+  /&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="выбор-фильтры-и-варианты"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Фильтрыиварианты">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Фильтрыиварианты</h2>
+      <div class="badges">
+        <label for="c-7--err" class="badge err as-toggle">API error</label>
+        <label for="c-7--info" class="badge info as-toggle">1 info</label>
+        <label for="c-7--stories" class="badge ok as-toggle">4 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Choice.stories.jsx">выбор-фильтры-и-варианты · ./stories/Choice.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-7--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-7--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-7--stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Choice.stories.jsx: (3:0)
+&gt; 3 | export default { title: &quot;Выбор/Фильтры и варианты&quot; };
+    | ^
+
+./stories/Choice.stories.jsx:
+import React, { useState } from &quot;react&quot;;
+import * as K from &quot;../src/kit&quot;;
+export default { title: &quot;Выбор/Фильтры и варианты&quot; };
+export const Checkbox = {
+  name: &quot;Чекбокс&quot;,
+  args: { label: &quot;Гостиная&quot;, count: 180, disabled: false },
+  render: (a) =&gt; (
+    &lt;div id=&quot;filter-draft&quot;&gt;
+      &lt;div className=&quot;facet&quot;&gt;
+        &lt;K.Checkbox {...a} /&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  ),
+};
+export const Radio = {
+  name: &quot;Радиокнопка&quot;,
+  render: () =&gt; (
+    &lt;div className=&quot;kit-stack&quot;&gt;
+      &lt;K.Radio name=&quot;method&quot; defaultChecked label=&quot;Пункт выдачи&quot; /&gt;
+      &lt;K.Radio name=&quot;method&quot; label=&quot;Курьер до двери&quot; /&gt;
+    &lt;/div&gt;
+  ),
+};
+export const OptionCard = {
+  name: &quot;Способ доставки&quot;,
+  render: function Delivery() {
+    const [value, set] = useState(0);
+    return (
+      &lt;div className=&quot;kit-stack&quot;&gt;
+        {[&quot;Пункт выдачи&quot;, &quot;Курьер до двери&quot;, &quot;Недоступно&quot;].map((name, i) =&gt; (
+          &lt;K.OptionCard
+            key={name}
+            state={i === 2 ? &quot;disabled&quot; : value === i ? &quot;selected&quot; : &quot;default&quot;}
+            onClick={() =&gt; set(i)}
+          &gt;
+            {name}
+          &lt;/K.OptionCard&gt;
+        ))}
+      &lt;/div&gt;
+    );
+  },
+};
+export const Chip = {
+  name: &quot;Быстрые и применённые фильтры&quot;,
+  render: function Filters() {
+    const [active, set] = useState([&quot;160×230&quot;]);
+    return (
+      &lt;div id=&quot;filters&quot;&gt;
+        &lt;div className=&quot;quick-prices&quot;&gt;
+          {[&quot;130×200&quot;, &quot;160×230&quot;, &quot;200×300&quot;].map((v) =&gt; (
+            &lt;K.Chip
+              key={v}
+              selected={active.includes(v)}
+              onClick={() =&gt;
+                set(
+                  active.includes(v)
+                    ? active.filter((a) =&gt; a !== v)
+                    : [...active, v],
+                )
+              }
+            &gt;
+              {v}
+            &lt;/K.Chip&gt;
+          ))}
+        &lt;/div&gt;
+        &lt;div className=&quot;kit-row&quot;&gt;
+          {active.map((v) =&gt; (
+            &lt;K.Chip
+              key={v}
+              variant=&quot;applied&quot;
+              onRemove={() =&gt; set(active.filter((a) =&gt; a !== v))}
+            &gt;
+              {v}
+            &lt;/K.Chip&gt;
+          ))}
+        &lt;/div&gt;
+      &lt;/div&gt;
+    );
+  },
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Checkbox, Chip, OptionCard, Radio } from 'ghazali-prototype';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Чекбокс</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Checkbox = (a) =&gt; (
+  &lt;div id=&quot;filter-draft&quot;&gt;
+    &lt;div className=&quot;facet&quot;&gt;
+      &lt;K.Checkbox {...a} /&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Радиокнопка</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Radio = () =&gt; (
+  &lt;div className=&quot;kit-stack&quot;&gt;
+    &lt;K.Radio name=&quot;method&quot; defaultChecked label=&quot;Пункт выдачи&quot; /&gt;
+    &lt;K.Radio name=&quot;method&quot; label=&quot;Курьер до двери&quot; /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Способ доставки</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const OptionCard = function Delivery() {
+  const [value, set] = useState(0);
+  return (
+    &lt;div className=&quot;kit-stack&quot;&gt;
+      {[&quot;Пункт выдачи&quot;, &quot;Курьер до двери&quot;, &quot;Недоступно&quot;].map((name, i) =&gt; (
+        &lt;K.OptionCard
+          key={name}
+          state={i === 2 ? &quot;disabled&quot; : value === i ? &quot;selected&quot; : &quot;default&quot;}
+          onClick={() =&gt; set(i)}
+        &gt;
+          {name}
+        &lt;/K.OptionCard&gt;
+      ))}
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Быстрые и применённые фильтры</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Chip = function Filters() {
+  const [active, set] = useState([&quot;160×230&quot;]);
+  return (
+    &lt;div id=&quot;filters&quot;&gt;
+      &lt;div className=&quot;quick-prices&quot;&gt;
+        {[&quot;130×200&quot;, &quot;160×230&quot;, &quot;200×300&quot;].map((v) =&gt; (
+          &lt;K.Chip
+            key={v}
+            selected={active.includes(v)}
+            onClick={() =&gt;
+              set(
+                active.includes(v)
+                  ? active.filter((a) =&gt; a !== v)
+                  : [...active, v],
+              )
+            }
+          &gt;
+            {v}
+          &lt;/K.Chip&gt;
+        ))}
+      &lt;/div&gt;
+      &lt;div className=&quot;kit-row&quot;&gt;
+        {active.map((v) =&gt; (
+          &lt;K.Chip
+            key={v}
+            variant=&quot;applied&quot;
+            onRemove={() =&gt; set(active.filter((a) =&gt; a !== v))}
+          &gt;
+            {v}
+          &lt;/K.Chip&gt;
+        ))}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="поля-элементы-формы"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Элементыформы">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Элементыформы</h2>
+      <div class="badges">
+        <label for="c-8--err" class="badge err as-toggle">API error</label>
+        <label for="c-8--info" class="badge info as-toggle">1 info</label>
+        <label for="c-8--stories" class="badge ok as-toggle">5 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/01-Fields.stories.jsx">поля-элементы-формы · ./stories/01-Fields.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-8--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-8--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-8--stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/01-Fields.stories.jsx: (3:0)
+&gt; 3 | export default { title: &quot;Поля/Элементы формы&quot; };
+    | ^
+
+./stories/01-Fields.stories.jsx:
+import React, { useState } from &quot;react&quot;;
+import * as K from &quot;../src/kit&quot;;
+export default { title: &quot;Поля/Элементы формы&quot; };
+export const TextField = {
+  name: &quot;Однострочное поле&quot;,
+  component: K.TextField,
+  args: {
+    label: &quot;Имя&quot;,
+    placeholder: &quot;Анна&quot;,
+    disabled: false,
+    hint: &quot;&quot;,
+    error: &quot;&quot;,
+  },
+  render: (a) =&gt; &lt;K.TextField {...a} /&gt;,
+};
+export const Select = {
+  name: &quot;Выпадающий список&quot;,
+  args: { disabled: false },
+  render: (a) =&gt; (
+    &lt;K.Select {...a} label=&quot;Тема&quot; options={[&quot;Доставка&quot;, &quot;Оплата&quot;, &quot;Другое&quot;]} /&gt;
+  ),
+};
+export const SelectOption = {
+  name: &quot;Вариант&quot;,
+  args: { selected: true, children: &quot;Доставка&quot; },
+  render: (a) =&gt; (
+    &lt;div className=&quot;ui-options&quot;&gt;
+      &lt;K.SelectOption {...a} /&gt;
+    &lt;/div&gt;
+  ),
+};
+export const SelectMenu = {
+  name: &quot;Меню&quot;,
+  render: function Menu() {
+    const [value, set] = useState(0);
+    return (
+      &lt;K.SelectMenu
+        options={[&quot;Сначала новые&quot;, &quot;Сначала дешевле&quot;, &quot;Сначала дороже&quot;]}
+        value={value}
+        onChange={set}
+      /&gt;
+    );
+  },
+};
+export const SearchField = {
+  name: &quot;Поиск&quot;,
+  render: function Search() {
+    const [q, set] = useState(&quot;Волна&quot;);
+    return (
+      &lt;K.SearchField
+        value={q}
+        placeholder=&quot;Поиск&quot;
+        onChange={(e) =&gt; set(e.target.value)}
+        onClear={() =&gt; set(&quot;&quot;)}
+      /&gt;
+    );
+  },
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { SearchField, Select, SelectMenu, SelectOption, TextField } from 'ghazali-prototype';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Однострочное поле</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const TextField = (a) =&gt; &lt;K.TextField {...a} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Выпадающий список</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Select = (a) =&gt; (
+  &lt;K.Select {...a} label=&quot;Тема&quot; options={[&quot;Доставка&quot;, &quot;Оплата&quot;, &quot;Другое&quot;]} /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Вариант</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SelectOption = (a) =&gt; (
+  &lt;div className=&quot;ui-options&quot;&gt;
+    &lt;K.SelectOption {...a} /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Меню</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SelectMenu = function Menu() {
+  const [value, set] = useState(0);
+  return (
+    &lt;K.SelectMenu
+      options={[&quot;Сначала новые&quot;, &quot;Сначала дешевле&quot;, &quot;Сначала дороже&quot;]}
+      value={value}
+      onChange={set}
+    /&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Поиск</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SearchField = function Search() {
+  const [q, set] = useState(&quot;Волна&quot;);
+  return (
+    &lt;K.SearchField
+      value={q}
+      placeholder=&quot;Поиск&quot;
+      onChange={(e) =&gt; set(e.target.value)}
+      onClear={() =&gt; set(&quot;&quot;)}
+    /&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="действия-кнопка"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Button">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Button</h2>
+      <div class="badges">
+        <label for="c-9--err" class="badge err as-toggle">API error</label>
+        <label for="c-9--info" class="badge info as-toggle">1 info</label>
+        <label for="c-9--stories" class="badge ok as-toggle">3 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Buttons.stories.jsx">действия-кнопка · ./stories/Buttons.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-9--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-9--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-9--stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>Storybook found TypeScript 7.0.2 as the `typescript` package. TypeScript 7 does not include the compiler API that Storybook uses to read your component types for Controls and the Docs args table.
+
+If package.json has no `typescript` entry, your package manager installed TypeScript 7 for Storybook&#39;s peer dependency. Add `typescript@^6` to the devDependencies in package.json.
+
+If your project uses TypeScript 7, install TypeScript 7 and TypeScript 6 side by side. In package.json, replace the `typescript` entry in devDependencies with these two entries:
+
+  &quot;@typescript/native&quot;: &quot;npm:typescript@^7.0.2&quot;,
+  &quot;typescript&quot;: &quot;npm:@typescript/typescript6@^6.0.2&quot;
+
+`tsc` stays on TypeScript 7, and the `typescript` package is TypeScript 6. Both entries are necessary.
+
+Then install dependencies and restart Storybook.
+
+More info: https://storybook.js.org/docs/configure/integration/typescript?ref=error#typescript-7
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Button } from 'ghazali-prototype';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Основная</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Action = () =&gt; (
+  &lt;Button
+    size=&quot;md&quot;
+    variant=&quot;primary&quot;
+    state=&quot;default&quot;
+    fullWidth={false}
+    disabled={false}
+  &gt;
+    В корзину
+  &lt;/Button&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Второстепенная</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Secondary = () =&gt; (
+  &lt;Button
+    size=&quot;md&quot;
+    variant=&quot;secondary&quot;
+    state=&quot;default&quot;
+    fullWidth={false}
+    disabled={false}
+  &gt;
+    Продолжить покупки
+  &lt;/Button&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Размеры и состояния</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const All = () =&gt; (
+  &lt;div className=&quot;kit-stack&quot;&gt;
+    {[&quot;lg&quot;, &quot;md&quot;, &quot;sm&quot;].map((size) =&gt; (
+      &lt;section key={size}&gt;
+        &lt;div className=&quot;kit-caption&quot;&gt;
+          {size.toUpperCase()} · Inter SemiBold{&quot; &quot;}
+          {size === &quot;sm&quot; ? &quot;14/20&quot; : &quot;16/22&quot;}
+        &lt;/div&gt;
+        &lt;div className=&quot;kit-row&quot;&gt;
+          {[&quot;primary&quot;, &quot;secondary&quot;].flatMap((variant) =&gt;
+            [&quot;default&quot;, &quot;loading&quot;, &quot;disabled&quot;].map((state) =&gt; (
+              &lt;Button key={variant + state} {...{ variant, size, state }}&gt;
+                В корзину
+              &lt;/Button&gt;
+            )),
+          )}
+        &lt;/div&gt;
+      &lt;/section&gt;
+    ))}
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="поля-комментарий"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Textarea">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Textarea</h2>
+      <div class="badges">
+        <label for="c-10--err" class="badge err as-toggle">API error</label>
+        <label for="c-10--info" class="badge info as-toggle">1 info</label>
+        <label for="c-10--stories" class="badge ok as-toggle">7 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/00-Comment.stories.jsx">поля-комментарий · ./stories/00-Comment.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-10--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-10--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-10--stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>Storybook found TypeScript 7.0.2 as the `typescript` package. TypeScript 7 does not include the compiler API that Storybook uses to read your component types for Controls and the Docs args table.
+
+If package.json has no `typescript` entry, your package manager installed TypeScript 7 for Storybook&#39;s peer dependency. Add `typescript@^6` to the devDependencies in package.json.
+
+If your project uses TypeScript 7, install TypeScript 7 and TypeScript 6 side by side. In package.json, replace the `typescript` entry in devDependencies with these two entries:
+
+  &quot;@typescript/native&quot;: &quot;npm:typescript@^7.0.2&quot;,
+  &quot;typescript&quot;: &quot;npm:@typescript/typescript6@^6.0.2&quot;
+
+`tsc` stays on TypeScript 7, and the `typescript` package is TypeScript 6. Both entries are necessary.
+
+Then install dependencies and restart Storybook.
+
+More info: https://storybook.js.org/docs/configure/integration/typescript?ref=error#typescript-7
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Textarea } from 'ghazali-prototype';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Комментарий к заказу</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Playground = () =&gt; &lt;Textarea
+  key=&quot;&quot;
+  label=&quot;Комментарий к заказу&quot;
+  hint=&quot;Необязательно. Прочитаем до отправки.&quot;
+  placeholder=&quot;Например: проверьте, что размер 130 × 200&quot;
+  disabled={false}
+  error=&quot;&quot;
+  defaultValue=&quot;&quot;
+/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Ввод</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Focus = () =&gt; &lt;Textarea
+  key=&quot;&quot;
+  label=&quot;Комментарий к заказу&quot;
+  hint=&quot;Необязательно. Прочитаем до отправки.&quot;
+  placeholder=&quot;Например: проверьте, что размер 130 × 200&quot;
+  disabled={false}
+  error=&quot;&quot;
+  defaultValue=&quot;&quot;
+  autoFocus
+/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Заполнено</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Filled = () =&gt; &lt;Textarea
+  key=&quot;Пожалуйста, позвоните за час до доставки.&quot;
+  label=&quot;Комментарий к заказу&quot;
+  hint=&quot;Необязательно. Прочитаем до отправки.&quot;
+  placeholder=&quot;Например: проверьте, что размер 130 × 200&quot;
+  disabled={false}
+  error=&quot;&quot;
+  defaultValue=&quot;Пожалуйста, позвоните за час до доставки.&quot;
+/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Ошибка</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ErrorState = () =&gt; &lt;Textarea
+  key=&quot;Ок&quot;
+  label=&quot;Расскажите о ковре&quot;
+  hint=&quot;Необязательно. Прочитаем до отправки.&quot;
+  placeholder=&quot;Например: проверьте, что размер 130 × 200&quot;
+  disabled={false}
+  error=&quot;Напишите хотя бы 10 символов&quot;
+  defaultValue=&quot;Ок&quot;
+/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Недоступно</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Disabled = () =&gt; &lt;Textarea
+  key=&quot;&quot;
+  label=&quot;Комментарий к заказу&quot;
+  hint=&quot;Необязательно. Прочитаем до отправки.&quot;
+  placeholder=&quot;Например: проверьте, что размер 130 × 200&quot;
+  disabled
+  error=&quot;&quot;
+  defaultValue=&quot;&quot;
+/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Отзыв со счётчиком</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Review = () =&gt; &lt;Textarea
+  key=&quot;&quot;
+  label=&quot;Расскажите о ковре&quot;
+  hint=&quot;До 500 символов&quot;
+  placeholder=&quot;Совпал с фото. Через два дня следы от рулона ушли.&quot;
+  disabled={false}
+  error=&quot;&quot;
+  defaultValue=&quot;&quot;
+  showCount
+  maxLength={500}
+/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Сравнить состояния</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Compare = () =&gt; (
+  &lt;div className=&quot;kit-stack&quot;&gt;
+    &lt;Textarea {...example} /&gt;
+    &lt;Textarea
+      {...example}
+      label=&quot;Комментарий для курьера&quot;
+      defaultValue=&quot;Позвоните за час до доставки&quot;
+      hint=&quot;Необязательно. Передадим курьеру.&quot;
+    /&gt;
+    &lt;Textarea {...ErrorState.args} /&gt;
+    &lt;Textarea {...example} disabled /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+    </div>
+    <div class="error-groups" role="region" aria-label="API error groups">
+        <section class="group">
+          <input id="no-component-found-toggle" class="group-tg" type="checkbox" hidden />
+          <label for="no-component-found-toggle" class="group-header">
+            <span class="caret">▸</span>
+            <span class="group-title">No component found</span>
+            <span class="group-count">9</span>
+          </label>
+          <div class="group-cards">
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Дополнительные">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Дополнительные</h2>
+      <div class="badges">
+        <label for="c-error-0--err" class="badge err as-toggle">API error</label>
+        <label for="c-error-0--info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-0--stories" class="badge ok as-toggle">4 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Actions.stories.jsx">действия-дополнительные · ./stories/Actions.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-0--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-0--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-0--stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Actions.stories.jsx: (3:0)
+&gt; 3 | export default { title: &quot;Действия/Дополнительные&quot; };
+    | ^
+
+./stories/Actions.stories.jsx:
+import React from &quot;react&quot;;
+import * as K from &quot;../src/kit&quot;;
+export default { title: &quot;Действия/Дополнительные&quot; };
+export const LinkButton = {
+  name: &quot;Ссылка&quot;,
+  args: { children: &quot;Подробнее&quot;, icon: &quot;right&quot; },
+  render: (a) =&gt; &lt;K.LinkButton {...a} /&gt;,
+};
+export const IconButton = {
+  name: &quot;Кнопка с иконкой&quot;,
+  args: { label: &quot;В избранное&quot;, icon: &quot;heart&quot;, active: true, disabled: false },
+  render: (a) =&gt; &lt;K.IconButton {...a} /&gt;,
+};
+export const OverlayButton = {
+  name: &quot;Поверх фотографии&quot;,
+  args: { icon: &quot;camera&quot;, count: 5 },
+  render: (a) =&gt; &lt;K.OverlayButton {...a} /&gt;,
+};
+export const CartBadge = {
+  name: &quot;Счётчик корзины&quot;,
+  args: { count: 2 },
+  render: (a) =&gt; (
+    &lt;div className=&quot;actions&quot;&gt;
+      &lt;span className=&quot;ico cart&quot;&gt;
+        &lt;K.Icon name=&quot;cart&quot; /&gt;
+        &lt;K.CartBadge {...a} /&gt;
+      &lt;/span&gt;
+    &lt;/div&gt;
+  ),
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { CartBadge, Icon, IconButton, LinkButton, OverlayButton } from 'ghazali-prototype';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Ссылка</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const LinkButton = (a) =&gt; &lt;K.LinkButton {...a} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Кнопка с иконкой</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const IconButton = (a) =&gt; &lt;K.IconButton {...a} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Поверх фотографии</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const OverlayButton = (a) =&gt; &lt;K.OverlayButton {...a} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Счётчик корзины</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CartBadge = (a) =&gt; (
+  &lt;div className=&quot;actions&quot;&gt;
+    &lt;span className=&quot;ico cart&quot;&gt;
+      &lt;K.Icon name=&quot;cart&quot; /&gt;
+      &lt;K.CartBadge {...a} /&gt;
+    &lt;/span&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Магазин">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Магазин</h2>
+      <div class="badges">
+        <label for="c-error-1--err" class="badge err as-toggle">API error</label>
+        <label for="c-error-1--info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-1--stories" class="badge ok as-toggle">6 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Navigation.stories.jsx">навигация-магазин · ./stories/Navigation.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-1--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-1--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-1--stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Navigation.stories.jsx: (3:0)
+&gt; 3 | export default { title: &quot;Навигация/Магазин&quot; };
+    | ^
+
+./stories/Navigation.stories.jsx:
+import React, { useState } from &quot;react&quot;;
+import * as K from &quot;../src/kit&quot;;
+export default { title: &quot;Навигация/Магазин&quot; };
+export const NavLink = {
+  name: &quot;Меню&quot;,
+  args: { hasMenu: true, children: &quot;Каталог&quot; },
+  render: (a) =&gt; &lt;K.NavLink href=&quot;#catalog&quot; {...a} /&gt;,
+};
+export const CitySelector = {
+  name: &quot;Город&quot;,
+  args: { children: &quot;Москва&quot; },
+  render: (a) =&gt; &lt;K.CitySelector {...a} /&gt;,
+};
+export const Breadcrumbs = {
+  name: &quot;Хлебные крошки&quot;,
+  render: () =&gt; (
+    &lt;K.Breadcrumbs
+      items={[
+        { href: &quot;#&quot;, title: &quot;Главная&quot; },
+        { href: &quot;#catalog&quot;, title: &quot;Каталог&quot; },
+        { title: &quot;Волна&quot; },
+      ]}
+    /&gt;
+  ),
+};
+export const FooterLink = {
+  name: &quot;Ссылка подвала&quot;,
+  render: () =&gt; &lt;K.FooterLink href=&quot;#contacts&quot;&gt;Контакты&lt;/K.FooterLink&gt;,
+};
+export const Tabs = {
+  name: &quot;Вкладки&quot;,
+  render: function TabsDemo() {
+    let [value, set] = useState(0);
+    return (
+      &lt;K.Tabs
+        items={[&quot;Описание&quot;, &quot;Доставка&quot;, &quot;Оплата&quot;, &quot;Возврат&quot;]}
+        value={value}
+        onChange={set}
+      /&gt;
+    );
+  },
+};
+export const Pagination = {
+  name: &quot;Страницы&quot;,
+  render: function Pages() {
+    let [page, set] = useState(1);
+    return &lt;K.Pagination pageCount={12} page={page} onChange={set} /&gt;;
+  },
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Breadcrumbs, CitySelector, FooterLink, NavLink, Pagination, Tabs } from 'ghazali-prototype';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Меню</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const NavLink = (a) =&gt; &lt;K.NavLink href=&quot;#catalog&quot; {...a} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Город</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CitySelector = (a) =&gt; &lt;K.CitySelector {...a} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Хлебные крошки</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Breadcrumbs = () =&gt; (
+  &lt;K.Breadcrumbs
+    items={[
+      { href: &quot;#&quot;, title: &quot;Главная&quot; },
+      { href: &quot;#catalog&quot;, title: &quot;Каталог&quot; },
+      { title: &quot;Волна&quot; },
+    ]}
+  /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Ссылка подвала</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FooterLink = () =&gt; &lt;K.FooterLink href=&quot;#contacts&quot;&gt;Контакты&lt;/K.FooterLink&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Вкладки</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Tabs = function TabsDemo() {
+  let [value, set] = useState(0);
+  return (
+    &lt;K.Tabs
+      items={[&quot;Описание&quot;, &quot;Доставка&quot;, &quot;Оплата&quot;, &quot;Возврат&quot;]}
+      value={value}
+      onChange={set}
+    /&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Страницы</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Pagination = function Pages() {
+  let [page, set] = useState(1);
+  return &lt;K.Pagination pageCount={12} page={page} onChange={set} /&gt;;
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Оформление">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Оформление</h2>
+      <div class="badges">
+        <label for="c-error-2--err" class="badge err as-toggle">API error</label>
+        <label for="c-error-2--info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-2--stories" class="badge ok as-toggle">6 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Order.stories.jsx">заказ-оформление · ./stories/Order.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-2--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-2--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-2--stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Order.stories.jsx: (3:0)
+&gt; 3 | export default { title: &quot;Заказ/Оформление&quot; };
+    | ^
+
+./stories/Order.stories.jsx:
+import React, { useState } from &quot;react&quot;;
+import * as K from &quot;../src/kit&quot;;
+export default { title: &quot;Заказ/Оформление&quot; };
+export const QuantityStepper = {
+  name: &quot;Количество&quot;,
+  render: function Quantity() {
+    const [value, set] = useState(1);
+    return &lt;K.QuantityStepper value={value} onChange={set} max={3} index={0} /&gt;;
+  },
+};
+export const OrderTimeline = {
+  name: &quot;Отслеживание&quot;,
+  args: { status: 2 },
+  argTypes: { status: { control: { type: &quot;range&quot;, min: 0, max: 4 } } },
+  render: (a) =&gt; (
+    &lt;K.OrderTimeline
+      {...a}
+      items={[&quot;Принят&quot;, &quot;Собран&quot;, &quot;Передан перевозчику&quot;, &quot;В пути&quot;, &quot;Получен&quot;]}
+    /&gt;
+  ),
+};
+export const OrderStatus = {
+  name: &quot;Статус&quot;,
+  args: { status: &quot;shipped&quot; },
+  argTypes: {
+    status: {
+      options: [&quot;accepted&quot;, &quot;packed&quot;, &quot;shipped&quot;, &quot;delivered&quot;, &quot;delayed&quot;],
+      control: &quot;select&quot;,
+    },
+  },
+  render: (a) =&gt; &lt;K.OrderStatus {...a} /&gt;,
+};
+export const CheckoutSteps = {
+  name: &quot;Шаги&quot;,
+  args: { step: &quot;delivery&quot; },
+  argTypes: { step: { options: [&quot;delivery&quot;, &quot;payment&quot;], control: &quot;radio&quot; } },
+  render: (a) =&gt; &lt;K.CheckoutSteps {...a} /&gt;,
+};
+export const OrderSummary = {
+  name: &quot;Сводка&quot;,
+  parameters: { width: 464 },
+  args: { courier: false },
+  render: ({ courier }) =&gt; (
+    &lt;K.OrderSummary
+      items={[
+        [&quot;1 товар&quot;, &quot;6 890 ₽&quot;],
+        ...(courier
+          ? [
+              [&quot;Курьер СДЭК&quot;, &quot;690 ₽&quot;],
+              [&quot;Подъём на этаж&quot;, &quot;350 ₽&quot;],
+            ]
+          : [[&quot;Пункт выдачи СДЭК&quot;, &quot;450 ₽&quot;]]),
+      ]}
+      total={courier ? &quot;7 930 ₽&quot; : &quot;7 340 ₽&quot;}
+      cta={&lt;K.Button fullWidth&gt;Перейти к оплате&lt;/K.Button&gt;}
+    /&gt;
+  ),
+};
+export const MapPin = {
+  name: &quot;Метка пункта выдачи&quot;,
+  render: function Pin() {
+    const [active, set] = useState(true);
+    return (
+      &lt;div className=&quot;kit-map&quot;&gt;
+        &lt;K.MapPin
+          state={active ? &quot;selected&quot; : &quot;default&quot;}
+          onClick={() =&gt; set(!active)}
+        &gt;
+          450 ₽
+        &lt;/K.MapPin&gt;
+        &lt;a
+          className=&quot;map-credit&quot;
+          href=&quot;https://www.openstreetmap.org/copyright&quot;
+        &gt;
+          © OpenStreetMap contributors
+        &lt;/a&gt;
+      &lt;/div&gt;
+    );
+  },
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import {
+  Button,
+  CheckoutSteps,
+  MapPin,
+  OrderStatus,
+  OrderSummary,
+  OrderTimeline,
+  QuantityStepper,
+} from 'ghazali-prototype';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Количество</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const QuantityStepper = function Quantity() {
+  const [value, set] = useState(1);
+  return &lt;K.QuantityStepper value={value} onChange={set} max={3} index={0} /&gt;;
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Отслеживание</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const OrderTimeline = (a) =&gt; (
+  &lt;K.OrderTimeline
+    {...a}
+    items={[&quot;Принят&quot;, &quot;Собран&quot;, &quot;Передан перевозчику&quot;, &quot;В пути&quot;, &quot;Получен&quot;]}
+  /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Статус</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const OrderStatus = (a) =&gt; &lt;K.OrderStatus {...a} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Шаги</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CheckoutSteps = (a) =&gt; &lt;K.CheckoutSteps {...a} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Сводка</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const OrderSummary = ({ courier }) =&gt; (
+  &lt;K.OrderSummary
+    items={[
+      [&quot;1 товар&quot;, &quot;6 890 ₽&quot;],
+      ...(courier
+        ? [
+            [&quot;Курьер СДЭК&quot;, &quot;690 ₽&quot;],
+            [&quot;Подъём на этаж&quot;, &quot;350 ₽&quot;],
+          ]
+        : [[&quot;Пункт выдачи СДЭК&quot;, &quot;450 ₽&quot;]]),
+    ]}
+    total={courier ? &quot;7 930 ₽&quot; : &quot;7 340 ₽&quot;}
+    cta={&lt;K.Button fullWidth&gt;Перейти к оплате&lt;/K.Button&gt;}
+  /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Метка пункта выдачи</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const MapPin = function Pin() {
+  const [active, set] = useState(true);
+  return (
+    &lt;div className=&quot;kit-map&quot;&gt;
+      &lt;K.MapPin
+        state={active ? &quot;selected&quot; : &quot;default&quot;}
+        onClick={() =&gt; set(!active)}
+      &gt;
+        450 ₽
+      &lt;/K.MapPin&gt;
+      &lt;a
+        className=&quot;map-credit&quot;
+        href=&quot;https://www.openstreetmap.org/copyright&quot;
+      &gt;
+        © OpenStreetMap contributors
+      &lt;/a&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Оценкиифото">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Оценкиифото</h2>
+      <div class="badges">
+        <label for="c-error-3--err" class="badge err as-toggle">API error</label>
+        <label for="c-error-3--info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-3--stories" class="badge ok as-toggle">6 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Reviews.stories.jsx">отзывы-оценки-и-фото · ./stories/Reviews.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-3--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-3--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-3--stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Reviews.stories.jsx: (4:0)
+&gt; 4 | export default { title: &quot;Отзывы/Оценки и фото&quot; };
+    | ^
+
+./stories/Reviews.stories.jsx:
+import React, { useState } from &quot;react&quot;;
+import * as K from &quot;../src/kit&quot;;
+import img from &quot;../images/rug3.webp&quot;;
+export default { title: &quot;Отзывы/Оценки и фото&quot; };
+export const RatingInput = {
+  name: &quot;Поставить оценку&quot;,
+  render: function Rate() {
+    let [value, set] = useState(4);
+    return &lt;K.RatingInput value={value} onChange={set} /&gt;;
+  },
+};
+export const RatingStars = {
+  name: &quot;Рейтинг&quot;,
+  args: { value: 4, count: 23 },
+  render: (a) =&gt; &lt;K.RatingStars {...a} /&gt;,
+};
+export const AddPhotoButton = {
+  name: &quot;Добавить фото&quot;,
+  render: () =&gt; &lt;K.AddPhotoButton /&gt;,
+};
+export const PhotoThumbnail = {
+  name: &quot;Превью фотографии&quot;,
+  render: function Photo() {
+    const [visible, set] = useState(true);
+    return visible ? (
+      &lt;K.PhotoThumbnail src={img} onRemove={() =&gt; set(false)} /&gt;
+    ) : (
+      &lt;K.LinkButton onClick={() =&gt; set(true)}&gt;Вернуть&lt;/K.LinkButton&gt;
+    );
+  },
+};
+export const PhotoUpload = {
+  name: &quot;Загрузка&quot;,
+  args: { maxFiles: 5, maxSizeMb: 10 },
+  render: (a) =&gt; &lt;K.PhotoUpload {...a} /&gt;,
+};
+export const ReviewCard = {
+  name: &quot;Отзыв&quot;,
+  parameters: { width: 410 },
+  args: {
+    author: &quot;Анна, Казань&quot;,
+    text: &quot;Совпал с фото. Через два дня следы от рулона ушли.&quot;,
+    date: &quot;12 октября&quot;,
+    rating: 5,
+  },
+  render: (a) =&gt; (
+    &lt;div className=&quot;reviews grid kit-card&quot;&gt;
+      &lt;K.ReviewCard {...a} photos={[img]} /&gt;
+    &lt;/div&gt;
+  ),
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import {
+  AddPhotoButton,
+  LinkButton,
+  PhotoThumbnail,
+  PhotoUpload,
+  RatingInput,
+  RatingStars,
+  ReviewCard,
+} from 'ghazali-prototype';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Поставить оценку</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const RatingInput = function Rate() {
+  let [value, set] = useState(4);
+  return &lt;K.RatingInput value={value} onChange={set} /&gt;;
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Рейтинг</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const RatingStars = (a) =&gt; &lt;K.RatingStars {...a} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Добавить фото</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const AddPhotoButton = () =&gt; &lt;K.AddPhotoButton /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Превью фотографии</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const PhotoThumbnail = function Photo() {
+  const [visible, set] = useState(true);
+  return visible ? (
+    &lt;K.PhotoThumbnail src={img} onRemove={() =&gt; set(false)} /&gt;
+  ) : (
+    &lt;K.LinkButton onClick={() =&gt; set(true)}&gt;Вернуть&lt;/K.LinkButton&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Загрузка</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const PhotoUpload = (a) =&gt; &lt;K.PhotoUpload {...a} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Отзыв</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ReviewCard = (a) =&gt; (
+  &lt;div className=&quot;reviews grid kit-card&quot;&gt;
+    &lt;K.ReviewCard {...a} photos={[img]} /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Состояния">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Состояния</h2>
+      <div class="badges">
+        <label for="c-error-4--err" class="badge err as-toggle">API error</label>
+        <label for="c-error-4--info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-4--stories" class="badge ok as-toggle">7 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Messages.stories.jsx">сообщения-состояния · ./stories/Messages.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-4--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-4--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-4--stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Messages.stories.jsx: (3:0)
+&gt; 3 | export default { title: &quot;Сообщения/Состояния&quot; };
+    | ^
+
+./stories/Messages.stories.jsx:
+import React, { useState } from &quot;react&quot;;
+import * as K from &quot;../src/kit&quot;;
+export default { title: &quot;Сообщения/Состояния&quot; };
+export const Alert = {
+  name: &quot;Ошибка&quot;,
+  render: () =&gt; &lt;K.Alert&gt;Не удалось рассчитать доставку&lt;/K.Alert&gt;,
+};
+export const Note = {
+  name: &quot;Подсказка&quot;,
+  render: () =&gt; (
+    &lt;K.Note&gt;После выбора пункта покажем точную сумму и срок доставки.&lt;/K.Note&gt;
+  ),
+};
+export const StatusIllustration = {
+  name: &quot;Иконка статуса&quot;,
+  args: { variant: &quot;success&quot; },
+  render: (a) =&gt; &lt;K.StatusIllustration {...a} /&gt;,
+};
+export const StatusMessage = {
+  name: &quot;Пустой экран&quot;,
+  args: {
+    title: &quot;В избранном пока пусто&quot;,
+    description: &quot;Нажмите на сердечко у ковра в каталоге.&quot;,
+    variant: &quot;empty-favorites&quot;,
+  },
+  render: (a) =&gt; (
+    &lt;K.StatusMessage {...a}&gt;
+      &lt;K.Button&gt;Перейти в каталог&lt;/K.Button&gt;
+    &lt;/K.StatusMessage&gt;
+  ),
+};
+export const FaqItem = {
+  name: &quot;Ответ на вопрос&quot;,
+  render: () =&gt; (
+    &lt;K.FaqItem title=&quot;Когда нужно оплатить заказ?&quot;&gt;
+      В течение двух часов после оформления.
+    &lt;/K.FaqItem&gt;
+  ),
+};
+function Dialog({ Component }) {
+  const [open, set] = useState(false);
+  return (
+    &lt;&gt;
+      &lt;K.Button onClick={() =&gt; set(true)}&gt;Открыть&lt;/K.Button&gt;
+      &lt;Component
+        title=&quot;Ваш город — Москва?&quot;
+        open={open}
+        onClose={() =&gt; set(false)}
+      &gt;
+        &lt;p&gt;По городу считаем цену и срок доставки.&lt;/p&gt;
+        &lt;K.Button onClick={() =&gt; set(false)}&gt;Да, верно&lt;/K.Button&gt;
+      &lt;/Component&gt;
+    &lt;/&gt;
+  );
+}
+export const Modal = {
+  name: &quot;Диалог&quot;,
+  render: () =&gt; &lt;Dialog Component={K.Modal} /&gt;,
+};
+export const BottomSheet = {
+  name: &quot;Нижняя панель&quot;,
+  render: () =&gt; &lt;Dialog Component={K.BottomSheet} /&gt;,
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Alert, Button, FaqItem, Note, StatusIllustration, StatusMessage } from 'ghazali-prototype';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Ошибка</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Alert = () =&gt; &lt;K.Alert&gt;Не удалось рассчитать доставку&lt;/K.Alert&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Подсказка</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Note = () =&gt; (
+  &lt;K.Note&gt;После выбора пункта покажем точную сумму и срок доставки.&lt;/K.Note&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Иконка статуса</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const StatusIllustration = (a) =&gt; &lt;K.StatusIllustration {...a} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Пустой экран</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const StatusMessage = (a) =&gt; (
+  &lt;K.StatusMessage {...a}&gt;
+    &lt;K.Button&gt;Перейти в каталог&lt;/K.Button&gt;
+  &lt;/K.StatusMessage&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Ответ на вопрос</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FaqItem = () =&gt; (
+  &lt;K.FaqItem title=&quot;Когда нужно оплатить заказ?&quot;&gt;
+    В течение двух часов после оформления.
+  &lt;/K.FaqItem&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Диалог</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Modal = () =&gt; &lt;Dialog Component={K.Modal} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Нижняя панель</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const BottomSheet = () =&gt; &lt;Dialog Component={K.BottomSheet} /&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Стиль">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Стиль</h2>
+      <div class="badges">
+        <label for="c-error-5--err" class="badge err as-toggle">API error</label>
+        <label for="c-error-5--info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-5--stories" class="badge ok as-toggle">4 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Base.stories.jsx">основы-стиль · ./stories/Base.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-5--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-5--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-5--stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Base.stories.jsx: (3:0)
+&gt; 3 | export default { title: &quot;Основы/Стиль&quot; };
+    | ^
+
+./stories/Base.stories.jsx:
+import React from &quot;react&quot;;
+import * as K from &quot;../src/kit&quot;;
+export default { title: &quot;Основы/Стиль&quot; };
+export const Logo = { name: &quot;Логотип&quot;, render: () =&gt; &lt;K.Logo /&gt; };
+export const Icon = {
+  name: &quot;Иконки&quot;,
+  args: { size: 24 },
+  render: ({ size }) =&gt; (
+    &lt;div className=&quot;kit-row&quot;&gt;
+      {[
+        &quot;heart&quot;,
+        &quot;cart&quot;,
+        &quot;search&quot;,
+        &quot;check&quot;,
+        &quot;map-pin&quot;,
+        &quot;filter&quot;,
+        &quot;star&quot;,
+        &quot;truck&quot;,
+        &quot;phone&quot;,
+        &quot;copy&quot;,
+        &quot;upload&quot;,
+        &quot;close&quot;,
+        &quot;chevron-down&quot;,
+        &quot;arrow-right&quot;,
+        &quot;menu&quot;,
+        &quot;shield&quot;,
+        &quot;camera&quot;,
+        &quot;plus&quot;,
+        &quot;minus&quot;,
+        &quot;chat&quot;,
+        &quot;share&quot;,
+        &quot;trash&quot;,
+        &quot;mail&quot;,
+        &quot;package&quot;,
+        &quot;clock&quot;,
+      ].map((n) =&gt; (
+        &lt;span title={n} key={n}&gt;
+          &lt;K.Icon size={size} name={n} /&gt;
+        &lt;/span&gt;
+      ))}
+    &lt;/div&gt;
+  ),
+};
+export const Colors = {
+  name: &quot;Цвета полей&quot;,
+  render: () =&gt; (
+    &lt;div className=&quot;kit-stack&quot;&gt;
+      {[
+        &quot;textarea-surface&quot;,
+        &quot;textarea-hover&quot;,
+        &quot;textarea-focus&quot;,
+        &quot;textarea-ring&quot;,
+        &quot;fg-primary&quot;,
+        &quot;fg-secondary&quot;,
+        &quot;bg-danger-subtle&quot;,
+        &quot;br-danger&quot;,
+      ].map((token) =&gt; (
+        &lt;div className=&quot;kit-swatch&quot; key={token}&gt;
+          &lt;i
+            style={{
+              background: &quot;var(--&quot; + token + &quot;)&quot;,
+              boxShadow: &quot;inset 0 0 0 1px var(--br-default)&quot;,
+            }}
+          /&gt;
+          &lt;code&gt;{token}&lt;/code&gt;
+        &lt;/div&gt;
+      ))}
+    &lt;/div&gt;
+  ),
+};
+export const Type = {
+  name: &quot;Типографика&quot;,
+  render: () =&gt; (
+    &lt;div className=&quot;kit-stack&quot;&gt;
+      {[
+        [&quot;Основной текст&quot;, &quot;400 16px/22px Inter&quot;],
+        [&quot;Подпись&quot;, &quot;500 14px/20px Inter&quot;],
+        [&quot;Подсказка&quot;, &quot;400 14px/20px Inter&quot;],
+        [&quot;Кнопка L и M&quot;, &quot;var(--font-button)&quot;],
+        [&quot;Кнопка S&quot;, &quot;var(--font-button-sm)&quot;],
+      ].map(([label, font]) =&gt; (
+        &lt;div key={label} style={{ font }}&gt;
+          {label} · {font}
+        &lt;/div&gt;
+      ))}
+    &lt;/div&gt;
+  ),
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Icon, Logo } from 'ghazali-prototype';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Логотип</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Logo = () =&gt; &lt;K.Logo /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Иконки</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Icon = ({ size }) =&gt; (
+  &lt;div className=&quot;kit-row&quot;&gt;
+    {[
+      &quot;heart&quot;,
+      &quot;cart&quot;,
+      &quot;search&quot;,
+      &quot;check&quot;,
+      &quot;map-pin&quot;,
+      &quot;filter&quot;,
+      &quot;star&quot;,
+      &quot;truck&quot;,
+      &quot;phone&quot;,
+      &quot;copy&quot;,
+      &quot;upload&quot;,
+      &quot;close&quot;,
+      &quot;chevron-down&quot;,
+      &quot;arrow-right&quot;,
+      &quot;menu&quot;,
+      &quot;shield&quot;,
+      &quot;camera&quot;,
+      &quot;plus&quot;,
+      &quot;minus&quot;,
+      &quot;chat&quot;,
+      &quot;share&quot;,
+      &quot;trash&quot;,
+      &quot;mail&quot;,
+      &quot;package&quot;,
+      &quot;clock&quot;,
+    ].map((n) =&gt; (
+      &lt;span title={n} key={n}&gt;
+        &lt;K.Icon size={size} name={n} /&gt;
+      &lt;/span&gt;
+    ))}
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Цвета полей</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Colors = () =&gt; (
+  &lt;div className=&quot;kit-stack&quot;&gt;
+    {[
+      &quot;textarea-surface&quot;,
+      &quot;textarea-hover&quot;,
+      &quot;textarea-focus&quot;,
+      &quot;textarea-ring&quot;,
+      &quot;fg-primary&quot;,
+      &quot;fg-secondary&quot;,
+      &quot;bg-danger-subtle&quot;,
+      &quot;br-danger&quot;,
+    ].map((token) =&gt; (
+      &lt;div className=&quot;kit-swatch&quot; key={token}&gt;
+        &lt;i
+          style={{
+            background: &quot;var(--&quot; + token + &quot;)&quot;,
+            boxShadow: &quot;inset 0 0 0 1px var(--br-default)&quot;,
+          }}
+        /&gt;
+        &lt;code&gt;{token}&lt;/code&gt;
+      &lt;/div&gt;
+    ))}
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Типографика</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Type = () =&gt; (
+  &lt;div className=&quot;kit-stack&quot;&gt;
+    {[
+      [&quot;Основной текст&quot;, &quot;400 16px/22px Inter&quot;],
+      [&quot;Подпись&quot;, &quot;500 14px/20px Inter&quot;],
+      [&quot;Подсказка&quot;, &quot;400 14px/20px Inter&quot;],
+      [&quot;Кнопка L и M&quot;, &quot;var(--font-button)&quot;],
+      [&quot;Кнопка S&quot;, &quot;var(--font-button-sm)&quot;],
+    ].map(([label, font]) =&gt; (
+      &lt;div key={label} style={{ font }}&gt;
+        {label} · {font}
+      &lt;/div&gt;
+    ))}
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  has-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Товары">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Товары</h2>
+      <div class="badges">
+        <label for="c-error-6--err" class="badge err as-toggle">API error</label>
+        <label for="c-error-6--info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-6--stories" class="badge err as-toggle">1/7 story errors</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Catalog.stories.jsx">каталог-товары · ./stories/Catalog.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-6--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-6--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-6--stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Catalog.stories.jsx: (5:0)
+&gt; 5 | export default { title: &quot;Каталог/Товары&quot; };
+    | ^
+
+./stories/Catalog.stories.jsx:
+import React, { useState } from &quot;react&quot;;
+import * as K from &quot;../src/kit&quot;;
+import image from &quot;../images/rug3.webp&quot;;
+
+export default { title: &quot;Каталог/Товары&quot; };
+const sizes = [&quot;130×200&quot;, &quot;160×230&quot;, &quot;200×300&quot;];
+const product = {
+  id: 3,
+  image,
+  price: &quot;6 890 ₽&quot;,
+  title: &quot;Волна&quot;,
+  href: &quot;#product&quot;,
+  sizeIndex: 1,
+  sizes,
+};
+function Card({ saved, width }) {
+  const [fav, set] = useState(saved);
+  const [added, add] = useState(false);
+  return (
+    &lt;div
+      className={saved ? &quot;fav-grid&quot; : &quot;catalog&quot;}
+      style={{ display: &quot;block&quot; }}
+    &gt;
+      &lt;div
+        className=&quot;grid kit-card&quot;
+        style={{ width, maxWidth: &quot;100%&quot; }}
+        onClick={(e) =&gt; {
+          if (e.target.closest(&#39;[data-a^=&quot;toCart&quot;]&#39;)) add(true);
+        }}
+      &gt;
+        &lt;K.ProductCard
+          product={{ ...product, sizes: saved ? sizes.slice(0, 1) : sizes }}
+          favorite={fav}
+          canAdd={saved}
+          onFavorite={() =&gt; set(!fav)}
+        /&gt;
+        {added &amp;&amp; &lt;p role=&quot;status&quot;&gt;Волна · 130×200 · 1 шт.&lt;/p&gt;}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+export const ProductCard = {
+  name: &quot;Карточка товара&quot;,
+  args: { width: 225, saved: false },
+  render: (a) =&gt; &lt;Card key={String(a.saved)} {...a} /&gt;,
+};
+export const Saved = {
+  name: &quot;Избранное&quot;,
+  args: { width: 308, saved: true },
+  render: ProductCard.render,
+};
+export const SizeTags = {
+  name: &quot;Размеры в одну строку&quot;,
+  args: { width: 193, count: 4 },
+  argTypes: {
+    count: { control: { type: &quot;range&quot;, min: 1, max: 24 } },
+    width: { control: { type: &quot;range&quot;, min: 112, max: 450 } },
+  },
+  render: ({ width, count }) =&gt; (
+    &lt;div style={{ width, maxWidth: &quot;100%&quot; }}&gt;
+      &lt;K.SizeTags
+        values={Array.from(
+          { length: count },
+          (_, i) =&gt; sizes[i] || 130 + i + &quot;×200&quot;,
+        )}
+      /&gt;
+    &lt;/div&gt;
+  ),
+};
+export const SizeSelect = {
+  name: &quot;Выбор размера&quot;,
+  render: function Sizes() {
+    const [index, set] = useState(1);
+    return (
+      &lt;div
+        className=&quot;two dimensions&quot;
+        onClick={(e) =&gt; {
+          let b = e.target.closest(&#39;[data-a^=&quot;pickSize&quot;]&#39;);
+          if (b) {
+            set(Number(b.dataset.a.split(&quot;:&quot;)[1]));
+            b.closest(&quot;[popover]&quot;).hidePopover();
+          }
+        }}
+        onChange={(e) =&gt; set(+e.target.value)}
+      &gt;
+        &lt;K.SizeSelect
+          key={index}
+          sizes={[&quot;80×150&quot;, ...sizes, &quot;200×400&quot;]}
+          prices={[&quot;&quot;, &quot;6 890 ₽&quot;, &quot;9 490 ₽&quot;, &quot;12 990 ₽&quot;, &quot;&quot;]}
+          index={index}
+          wave
+        /&gt;
+      &lt;/div&gt;
+    );
+  },
+};
+export const Thumbnail = {
+  name: &quot;Миниатюра&quot;,
+  args: { selected: true },
+  render: (a) =&gt; (
+    &lt;div className=&quot;thumbs&quot;&gt;
+      &lt;K.Thumbnail src={image} alt=&quot;Волна&quot; {...a} /&gt;
+    &lt;/div&gt;
+  ),
+};
+export const Tag = {
+  name: &quot;Метка&quot;,
+  args: { children: &quot;В наличии&quot;, tone: &quot;neutral&quot; },
+  render: (a) =&gt; &lt;K.Tag {...a} /&gt;,
+};
+export const SpecsList = {
+  name: &quot;Характеристики&quot;,
+  render: () =&gt; (
+    &lt;K.SpecsList
+      rows={[
+        [&quot;Размер&quot;, &quot;130 × 200 см&quot;],
+        [&quot;Форма&quot;, &quot;Прямоугольный&quot;],
+      ]}
+    /&gt;
+  ),
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">Избранное</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected render to be an arrow function or function expression
+stories/Catalog.stories.jsx: (50:10)
+&gt; 50 |   render: ProductCard.render,
+     |           ^</code></pre>
+            </div>
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { ProductCard, SizeSelect, SizeTags, SpecsList, Tag, Thumbnail } from 'ghazali-prototype';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Карточка товара</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ProductCard = (a) =&gt; &lt;Card key={String(a.saved)} {...a} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Размеры в одну строку</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SizeTags = ({ width, count }) =&gt; (
+  &lt;div style={{ width, maxWidth: &quot;100%&quot; }}&gt;
+    &lt;K.SizeTags
+      values={Array.from(
+        { length: count },
+        (_, i) =&gt; sizes[i] || 130 + i + &quot;×200&quot;,
+      )}
+    /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Выбор размера</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SizeSelect = function Sizes() {
+  const [index, set] = useState(1);
+  return (
+    &lt;div
+      className=&quot;two dimensions&quot;
+      onClick={(e) =&gt; {
+        let b = e.target.closest(&#39;[data-a^=&quot;pickSize&quot;]&#39;);
+        if (b) {
+          set(Number(b.dataset.a.split(&quot;:&quot;)[1]));
+          b.closest(&quot;[popover]&quot;).hidePopover();
+        }
+      }}
+      onChange={(e) =&gt; set(+e.target.value)}
+    &gt;
+      &lt;K.SizeSelect
+        key={index}
+        sizes={[&quot;80×150&quot;, ...sizes, &quot;200×400&quot;]}
+        prices={[&quot;&quot;, &quot;6 890 ₽&quot;, &quot;9 490 ₽&quot;, &quot;12 990 ₽&quot;, &quot;&quot;]}
+        index={index}
+        wave
+      /&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Миниатюра</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Thumbnail = (a) =&gt; (
+  &lt;div className=&quot;thumbs&quot;&gt;
+    &lt;K.Thumbnail src={image} alt=&quot;Волна&quot; {...a} /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Метка</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Tag = (a) =&gt; &lt;K.Tag {...a} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Характеристики</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SpecsList = () =&gt; (
+  &lt;K.SpecsList
+    rows={[
+      [&quot;Размер&quot;, &quot;130 × 200 см&quot;],
+      [&quot;Форма&quot;, &quot;Прямоугольный&quot;],
+    ]}
+  /&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Фильтрыиварианты">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Фильтрыиварианты</h2>
+      <div class="badges">
+        <label for="c-error-7--err" class="badge err as-toggle">API error</label>
+        <label for="c-error-7--info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-7--stories" class="badge ok as-toggle">4 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Choice.stories.jsx">выбор-фильтры-и-варианты · ./stories/Choice.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-7--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-7--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-7--stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Choice.stories.jsx: (3:0)
+&gt; 3 | export default { title: &quot;Выбор/Фильтры и варианты&quot; };
+    | ^
+
+./stories/Choice.stories.jsx:
+import React, { useState } from &quot;react&quot;;
+import * as K from &quot;../src/kit&quot;;
+export default { title: &quot;Выбор/Фильтры и варианты&quot; };
+export const Checkbox = {
+  name: &quot;Чекбокс&quot;,
+  args: { label: &quot;Гостиная&quot;, count: 180, disabled: false },
+  render: (a) =&gt; (
+    &lt;div id=&quot;filter-draft&quot;&gt;
+      &lt;div className=&quot;facet&quot;&gt;
+        &lt;K.Checkbox {...a} /&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  ),
+};
+export const Radio = {
+  name: &quot;Радиокнопка&quot;,
+  render: () =&gt; (
+    &lt;div className=&quot;kit-stack&quot;&gt;
+      &lt;K.Radio name=&quot;method&quot; defaultChecked label=&quot;Пункт выдачи&quot; /&gt;
+      &lt;K.Radio name=&quot;method&quot; label=&quot;Курьер до двери&quot; /&gt;
+    &lt;/div&gt;
+  ),
+};
+export const OptionCard = {
+  name: &quot;Способ доставки&quot;,
+  render: function Delivery() {
+    const [value, set] = useState(0);
+    return (
+      &lt;div className=&quot;kit-stack&quot;&gt;
+        {[&quot;Пункт выдачи&quot;, &quot;Курьер до двери&quot;, &quot;Недоступно&quot;].map((name, i) =&gt; (
+          &lt;K.OptionCard
+            key={name}
+            state={i === 2 ? &quot;disabled&quot; : value === i ? &quot;selected&quot; : &quot;default&quot;}
+            onClick={() =&gt; set(i)}
+          &gt;
+            {name}
+          &lt;/K.OptionCard&gt;
+        ))}
+      &lt;/div&gt;
+    );
+  },
+};
+export const Chip = {
+  name: &quot;Быстрые и применённые фильтры&quot;,
+  render: function Filters() {
+    const [active, set] = useState([&quot;160×230&quot;]);
+    return (
+      &lt;div id=&quot;filters&quot;&gt;
+        &lt;div className=&quot;quick-prices&quot;&gt;
+          {[&quot;130×200&quot;, &quot;160×230&quot;, &quot;200×300&quot;].map((v) =&gt; (
+            &lt;K.Chip
+              key={v}
+              selected={active.includes(v)}
+              onClick={() =&gt;
+                set(
+                  active.includes(v)
+                    ? active.filter((a) =&gt; a !== v)
+                    : [...active, v],
+                )
+              }
+            &gt;
+              {v}
+            &lt;/K.Chip&gt;
+          ))}
+        &lt;/div&gt;
+        &lt;div className=&quot;kit-row&quot;&gt;
+          {active.map((v) =&gt; (
+            &lt;K.Chip
+              key={v}
+              variant=&quot;applied&quot;
+              onRemove={() =&gt; set(active.filter((a) =&gt; a !== v))}
+            &gt;
+              {v}
+            &lt;/K.Chip&gt;
+          ))}
+        &lt;/div&gt;
+      &lt;/div&gt;
+    );
+  },
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Checkbox, Chip, OptionCard, Radio } from 'ghazali-prototype';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Чекбокс</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Checkbox = (a) =&gt; (
+  &lt;div id=&quot;filter-draft&quot;&gt;
+    &lt;div className=&quot;facet&quot;&gt;
+      &lt;K.Checkbox {...a} /&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Радиокнопка</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Radio = () =&gt; (
+  &lt;div className=&quot;kit-stack&quot;&gt;
+    &lt;K.Radio name=&quot;method&quot; defaultChecked label=&quot;Пункт выдачи&quot; /&gt;
+    &lt;K.Radio name=&quot;method&quot; label=&quot;Курьер до двери&quot; /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Способ доставки</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const OptionCard = function Delivery() {
+  const [value, set] = useState(0);
+  return (
+    &lt;div className=&quot;kit-stack&quot;&gt;
+      {[&quot;Пункт выдачи&quot;, &quot;Курьер до двери&quot;, &quot;Недоступно&quot;].map((name, i) =&gt; (
+        &lt;K.OptionCard
+          key={name}
+          state={i === 2 ? &quot;disabled&quot; : value === i ? &quot;selected&quot; : &quot;default&quot;}
+          onClick={() =&gt; set(i)}
+        &gt;
+          {name}
+        &lt;/K.OptionCard&gt;
+      ))}
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Быстрые и применённые фильтры</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Chip = function Filters() {
+  const [active, set] = useState([&quot;160×230&quot;]);
+  return (
+    &lt;div id=&quot;filters&quot;&gt;
+      &lt;div className=&quot;quick-prices&quot;&gt;
+        {[&quot;130×200&quot;, &quot;160×230&quot;, &quot;200×300&quot;].map((v) =&gt; (
+          &lt;K.Chip
+            key={v}
+            selected={active.includes(v)}
+            onClick={() =&gt;
+              set(
+                active.includes(v)
+                  ? active.filter((a) =&gt; a !== v)
+                  : [...active, v],
+              )
+            }
+          &gt;
+            {v}
+          &lt;/K.Chip&gt;
+        ))}
+      &lt;/div&gt;
+      &lt;div className=&quot;kit-row&quot;&gt;
+        {active.map((v) =&gt; (
+          &lt;K.Chip
+            key={v}
+            variant=&quot;applied&quot;
+            onRemove={() =&gt; set(active.filter((a) =&gt; a !== v))}
+          &gt;
+            {v}
+          &lt;/K.Chip&gt;
+        ))}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Элементыформы">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Элементыформы</h2>
+      <div class="badges">
+        <label for="c-error-8--err" class="badge err as-toggle">API error</label>
+        <label for="c-error-8--info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-8--stories" class="badge ok as-toggle">5 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/01-Fields.stories.jsx">поля-элементы-формы · ./stories/01-Fields.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-8--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-8--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-8--stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/01-Fields.stories.jsx: (3:0)
+&gt; 3 | export default { title: &quot;Поля/Элементы формы&quot; };
+    | ^
+
+./stories/01-Fields.stories.jsx:
+import React, { useState } from &quot;react&quot;;
+import * as K from &quot;../src/kit&quot;;
+export default { title: &quot;Поля/Элементы формы&quot; };
+export const TextField = {
+  name: &quot;Однострочное поле&quot;,
+  component: K.TextField,
+  args: {
+    label: &quot;Имя&quot;,
+    placeholder: &quot;Анна&quot;,
+    disabled: false,
+    hint: &quot;&quot;,
+    error: &quot;&quot;,
+  },
+  render: (a) =&gt; &lt;K.TextField {...a} /&gt;,
+};
+export const Select = {
+  name: &quot;Выпадающий список&quot;,
+  args: { disabled: false },
+  render: (a) =&gt; (
+    &lt;K.Select {...a} label=&quot;Тема&quot; options={[&quot;Доставка&quot;, &quot;Оплата&quot;, &quot;Другое&quot;]} /&gt;
+  ),
+};
+export const SelectOption = {
+  name: &quot;Вариант&quot;,
+  args: { selected: true, children: &quot;Доставка&quot; },
+  render: (a) =&gt; (
+    &lt;div className=&quot;ui-options&quot;&gt;
+      &lt;K.SelectOption {...a} /&gt;
+    &lt;/div&gt;
+  ),
+};
+export const SelectMenu = {
+  name: &quot;Меню&quot;,
+  render: function Menu() {
+    const [value, set] = useState(0);
+    return (
+      &lt;K.SelectMenu
+        options={[&quot;Сначала новые&quot;, &quot;Сначала дешевле&quot;, &quot;Сначала дороже&quot;]}
+        value={value}
+        onChange={set}
+      /&gt;
+    );
+  },
+};
+export const SearchField = {
+  name: &quot;Поиск&quot;,
+  render: function Search() {
+    const [q, set] = useState(&quot;Волна&quot;);
+    return (
+      &lt;K.SearchField
+        value={q}
+        placeholder=&quot;Поиск&quot;
+        onChange={(e) =&gt; set(e.target.value)}
+        onClear={() =&gt; set(&quot;&quot;)}
+      /&gt;
+    );
+  },
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { SearchField, Select, SelectMenu, SelectOption, TextField } from 'ghazali-prototype';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Однострочное поле</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const TextField = (a) =&gt; &lt;K.TextField {...a} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Выпадающий список</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Select = (a) =&gt; (
+  &lt;K.Select {...a} label=&quot;Тема&quot; options={[&quot;Доставка&quot;, &quot;Оплата&quot;, &quot;Другое&quot;]} /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Вариант</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SelectOption = (a) =&gt; (
+  &lt;div className=&quot;ui-options&quot;&gt;
+    &lt;K.SelectOption {...a} /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Меню</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SelectMenu = function Menu() {
+  const [value, set] = useState(0);
+  return (
+    &lt;K.SelectMenu
+      options={[&quot;Сначала новые&quot;, &quot;Сначала дешевле&quot;, &quot;Сначала дороже&quot;]}
+      value={value}
+      onChange={set}
+    /&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Поиск</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SearchField = function Search() {
+  const [q, set] = useState(&quot;Волна&quot;);
+  return (
+    &lt;K.SearchField
+      value={q}
+      placeholder=&quot;Поиск&quot;
+      onChange={(e) =&gt; set(e.target.value)}
+      onClear={() =&gt; set(&quot;&quot;)}
+    /&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article></div>
+        </section>
+      
+        <section class="group">
+          <input id="sb-core-common-0034-typescriptwithoutcompilerapierror--toggle" class="group-tg" type="checkbox" hidden />
+          <label for="sb-core-common-0034-typescriptwithoutcompilerapierror--toggle" class="group-header">
+            <span class="caret">▸</span>
+            <span class="group-title">SB_CORE-COMMON_0034 (TypeScriptWithoutCompilerApiError)</span>
+            <span class="group-count">2</span>
+          </label>
+          <div class="group-cards">
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Button">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Button</h2>
+      <div class="badges">
+        <label for="c-error-0--err" class="badge err as-toggle">API error</label>
+        <label for="c-error-0--info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-0--stories" class="badge ok as-toggle">3 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Buttons.stories.jsx">действия-кнопка · ./stories/Buttons.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-0--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-0--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-0--stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>Storybook found TypeScript 7.0.2 as the `typescript` package. TypeScript 7 does not include the compiler API that Storybook uses to read your component types for Controls and the Docs args table.
+
+If package.json has no `typescript` entry, your package manager installed TypeScript 7 for Storybook&#39;s peer dependency. Add `typescript@^6` to the devDependencies in package.json.
+
+If your project uses TypeScript 7, install TypeScript 7 and TypeScript 6 side by side. In package.json, replace the `typescript` entry in devDependencies with these two entries:
+
+  &quot;@typescript/native&quot;: &quot;npm:typescript@^7.0.2&quot;,
+  &quot;typescript&quot;: &quot;npm:@typescript/typescript6@^6.0.2&quot;
+
+`tsc` stays on TypeScript 7, and the `typescript` package is TypeScript 6. Both entries are necessary.
+
+Then install dependencies and restart Storybook.
+
+More info: https://storybook.js.org/docs/configure/integration/typescript?ref=error#typescript-7
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Button } from 'ghazali-prototype';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Основная</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Action = () =&gt; (
+  &lt;Button
+    size=&quot;md&quot;
+    variant=&quot;primary&quot;
+    state=&quot;default&quot;
+    fullWidth={false}
+    disabled={false}
+  &gt;
+    В корзину
+  &lt;/Button&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Второстепенная</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Secondary = () =&gt; (
+  &lt;Button
+    size=&quot;md&quot;
+    variant=&quot;secondary&quot;
+    state=&quot;default&quot;
+    fullWidth={false}
+    disabled={false}
+  &gt;
+    Продолжить покупки
+  &lt;/Button&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Размеры и состояния</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const All = () =&gt; (
+  &lt;div className=&quot;kit-stack&quot;&gt;
+    {[&quot;lg&quot;, &quot;md&quot;, &quot;sm&quot;].map((size) =&gt; (
+      &lt;section key={size}&gt;
+        &lt;div className=&quot;kit-caption&quot;&gt;
+          {size.toUpperCase()} · Inter SemiBold{&quot; &quot;}
+          {size === &quot;sm&quot; ? &quot;14/20&quot; : &quot;16/22&quot;}
+        &lt;/div&gt;
+        &lt;div className=&quot;kit-row&quot;&gt;
+          {[&quot;primary&quot;, &quot;secondary&quot;].flatMap((variant) =&gt;
+            [&quot;default&quot;, &quot;loading&quot;, &quot;disabled&quot;].map((state) =&gt; (
+              &lt;Button key={variant + state} {...{ variant, size, state }}&gt;
+                В корзину
+              &lt;/Button&gt;
+            )),
+          )}
+        &lt;/div&gt;
+      &lt;/section&gt;
+    ))}
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Textarea">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Textarea</h2>
+      <div class="badges">
+        <label for="c-error-1--err" class="badge err as-toggle">API error</label>
+        <label for="c-error-1--info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-1--stories" class="badge ok as-toggle">7 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/00-Comment.stories.jsx">поля-комментарий · ./stories/00-Comment.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-1--err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-1--info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-1--stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>Storybook found TypeScript 7.0.2 as the `typescript` package. TypeScript 7 does not include the compiler API that Storybook uses to read your component types for Controls and the Docs args table.
+
+If package.json has no `typescript` entry, your package manager installed TypeScript 7 for Storybook&#39;s peer dependency. Add `typescript@^6` to the devDependencies in package.json.
+
+If your project uses TypeScript 7, install TypeScript 7 and TypeScript 6 side by side. In package.json, replace the `typescript` entry in devDependencies with these two entries:
+
+  &quot;@typescript/native&quot;: &quot;npm:typescript@^7.0.2&quot;,
+  &quot;typescript&quot;: &quot;npm:@typescript/typescript6@^6.0.2&quot;
+
+`tsc` stays on TypeScript 7, and the `typescript` package is TypeScript 6. Both entries are necessary.
+
+Then install dependencies and restart Storybook.
+
+More info: https://storybook.js.org/docs/configure/integration/typescript?ref=error#typescript-7
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Textarea } from 'ghazali-prototype';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Комментарий к заказу</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Playground = () =&gt; &lt;Textarea
+  key=&quot;&quot;
+  label=&quot;Комментарий к заказу&quot;
+  hint=&quot;Необязательно. Прочитаем до отправки.&quot;
+  placeholder=&quot;Например: проверьте, что размер 130 × 200&quot;
+  disabled={false}
+  error=&quot;&quot;
+  defaultValue=&quot;&quot;
+/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Ввод</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Focus = () =&gt; &lt;Textarea
+  key=&quot;&quot;
+  label=&quot;Комментарий к заказу&quot;
+  hint=&quot;Необязательно. Прочитаем до отправки.&quot;
+  placeholder=&quot;Например: проверьте, что размер 130 × 200&quot;
+  disabled={false}
+  error=&quot;&quot;
+  defaultValue=&quot;&quot;
+  autoFocus
+/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Заполнено</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Filled = () =&gt; &lt;Textarea
+  key=&quot;Пожалуйста, позвоните за час до доставки.&quot;
+  label=&quot;Комментарий к заказу&quot;
+  hint=&quot;Необязательно. Прочитаем до отправки.&quot;
+  placeholder=&quot;Например: проверьте, что размер 130 × 200&quot;
+  disabled={false}
+  error=&quot;&quot;
+  defaultValue=&quot;Пожалуйста, позвоните за час до доставки.&quot;
+/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Ошибка</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ErrorState = () =&gt; &lt;Textarea
+  key=&quot;Ок&quot;
+  label=&quot;Расскажите о ковре&quot;
+  hint=&quot;Необязательно. Прочитаем до отправки.&quot;
+  placeholder=&quot;Например: проверьте, что размер 130 × 200&quot;
+  disabled={false}
+  error=&quot;Напишите хотя бы 10 символов&quot;
+  defaultValue=&quot;Ок&quot;
+/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Недоступно</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Disabled = () =&gt; &lt;Textarea
+  key=&quot;&quot;
+  label=&quot;Комментарий к заказу&quot;
+  hint=&quot;Необязательно. Прочитаем до отправки.&quot;
+  placeholder=&quot;Например: проверьте, что размер 130 × 200&quot;
+  disabled
+  error=&quot;&quot;
+  defaultValue=&quot;&quot;
+/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Отзыв со счётчиком</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Review = () =&gt; &lt;Textarea
+  key=&quot;&quot;
+  label=&quot;Расскажите о ковре&quot;
+  hint=&quot;До 500 символов&quot;
+  placeholder=&quot;Совпал с фото. Через два дня следы от рулона ушли.&quot;
+  disabled={false}
+  error=&quot;&quot;
+  defaultValue=&quot;&quot;
+  showCount
+  maxLength={500}
+/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Сравнить состояния</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Compare = () =&gt; (
+  &lt;div className=&quot;kit-stack&quot;&gt;
+    &lt;Textarea {...example} /&gt;
+    &lt;Textarea
+      {...example}
+      label=&quot;Комментарий для курьера&quot;
+      defaultValue=&quot;Позвоните за час до доставки&quot;
+      hint=&quot;Необязательно. Передадим курьеру.&quot;
+    /&gt;
+    &lt;Textarea {...ErrorState.args} /&gt;
+    &lt;Textarea {...example} disabled /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article></div>
+        </section>
+      </div>
+    
+    
+  </div>
+</main>
+</body>
+</html>  

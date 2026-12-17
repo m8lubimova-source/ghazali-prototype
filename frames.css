@@ -1518,14 +1518,7 @@ dialog.zoom .zoom-actions button {
   outline-offset: 3px;
 }
 #filters .tick {
-  font-size: 16px;
-  line-height: 22px;
   gap: 12px;
-}
-#filters .tick small {
-  font-size: inherit;
-  color: var(--fg-count);
-  display: inline;
 }
 #filters legend {
   font-size: 14px;

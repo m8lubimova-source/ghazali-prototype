@@ -994,6 +994,16 @@ body #filter-draft .size-filters label { min-width: 76px; padding-inline: 8px; }
 @media (min-width: 721px) { body #filter-draft .size-filters label { min-width: 80px; } }
 #filter-draft .size-filters label:has(:focus-visible) { outline: 2px solid var(--br-focus); }
 #filter-draft .facet legend { margin-bottom: 8px; }
+:is(#filters, #filter-draft) .facet .tick {
+  font: 400 16px/22px Inter, sans-serif;
+  letter-spacing: 0;
+  color: var(--fg-primary);
+}
+:is(#filters, #filter-draft) .facet .tick small {
+  display: inline;
+  font: inherit;
+  color: var(--fg-count);
+}
 #filter-draft .tick {
   display: flex;
   align-items: center;
@@ -1001,9 +1011,7 @@ body #filter-draft .size-filters label { min-width: 76px; padding-inline: 8px; }
   margin: 0;
   padding: 0;
   min-height: 44px;
-  font: 400 16px/22px inter,sans-serif;
 }
-#filter-draft .tick small { display: inline; font: inherit; color: inherit; }
 #filter-draft .filter-actions {
   flex: none;
   gap: 8px;
@@ -1027,5 +1035,5 @@ body #filter-draft .size-filters label { min-width: 76px; padding-inline: 8px; }
 }
 @media (max-width: 360px) {
   #filter-draft .filter-actions button { padding-inline: 8px; }
-  #filter-draft .tick { font-size: 14px; gap: 8px; }
+  #filter-draft .tick { gap: 8px; }
 }

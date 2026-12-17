@@ -6,3 +6,5 @@ Thumbs.db
 node_modules/
 
 !storybook/assets/*.png
+
+!ui-kit/assets/*.png

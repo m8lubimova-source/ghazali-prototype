@@ -394,8 +394,8 @@
 }
 .gl .gl-box textarea {
   padding: 14px 16px;
-  min-height: 110px;
-  height: 110px;
+  min-height: 104px;
+  height: 104px;
   resize: vertical;
 }
 .gl .gl-box input[hidden] {
@@ -507,7 +507,7 @@
     0 0 0 1px var(--line);
   background: white;
   z-index: 5;
-  max-height: 226px;
+  max-height: min(226px, 40dvh);
   overflow: auto;
 }
 .gl .gl-menu button,

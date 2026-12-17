@@ -1,3 +1,4 @@
+import { Sorting, MenuStates } from "./Dropdown";
 import React, { useState } from "react";
 import * as K from "../src/kit";
 import { InputPreview } from "./InputPreview";
@@ -38,23 +39,24 @@ export const Select = inputStory("select", "Выпадающий список");
 export const SelectOption = {
   name: "Вариант",
   args: { selected: true, children: "Доставка" },
-  render: (a) => (
-    <div className="ui-options">
-      <K.SelectOption {...a} />
-    </div>
-  ),
-};
-export const SelectMenu = {
-  name: "Меню",
-  render: function Menu() {
-    const [value, set] = useState(0);
+  render: function Example({ selected, children }) {
+    const [active, set] = useState(selected);
     return (
-      <K.SelectMenu
-        options={["Сначала новые", "Сначала дешевле", "Сначала дороже"]}
-        value={value}
-        onChange={set}
-      />
+      <div role="listbox" className="ui-options">
+        <K.SelectOption selected={active} onClick={() => set(!active)}>
+          {children}
+        </K.SelectOption>
+      </div>
     );
   },
 };
+export const SelectMenu = {
+  name: "Меню",
+  render: () => <Sorting />,
+};
 export const SearchField = inputStory("search", "Поиск");
+
+export const DropdownStates = {
+  name: "Ошибка и недоступное поле",
+  render: () => <MenuStates />,
+};

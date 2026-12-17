@@ -1,9 +1,10 @@
+import { CityWindow, Notice } from "./Examples";
 import React, { useState } from "react";
 import * as K from "../src/kit";
 export default { title: "Сообщения/Состояния" };
 export const Alert = {
   name: "Ошибка",
-  render: () => <K.Alert>Не удалось рассчитать доставку</K.Alert>,
+  render: () => <Notice />,
 };
 export const Note = {
   name: "Подсказка",
@@ -37,27 +38,11 @@ export const FaqItem = {
     </K.FaqItem>
   ),
 };
-function Dialog({ Component }) {
-  const [open, set] = useState(false);
-  return (
-    <>
-      <K.Button onClick={() => set(true)}>Открыть</K.Button>
-      <Component
-        title="Ваш город — Москва?"
-        open={open}
-        onClose={() => set(false)}
-      >
-        <p>По городу считаем цену и срок доставки.</p>
-        <K.Button onClick={() => set(false)}>Да, верно</K.Button>
-      </Component>
-    </>
-  );
-}
 export const Modal = {
   name: "Диалог",
-  render: () => <Dialog Component={K.Modal} />,
+  render: () => <CityWindow />,
 };
 export const BottomSheet = {
   name: "Нижняя панель",
-  render: () => <Dialog Component={K.BottomSheet} />,
+  render: () => <CityWindow sheet />,
 };

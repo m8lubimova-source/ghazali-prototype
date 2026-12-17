@@ -50,11 +50,15 @@ export function Photos() {
     </div>
   );
 }
-export default function CardsLab() {
-  const [view, change] = useState("Каталог"),
-    [width, resize] = useState("Авто"),
+export default function CardsLab({
+  single = false,
+  initialSaved = false,
+  initialWidth = "Авто",
+}) {
+  const [view, change] = useState(initialSaved ? "Избранное" : "Каталог"),
+    [width, resize] = useState(initialWidth),
     [count, setCount] = useState("Как в магазине"),
-    [liked, like] = useState([0]),
+    [liked, like] = useState(initialSaved ? [1] : [0]),
     [detail, show] = useState(null),
     [notice, tell] = useState("");
   const saved = view === "Избранное",
@@ -65,25 +69,27 @@ export default function CardsLab() {
   }
   return (
     <>
-      <div className="gh-controls">
-        <Toggle
-          label="Вариант карточки"
-          values={["Каталог", "Избранное"]}
-          value={view}
-          set={(v) => {
-            change(v);
-            like(v === "Избранное" ? [0, 1, 2, 3] : [0]);
-            resize("Авто");
-            tell("");
-          }}
-        />
-        <Toggle
-          label="Ширина в пикселях"
-          values={["Авто", 168, ...(saved ? [308, 352] : [225, 232])]}
-          value={width}
-          set={resize}
-        />
-      </div>
+      {!single && (
+        <div className="gh-controls">
+          <Toggle
+            label="Вариант карточки"
+            values={["Каталог", "Избранное"]}
+            value={view}
+            set={(v) => {
+              change(v);
+              like(v === "Избранное" ? [0, 1, 2, 3] : [0]);
+              resize("Авто");
+              tell("");
+            }}
+          />
+          <Toggle
+            label="Ширина в пикселях"
+            values={["Авто", 168, ...(saved ? [308, 352] : [225, 232])]}
+            value={width}
+            set={resize}
+          />
+        </div>
+      )}
       <div className="gh-canvas">
         <div
           id={saved ? undefined : "results"}
@@ -102,7 +108,7 @@ export default function CardsLab() {
               "--card": (width === "Авто" ? (saved ? 308 : 225) : width) + "px",
             }}
           >
-            {products.map((p) => {
+            {(single ? [products[1]] : products).map((p) => {
               const item = {
                 ...p,
                 sizes: saved
@@ -149,7 +155,7 @@ export default function CardsLab() {
           {notice}
         </div>
       )}
-      {!saved && (
+      {!single && !saved && (
         <div className="gh-controls">
           <span>Размеры на карточке</span>
           <Toggle

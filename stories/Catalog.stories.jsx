@@ -1,41 +1,21 @@
+import CardsLab from "./CardsLab";
+import "./kit-lab.css";
+import { SizeMenu } from "./Dropdown";
 import React, { useState } from "react";
 import * as K from "../src/kit";
 import image from "../images/rug3.webp";
 
 export default { title: "Каталог/Товары" };
 const sizes = ["130×200", "160×230", "200×300"];
-const product = {
-  id: 3,
-  image,
-  price: "6 890 ₽",
-  title: "Волна",
-  href: "#product",
-  sizeIndex: 1,
-  sizes,
-};
 function Card({ saved, width }) {
-  const [fav, set] = useState(saved);
-  const [added, add] = useState(false);
   return (
-    <div
-      className={saved ? "fav-grid" : "catalog"}
-      style={{ display: "block" }}
-    >
-      <div
-        className="grid kit-card"
-        style={{ width, maxWidth: "100%" }}
-        onClick={(e) => {
-          if (e.target.closest('[data-a^="toCart"]')) add(true);
-        }}
-      >
-        <K.ProductCard
-          product={{ ...product, sizes: saved ? sizes.slice(0, 1) : sizes }}
-          favorite={fav}
-          canAdd={saved}
-          onFavorite={() => set(!fav)}
-        />
-        {added && <p role="status">Волна · 130×200 · 1 шт.</p>}
-      </div>
+    <div className="gh-kit">
+      <CardsLab
+        key={String(saved) + width}
+        single
+        initialSaved={saved}
+        initialWidth={width}
+      />
     </div>
   );
 }
@@ -69,30 +49,7 @@ export const SizeTags = {
 };
 export const SizeSelect = {
   name: "Выбор размера",
-  render: function Sizes() {
-    const [index, set] = useState(1);
-    return (
-      <div
-        className="two dimensions"
-        onClick={(e) => {
-          let b = e.target.closest('[data-a^="pickSize"]');
-          if (b) {
-            set(Number(b.dataset.a.split(":")[1]));
-            b.closest("[popover]").hidePopover();
-          }
-        }}
-        onChange={(e) => set(+e.target.value)}
-      >
-        <K.SizeSelect
-          key={index}
-          sizes={["80×150", ...sizes, "200×400"]}
-          prices={["", "6 890 ₽", "9 490 ₽", "12 990 ₽", ""]}
-          index={index}
-          wave
-        />
-      </div>
-    );
-  },
+  render: () => <SizeMenu />,
 };
 export const Thumbnail = {
   name: "Миниатюра",

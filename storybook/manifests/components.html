@@ -620,7 +620,7 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">13/13 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">13/13 infos</a><a class="filter-pill err" data-k="story-errors" href="#filter-story-errors">4/62 story errors</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">13/13 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">13/13 infos</a><a class="filter-pill err" data-k="story-errors" href="#filter-story-errors">4/63 story errors</a></div>
   </div>
 </header>
 <main>
@@ -847,14 +847,7 @@ export const OverlayButton = {
 export const CartBadge = {
   name: &quot;Счётчик корзины&quot;,
   args: { count: 2 },
-  render: (a) =&gt; (
-    &lt;div className=&quot;actions&quot;&gt;
-      &lt;span className=&quot;ico cart&quot;&gt;
-        &lt;K.Icon name=&quot;cart&quot; /&gt;
-        &lt;K.CartBadge {...a} /&gt;
-      &lt;/span&gt;
-    &lt;/div&gt;
-  ),
+  render: (a) =&gt; &lt;K.IconButton label=&quot;Корзина&quot; icon=&quot;cart&quot; {...a} /&gt;,
 };
 </code></pre></div>
     </div>
@@ -877,7 +870,7 @@ export const CartBadge = {
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { CartBadge, Icon, IconButton, LinkButton, OverlayButton } from 'ghazali-prototype';</code></pre>
+                <pre><code>import { IconButton, LinkButton, OverlayButton } from 'ghazali-prototype';</code></pre>
               </div>
           
           
@@ -918,14 +911,7 @@ export const CartBadge = {
               </div>
               
               
-              <pre><code>const CartBadge = (a) =&gt; (
-  &lt;div className=&quot;actions&quot;&gt;
-    &lt;span className=&quot;ico cart&quot;&gt;
-      &lt;K.Icon name=&quot;cart&quot; /&gt;
-      &lt;K.CartBadge {...a} /&gt;
-    &lt;/span&gt;
-  &lt;/div&gt;
-);</code></pre>
+              <pre><code>const CartBadge = (a) =&gt; &lt;K.IconButton label=&quot;Корзина&quot; icon=&quot;cart&quot; {...a} /&gt;;</code></pre>
               
             </div>
         </div>
@@ -1072,23 +1058,23 @@ export const Gallery = { name: &quot;Вся библиотека&quot;, render: 
     <div class="note err">
       <div class="note-title">API error</div>
       <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
-stories/Navigation.stories.jsx: (3:0)
-&gt; 3 | export default { title: &quot;Навигация/Магазин&quot; };
+stories/Navigation.stories.jsx: (4:0)
+&gt; 4 | export default { title: &quot;Навигация/Магазин&quot; };
     | ^
 
 ./stories/Navigation.stories.jsx:
+import { CityWindow, Pager, NavMenu } from &quot;./Examples&quot;;
 import React, { useState } from &quot;react&quot;;
 import * as K from &quot;../src/kit&quot;;
 export default { title: &quot;Навигация/Магазин&quot; };
 export const NavLink = {
   name: &quot;Меню&quot;,
-  args: { hasMenu: true, children: &quot;Каталог&quot; },
-  render: (a) =&gt; &lt;K.NavLink href=&quot;#catalog&quot; {...a} /&gt;,
+  render: () =&gt; &lt;NavMenu /&gt;,
 };
 export const CitySelector = {
   name: &quot;Город&quot;,
-  args: { children: &quot;Москва&quot; },
-  render: (a) =&gt; &lt;K.CitySelector {...a} /&gt;,
+
+  render: () =&gt; &lt;CityWindow trigger /&gt;,
 };
 export const Breadcrumbs = {
   name: &quot;Хлебные крошки&quot;,
@@ -1104,27 +1090,43 @@ export const Breadcrumbs = {
 };
 export const FooterLink = {
   name: &quot;Ссылка подвала&quot;,
-  render: () =&gt; &lt;K.FooterLink href=&quot;#contacts&quot;&gt;Контакты&lt;/K.FooterLink&gt;,
+  render: () =&gt; (
+    &lt;K.FooterLink
+      className=&quot;g-footer&quot;
+      href=&quot;./iframe.html?id=kit--gallery&amp;viewMode=story#checkout&quot;
+    &gt;
+      Доставка и оплата
+    &lt;/K.FooterLink&gt;
+  ),
 };
 export const Tabs = {
   name: &quot;Вкладки&quot;,
   render: function TabsDemo() {
     let [value, set] = useState(0);
     return (
-      &lt;K.Tabs
-        items={[&quot;Описание&quot;, &quot;Доставка&quot;, &quot;Оплата&quot;, &quot;Возврат&quot;]}
-        value={value}
-        onChange={set}
-      /&gt;
+      &lt;div className=&quot;kit-stack&quot;&gt;
+        &lt;K.Tabs
+          items={[&quot;Описание&quot;, &quot;Доставка&quot;, &quot;Возврат&quot;, &quot;Оплата&quot;]}
+          value={value}
+          onChange={set}
+        /&gt;
+        &lt;span className=&quot;g-hint&quot;&gt;
+          {
+            [
+              &quot;Волна · 130 × 200 см&quot;,
+              &quot;Пункт выдачи или курьер&quot;,
+              &quot;В течение 7 дней&quot;,
+              &quot;В течение 2 часов после оформления&quot;,
+            ][value]
+          }
+        &lt;/span&gt;
+      &lt;/div&gt;
     );
   },
 };
 export const Pagination = {
   name: &quot;Страницы&quot;,
-  render: function Pages() {
-    let [page, set] = useState(1);
-    return &lt;K.Pagination pageCount={12} page={page} onChange={set} /&gt;;
-  },
+  render: () =&gt; &lt;Pager /&gt;,
 };
 </code></pre></div>
     </div>
@@ -1147,7 +1149,7 @@ export const Pagination = {
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { Breadcrumbs, CitySelector, FooterLink, NavLink, Pagination, Tabs } from 'ghazali-prototype';</code></pre>
+                <pre><code>import { CityWindow, Breadcrumbs, FooterLink, Tabs, NavMenu, Pager } from 'ghazali-prototype';</code></pre>
               </div>
           
           
@@ -1158,7 +1160,7 @@ export const Pagination = {
               </div>
               
               
-              <pre><code>const NavLink = (a) =&gt; &lt;K.NavLink href=&quot;#catalog&quot; {...a} /&gt;;</code></pre>
+              <pre><code>const NavLink = () =&gt; &lt;NavMenu /&gt;;</code></pre>
               
             </div>
             <div class="note ok">
@@ -1168,7 +1170,7 @@ export const Pagination = {
               </div>
               
               
-              <pre><code>const CitySelector = (a) =&gt; &lt;K.CitySelector {...a} /&gt;;</code></pre>
+              <pre><code>const CitySelector = () =&gt; &lt;CityWindow trigger /&gt;;</code></pre>
               
             </div>
             <div class="note ok">
@@ -1196,7 +1198,14 @@ export const Pagination = {
               </div>
               
               
-              <pre><code>const FooterLink = () =&gt; &lt;K.FooterLink href=&quot;#contacts&quot;&gt;Контакты&lt;/K.FooterLink&gt;;</code></pre>
+              <pre><code>const FooterLink = () =&gt; (
+  &lt;K.FooterLink
+    className=&quot;g-footer&quot;
+    href=&quot;./iframe.html?id=kit--gallery&amp;viewMode=story#checkout&quot;
+  &gt;
+    Доставка и оплата
+  &lt;/K.FooterLink&gt;
+);</code></pre>
               
             </div>
             <div class="note ok">
@@ -1209,11 +1218,23 @@ export const Pagination = {
               <pre><code>const Tabs = function TabsDemo() {
   let [value, set] = useState(0);
   return (
-    &lt;K.Tabs
-      items={[&quot;Описание&quot;, &quot;Доставка&quot;, &quot;Оплата&quot;, &quot;Возврат&quot;]}
-      value={value}
-      onChange={set}
-    /&gt;
+    &lt;div className=&quot;kit-stack&quot;&gt;
+      &lt;K.Tabs
+        items={[&quot;Описание&quot;, &quot;Доставка&quot;, &quot;Возврат&quot;, &quot;Оплата&quot;]}
+        value={value}
+        onChange={set}
+      /&gt;
+      &lt;span className=&quot;g-hint&quot;&gt;
+        {
+          [
+            &quot;Волна · 130 × 200 см&quot;,
+            &quot;Пункт выдачи или курьер&quot;,
+            &quot;В течение 7 дней&quot;,
+            &quot;В течение 2 часов после оформления&quot;,
+          ][value]
+        }
+      &lt;/span&gt;
+    &lt;/div&gt;
   );
 };</code></pre>
               
@@ -1225,10 +1246,7 @@ export const Pagination = {
               </div>
               
               
-              <pre><code>const Pagination = function Pages() {
-  let [page, set] = useState(1);
-  return &lt;K.Pagination pageCount={12} page={page} onChange={set} /&gt;;
-};</code></pre>
+              <pre><code>const Pagination = () =&gt; &lt;Pager /&gt;;</code></pre>
               
             </div>
         </div>
@@ -1279,11 +1297,12 @@ export const Pagination = {
     <div class="note err">
       <div class="note-title">API error</div>
       <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
-stories/Order.stories.jsx: (3:0)
-&gt; 3 | export default { title: &quot;Заказ/Оформление&quot; };
+stories/Order.stories.jsx: (4:0)
+&gt; 4 | export default { title: &quot;Заказ/Оформление&quot; };
     | ^
 
 ./stories/Order.stories.jsx:
+import { Bill, Status } from &quot;./Examples&quot;;
 import React, { useState } from &quot;react&quot;;
 import * as K from &quot;../src/kit&quot;;
 export default { title: &quot;Заказ/Оформление&quot; };
@@ -1314,7 +1333,7 @@ export const OrderStatus = {
       control: &quot;select&quot;,
     },
   },
-  render: (a) =&gt; &lt;K.OrderStatus {...a} /&gt;,
+  render: (a) =&gt; &lt;Status {...a} /&gt;,
 };
 export const CheckoutSteps = {
   name: &quot;Шаги&quot;,
@@ -1326,21 +1345,7 @@ export const OrderSummary = {
   name: &quot;Сводка&quot;,
   parameters: { width: 464 },
   args: { courier: false },
-  render: ({ courier }) =&gt; (
-    &lt;K.OrderSummary
-      items={[
-        [&quot;1 товар&quot;, &quot;6 890 ₽&quot;],
-        ...(courier
-          ? [
-              [&quot;Курьер СДЭК&quot;, &quot;690 ₽&quot;],
-              [&quot;Подъём на этаж&quot;, &quot;350 ₽&quot;],
-            ]
-          : [[&quot;Пункт выдачи СДЭК&quot;, &quot;450 ₽&quot;]]),
-      ]}
-      total={courier ? &quot;7 930 ₽&quot; : &quot;7 340 ₽&quot;}
-      cta={&lt;K.Button fullWidth&gt;Перейти к оплате&lt;/K.Button&gt;}
-    /&gt;
-  ),
+  render: ({ courier }) =&gt; &lt;Bill courier={courier} /&gt;,
 };
 export const MapPin = {
   name: &quot;Метка пункта выдачи&quot;,
@@ -1385,15 +1390,7 @@ export const MapPin = {
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import {
-  Button,
-  CheckoutSteps,
-  MapPin,
-  OrderStatus,
-  OrderSummary,
-  OrderTimeline,
-  QuantityStepper,
-} from 'ghazali-prototype';</code></pre>
+                <pre><code>import { Bill, CheckoutSteps, MapPin, OrderTimeline, QuantityStepper, Status } from 'ghazali-prototype';</code></pre>
               </div>
           
           
@@ -1432,7 +1429,7 @@ export const MapPin = {
               </div>
               
               
-              <pre><code>const OrderStatus = (a) =&gt; &lt;K.OrderStatus {...a} /&gt;;</code></pre>
+              <pre><code>const OrderStatus = (a) =&gt; &lt;Status {...a} /&gt;;</code></pre>
               
             </div>
             <div class="note ok">
@@ -1452,21 +1449,7 @@ export const MapPin = {
               </div>
               
               
-              <pre><code>const OrderSummary = ({ courier }) =&gt; (
-  &lt;K.OrderSummary
-    items={[
-      [&quot;1 товар&quot;, &quot;6 890 ₽&quot;],
-      ...(courier
-        ? [
-            [&quot;Курьер СДЭК&quot;, &quot;690 ₽&quot;],
-            [&quot;Подъём на этаж&quot;, &quot;350 ₽&quot;],
-          ]
-        : [[&quot;Пункт выдачи СДЭК&quot;, &quot;450 ₽&quot;]]),
-    ]}
-    total={courier ? &quot;7 930 ₽&quot; : &quot;7 340 ₽&quot;}
-    cta={&lt;K.Button fullWidth&gt;Перейти к оплате&lt;/K.Button&gt;}
-  /&gt;
-);</code></pre>
+              <pre><code>const OrderSummary = ({ courier }) =&gt; &lt;Bill courier={courier} /&gt;;</code></pre>
               
             </div>
             <div class="note ok">
@@ -1545,30 +1528,32 @@ export const MapPin = {
     <div class="note err">
       <div class="note-title">API error</div>
       <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
-stories/Reviews.stories.jsx: (4:0)
-&gt; 4 | export default { title: &quot;Отзывы/Оценки и фото&quot; };
+stories/Reviews.stories.jsx: (5:0)
+&gt; 5 | export default { title: &quot;Отзывы/Оценки и фото&quot; };
     | ^
 
 ./stories/Reviews.stories.jsx:
+import { Rating, Rates, Upload, Review } from &quot;./Examples&quot;;
 import React, { useState } from &quot;react&quot;;
 import * as K from &quot;../src/kit&quot;;
 import img from &quot;../images/rug3.webp&quot;;
 export default { title: &quot;Отзывы/Оценки и фото&quot; };
 export const RatingInput = {
   name: &quot;Поставить оценку&quot;,
-  render: function Rate() {
-    let [value, set] = useState(4);
-    return &lt;K.RatingInput value={value} onChange={set} /&gt;;
-  },
+  render: () =&gt; &lt;Rates /&gt;,
 };
 export const RatingStars = {
   name: &quot;Рейтинг&quot;,
-  args: { value: 4, count: 23 },
-  render: (a) =&gt; &lt;K.RatingStars {...a} /&gt;,
+  args: { value: 4.8, count: 23 },
+  render: (a) =&gt; &lt;Rating {...a} /&gt;,
 };
 export const AddPhotoButton = {
   name: &quot;Добавить фото&quot;,
-  render: () =&gt; &lt;K.AddPhotoButton /&gt;,
+  render: () =&gt; (
+    &lt;div className=&quot;g-add&quot;&gt;
+      &lt;Upload maxFiles={1} /&gt;
+    &lt;/div&gt;
+  ),
 };
 export const PhotoThumbnail = {
   name: &quot;Превью фотографии&quot;,
@@ -1583,8 +1568,8 @@ export const PhotoThumbnail = {
 };
 export const PhotoUpload = {
   name: &quot;Загрузка&quot;,
-  args: { maxFiles: 5, maxSizeMb: 10 },
-  render: (a) =&gt; &lt;K.PhotoUpload {...a} /&gt;,
+  args: { maxFiles: 3, maxSizeMb: 10 },
+  render: (a) =&gt; &lt;Upload {...a} /&gt;,
 };
 export const ReviewCard = {
   name: &quot;Отзыв&quot;,
@@ -1595,11 +1580,7 @@ export const ReviewCard = {
     date: &quot;12 октября&quot;,
     rating: 5,
   },
-  render: (a) =&gt; (
-    &lt;div className=&quot;reviews grid kit-card&quot;&gt;
-      &lt;K.ReviewCard {...a} photos={[img]} /&gt;
-    &lt;/div&gt;
-  ),
+  render: (a) =&gt; &lt;Review {...a} /&gt;,
 };
 </code></pre></div>
     </div>
@@ -1622,15 +1603,7 @@ export const ReviewCard = {
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import {
-  AddPhotoButton,
-  LinkButton,
-  PhotoThumbnail,
-  PhotoUpload,
-  RatingInput,
-  RatingStars,
-  ReviewCard,
-} from 'ghazali-prototype';</code></pre>
+                <pre><code>import { LinkButton, PhotoThumbnail, Rates, Rating, Review, Upload } from 'ghazali-prototype';</code></pre>
               </div>
           
           
@@ -1641,10 +1614,7 @@ export const ReviewCard = {
               </div>
               
               
-              <pre><code>const RatingInput = function Rate() {
-  let [value, set] = useState(4);
-  return &lt;K.RatingInput value={value} onChange={set} /&gt;;
-};</code></pre>
+              <pre><code>const RatingInput = () =&gt; &lt;Rates /&gt;;</code></pre>
               
             </div>
             <div class="note ok">
@@ -1654,7 +1624,7 @@ export const ReviewCard = {
               </div>
               
               
-              <pre><code>const RatingStars = (a) =&gt; &lt;K.RatingStars {...a} /&gt;;</code></pre>
+              <pre><code>const RatingStars = (a) =&gt; &lt;Rating {...a} /&gt;;</code></pre>
               
             </div>
             <div class="note ok">
@@ -1664,7 +1634,11 @@ export const ReviewCard = {
               </div>
               
               
-              <pre><code>const AddPhotoButton = () =&gt; &lt;K.AddPhotoButton /&gt;;</code></pre>
+              <pre><code>const AddPhotoButton = () =&gt; (
+  &lt;div className=&quot;g-add&quot;&gt;
+    &lt;Upload maxFiles={1} /&gt;
+  &lt;/div&gt;
+);</code></pre>
               
             </div>
             <div class="note ok">
@@ -1691,7 +1665,7 @@ export const ReviewCard = {
               </div>
               
               
-              <pre><code>const PhotoUpload = (a) =&gt; &lt;K.PhotoUpload {...a} /&gt;;</code></pre>
+              <pre><code>const PhotoUpload = (a) =&gt; &lt;Upload {...a} /&gt;;</code></pre>
               
             </div>
             <div class="note ok">
@@ -1701,11 +1675,7 @@ export const ReviewCard = {
               </div>
               
               
-              <pre><code>const ReviewCard = (a) =&gt; (
-  &lt;div className=&quot;reviews grid kit-card&quot;&gt;
-    &lt;K.ReviewCard {...a} photos={[img]} /&gt;
-  &lt;/div&gt;
-);</code></pre>
+              <pre><code>const ReviewCard = (a) =&gt; &lt;Review {...a} /&gt;;</code></pre>
               
             </div>
         </div>
@@ -1756,17 +1726,18 @@ export const ReviewCard = {
     <div class="note err">
       <div class="note-title">API error</div>
       <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
-stories/Messages.stories.jsx: (3:0)
-&gt; 3 | export default { title: &quot;Сообщения/Состояния&quot; };
+stories/Messages.stories.jsx: (4:0)
+&gt; 4 | export default { title: &quot;Сообщения/Состояния&quot; };
     | ^
 
 ./stories/Messages.stories.jsx:
+import { CityWindow, Notice } from &quot;./Examples&quot;;
 import React, { useState } from &quot;react&quot;;
 import * as K from &quot;../src/kit&quot;;
 export default { title: &quot;Сообщения/Состояния&quot; };
 export const Alert = {
   name: &quot;Ошибка&quot;,
-  render: () =&gt; &lt;K.Alert&gt;Не удалось рассчитать доставку&lt;/K.Alert&gt;,
+  render: () =&gt; &lt;Notice /&gt;,
 };
 export const Note = {
   name: &quot;Подсказка&quot;,
@@ -1800,29 +1771,13 @@ export const FaqItem = {
     &lt;/K.FaqItem&gt;
   ),
 };
-function Dialog({ Component }) {
-  const [open, set] = useState(false);
-  return (
-    &lt;&gt;
-      &lt;K.Button onClick={() =&gt; set(true)}&gt;Открыть&lt;/K.Button&gt;
-      &lt;Component
-        title=&quot;Ваш город — Москва?&quot;
-        open={open}
-        onClose={() =&gt; set(false)}
-      &gt;
-        &lt;p&gt;По городу считаем цену и срок доставки.&lt;/p&gt;
-        &lt;K.Button onClick={() =&gt; set(false)}&gt;Да, верно&lt;/K.Button&gt;
-      &lt;/Component&gt;
-    &lt;/&gt;
-  );
-}
 export const Modal = {
   name: &quot;Диалог&quot;,
-  render: () =&gt; &lt;Dialog Component={K.Modal} /&gt;,
+  render: () =&gt; &lt;CityWindow /&gt;,
 };
 export const BottomSheet = {
   name: &quot;Нижняя панель&quot;,
-  render: () =&gt; &lt;Dialog Component={K.BottomSheet} /&gt;,
+  render: () =&gt; &lt;CityWindow sheet /&gt;,
 };
 </code></pre></div>
     </div>
@@ -1845,7 +1800,7 @@ export const BottomSheet = {
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { Alert, Button, FaqItem, Note, StatusIllustration, StatusMessage } from 'ghazali-prototype';</code></pre>
+                <pre><code>import { CityWindow, Button, FaqItem, Note, StatusIllustration, StatusMessage, Notice } from 'ghazali-prototype';</code></pre>
               </div>
           
           
@@ -1856,7 +1811,7 @@ export const BottomSheet = {
               </div>
               
               
-              <pre><code>const Alert = () =&gt; &lt;K.Alert&gt;Не удалось рассчитать доставку&lt;/K.Alert&gt;;</code></pre>
+              <pre><code>const Alert = () =&gt; &lt;Notice /&gt;;</code></pre>
               
             </div>
             <div class="note ok">
@@ -1916,7 +1871,7 @@ export const BottomSheet = {
               </div>
               
               
-              <pre><code>const Modal = () =&gt; &lt;Dialog Component={K.Modal} /&gt;;</code></pre>
+              <pre><code>const Modal = () =&gt; &lt;CityWindow /&gt;;</code></pre>
               
             </div>
             <div class="note ok">
@@ -1926,7 +1881,7 @@ export const BottomSheet = {
               </div>
               
               
-              <pre><code>const BottomSheet = () =&gt; &lt;Dialog Component={K.BottomSheet} /&gt;;</code></pre>
+              <pre><code>const BottomSheet = () =&gt; &lt;CityWindow sheet /&gt;;</code></pre>
               
             </div>
         </div>
@@ -2254,49 +2209,29 @@ export const Type = {
     <div class="note err">
       <div class="note-title">API error</div>
       <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
-stories/Catalog.stories.jsx: (5:0)
-&gt; 5 | export default { title: &quot;Каталог/Товары&quot; };
+stories/Catalog.stories.jsx: (8:0)
+&gt; 8 | export default { title: &quot;Каталог/Товары&quot; };
     | ^
 
 ./stories/Catalog.stories.jsx:
+import CardsLab from &quot;./CardsLab&quot;;
+import &quot;./kit-lab.css&quot;;
+import { SizeMenu } from &quot;./Dropdown&quot;;
 import React, { useState } from &quot;react&quot;;
 import * as K from &quot;../src/kit&quot;;
 import image from &quot;../images/rug3.webp&quot;;
 
 export default { title: &quot;Каталог/Товары&quot; };
 const sizes = [&quot;130×200&quot;, &quot;160×230&quot;, &quot;200×300&quot;];
-const product = {
-  id: 3,
-  image,
-  price: &quot;6 890 ₽&quot;,
-  title: &quot;Волна&quot;,
-  href: &quot;#product&quot;,
-  sizeIndex: 1,
-  sizes,
-};
 function Card({ saved, width }) {
-  const [fav, set] = useState(saved);
-  const [added, add] = useState(false);
   return (
-    &lt;div
-      className={saved ? &quot;fav-grid&quot; : &quot;catalog&quot;}
-      style={{ display: &quot;block&quot; }}
-    &gt;
-      &lt;div
-        className=&quot;grid kit-card&quot;
-        style={{ width, maxWidth: &quot;100%&quot; }}
-        onClick={(e) =&gt; {
-          if (e.target.closest(&#39;[data-a^=&quot;toCart&quot;]&#39;)) add(true);
-        }}
-      &gt;
-        &lt;K.ProductCard
-          product={{ ...product, sizes: saved ? sizes.slice(0, 1) : sizes }}
-          favorite={fav}
-          canAdd={saved}
-          onFavorite={() =&gt; set(!fav)}
-        /&gt;
-        {added &amp;&amp; &lt;p role=&quot;status&quot;&gt;Волна · 130×200 · 1 шт.&lt;/p&gt;}
-      &lt;/div&gt;
+    &lt;div className=&quot;gh-kit&quot;&gt;
+      &lt;CardsLab
+        key={String(saved) + width}
+        single
+        initialSaved={saved}
+        initialWidth={width}
+      /&gt;
     &lt;/div&gt;
   );
 }
@@ -2330,30 +2265,7 @@ export const SizeTags = {
 };
 export const SizeSelect = {
   name: &quot;Выбор размера&quot;,
-  render: function Sizes() {
-    const [index, set] = useState(1);
-    return (
-      &lt;div
-        className=&quot;two dimensions&quot;
-        onClick={(e) =&gt; {
-          let b = e.target.closest(&#39;[data-a^=&quot;pickSize&quot;]&#39;);
-          if (b) {
-            set(Number(b.dataset.a.split(&quot;:&quot;)[1]));
-            b.closest(&quot;[popover]&quot;).hidePopover();
-          }
-        }}
-        onChange={(e) =&gt; set(+e.target.value)}
-      &gt;
-        &lt;K.SizeSelect
-          key={index}
-          sizes={[&quot;80×150&quot;, ...sizes, &quot;200×400&quot;]}
-          prices={[&quot;&quot;, &quot;6 890 ₽&quot;, &quot;9 490 ₽&quot;, &quot;12 990 ₽&quot;, &quot;&quot;]}
-          index={index}
-          wave
-        /&gt;
-      &lt;/div&gt;
-    );
-  },
+  render: () =&gt; &lt;SizeMenu /&gt;,
 };
 export const Thumbnail = {
   name: &quot;Миниатюра&quot;,
@@ -2406,8 +2318,8 @@ export const SpecsList = {
               
               
               <pre><code>Expected render to be an arrow function or function expression
-stories/Catalog.stories.jsx: (50:10)
-&gt; 50 |   render: ProductCard.render,
+stories/Catalog.stories.jsx: (30:10)
+&gt; 30 |   render: ProductCard.render,
      |           ^</code></pre>
             </div>
           
@@ -2416,7 +2328,7 @@ stories/Catalog.stories.jsx: (50:10)
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { ProductCard, SizeSelect, SizeTags, SpecsList, Tag, Thumbnail } from 'ghazali-prototype';</code></pre>
+                <pre><code>import { CardsLab, SizeTags, SpecsList, Tag, Thumbnail, SizeMenu } from 'ghazali-prototype';</code></pre>
               </div>
           
           
@@ -2456,30 +2368,7 @@ stories/Catalog.stories.jsx: (50:10)
               </div>
               
               
-              <pre><code>const SizeSelect = function Sizes() {
-  const [index, set] = useState(1);
-  return (
-    &lt;div
-      className=&quot;two dimensions&quot;
-      onClick={(e) =&gt; {
-        let b = e.target.closest(&#39;[data-a^=&quot;pickSize&quot;]&#39;);
-        if (b) {
-          set(Number(b.dataset.a.split(&quot;:&quot;)[1]));
-          b.closest(&quot;[popover]&quot;).hidePopover();
-        }
-      }}
-      onChange={(e) =&gt; set(+e.target.value)}
-    &gt;
-      &lt;K.SizeSelect
-        key={index}
-        sizes={[&quot;80×150&quot;, ...sizes, &quot;200×400&quot;]}
-        prices={[&quot;&quot;, &quot;6 890 ₽&quot;, &quot;9 490 ₽&quot;, &quot;12 990 ₽&quot;, &quot;&quot;]}
-        index={index}
-        wave
-      /&gt;
-    &lt;/div&gt;
-  );
-};</code></pre>
+              <pre><code>const SizeSelect = () =&gt; &lt;SizeMenu /&gt;;</code></pre>
               
             </div>
             <div class="note ok">
@@ -2571,11 +2460,12 @@ stories/Catalog.stories.jsx: (50:10)
     <div class="note err">
       <div class="note-title">API error</div>
       <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
-stories/Choice.stories.jsx: (3:0)
-&gt; 3 | export default { title: &quot;Выбор/Фильтры и варианты&quot; };
+stories/Choice.stories.jsx: (4:0)
+&gt; 4 | export default { title: &quot;Выбор/Фильтры и варианты&quot; };
     | ^
 
 ./stories/Choice.stories.jsx:
+import { Delivery } from &quot;./Examples&quot;;
 import React, { useState } from &quot;react&quot;;
 import * as K from &quot;../src/kit&quot;;
 export default { title: &quot;Выбор/Фильтры и варианты&quot; };
@@ -2601,22 +2491,7 @@ export const Radio = {
 };
 export const OptionCard = {
   name: &quot;Способ доставки&quot;,
-  render: function Delivery() {
-    const [value, set] = useState(0);
-    return (
-      &lt;div className=&quot;kit-stack&quot;&gt;
-        {[&quot;Пункт выдачи&quot;, &quot;Курьер до двери&quot;, &quot;Недоступно&quot;].map((name, i) =&gt; (
-          &lt;K.OptionCard
-            key={name}
-            state={i === 2 ? &quot;disabled&quot; : value === i ? &quot;selected&quot; : &quot;default&quot;}
-            onClick={() =&gt; set(i)}
-          &gt;
-            {name}
-          &lt;/K.OptionCard&gt;
-        ))}
-      &lt;/div&gt;
-    );
-  },
+  render: () =&gt; &lt;Delivery /&gt;,
 };
 export const Chip = {
   name: &quot;Быстрые и применённые фильтры&quot;,
@@ -2677,7 +2552,7 @@ export const Chip = {
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { Checkbox, Chip, OptionCard, Radio } from 'ghazali-prototype';</code></pre>
+                <pre><code>import { Delivery, Checkbox, Chip, Radio } from 'ghazali-prototype';</code></pre>
               </div>
           
           
@@ -2719,22 +2594,7 @@ export const Chip = {
               </div>
               
               
-              <pre><code>const OptionCard = function Delivery() {
-  const [value, set] = useState(0);
-  return (
-    &lt;div className=&quot;kit-stack&quot;&gt;
-      {[&quot;Пункт выдачи&quot;, &quot;Курьер до двери&quot;, &quot;Недоступно&quot;].map((name, i) =&gt; (
-        &lt;K.OptionCard
-          key={name}
-          state={i === 2 ? &quot;disabled&quot; : value === i ? &quot;selected&quot; : &quot;default&quot;}
-          onClick={() =&gt; set(i)}
-        &gt;
-          {name}
-        &lt;/K.OptionCard&gt;
-      ))}
-    &lt;/div&gt;
-  );
-};</code></pre>
+              <pre><code>const OptionCard = () =&gt; &lt;Delivery /&gt;;</code></pre>
               
             </div>
             <div class="note ok">
@@ -2803,7 +2663,7 @@ export const Chip = {
       <div class="badges">
         <label for="c-10--err" class="badge err as-toggle">API error</label>
         <label for="c-10--info" class="badge info as-toggle">1 info</label>
-        <label for="c-10--stories" class="badge err as-toggle">3/5 story errors</label>
+        <label for="c-10--stories" class="badge err as-toggle">3/6 story errors</label>
         
         
       </div>
@@ -2829,11 +2689,12 @@ export const Chip = {
     <div class="note err">
       <div class="note-title">API error</div>
       <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
-stories/01-Fields.stories.jsx: (5:0)
-&gt; 5 | export default { title: &quot;Поля/Элементы формы&quot; };
+stories/01-Fields.stories.jsx: (6:0)
+&gt; 6 | export default { title: &quot;Поля/Элементы формы&quot; };
     | ^
 
 ./stories/01-Fields.stories.jsx:
+import { Sorting, MenuStates } from &quot;./Dropdown&quot;;
 import React, { useState } from &quot;react&quot;;
 import * as K from &quot;../src/kit&quot;;
 import { InputPreview } from &quot;./InputPreview&quot;;
@@ -2874,26 +2735,27 @@ export const Select = inputStory(&quot;select&quot;, &quot;Выпадающий 
 export const SelectOption = {
   name: &quot;Вариант&quot;,
   args: { selected: true, children: &quot;Доставка&quot; },
-  render: (a) =&gt; (
-    &lt;div className=&quot;ui-options&quot;&gt;
-      &lt;K.SelectOption {...a} /&gt;
-    &lt;/div&gt;
-  ),
-};
-export const SelectMenu = {
-  name: &quot;Меню&quot;,
-  render: function Menu() {
-    const [value, set] = useState(0);
+  render: function Example({ selected, children }) {
+    const [active, set] = useState(selected);
     return (
-      &lt;K.SelectMenu
-        options={[&quot;Сначала новые&quot;, &quot;Сначала дешевле&quot;, &quot;Сначала дороже&quot;]}
-        value={value}
-        onChange={set}
-      /&gt;
+      &lt;div role=&quot;listbox&quot; className=&quot;ui-options&quot;&gt;
+        &lt;K.SelectOption selected={active} onClick={() =&gt; set(!active)}&gt;
+          {children}
+        &lt;/K.SelectOption&gt;
+      &lt;/div&gt;
     );
   },
 };
+export const SelectMenu = {
+  name: &quot;Меню&quot;,
+  render: () =&gt; &lt;Sorting /&gt;,
+};
 export const SearchField = inputStory(&quot;search&quot;, &quot;Поиск&quot;);
+
+export const DropdownStates = {
+  name: &quot;Ошибка и недоступное поле&quot;,
+  render: () =&gt; &lt;MenuStates /&gt;,
+};
 </code></pre></div>
     </div>
         </div>
@@ -2920,8 +2782,8 @@ export const SearchField = inputStory(&quot;search&quot;, &quot;Поиск&quot;
               
               
               <pre><code>Expected story to be csf factory, function or an object expression
-stories/01-Fields.stories.jsx: (36:25)
-&gt; 36 | export const TextField = inputStory(&quot;text&quot;, &quot;Однострочное поле&quot;);
+stories/01-Fields.stories.jsx: (37:25)
+&gt; 37 | export const TextField = inputStory(&quot;text&quot;, &quot;Однострочное поле&quot;);
      |                          ^</code></pre>
             </div>
             <div class="note err">
@@ -2935,8 +2797,8 @@ stories/01-Fields.stories.jsx: (36:25)
               
               
               <pre><code>Expected story to be csf factory, function or an object expression
-stories/01-Fields.stories.jsx: (37:22)
-&gt; 37 | export const Select = inputStory(&quot;select&quot;, &quot;Выпадающий список&quot;);
+stories/01-Fields.stories.jsx: (38:22)
+&gt; 38 | export const Select = inputStory(&quot;select&quot;, &quot;Выпадающий список&quot;);
      |                       ^</code></pre>
             </div>
             <div class="note err">
@@ -2950,8 +2812,8 @@ stories/01-Fields.stories.jsx: (37:22)
               
               
               <pre><code>Expected story to be csf factory, function or an object expression
-stories/01-Fields.stories.jsx: (60:27)
-&gt; 60 | export const SearchField = inputStory(&quot;search&quot;, &quot;Поиск&quot;);
+stories/01-Fields.stories.jsx: (57:27)
+&gt; 57 | export const SearchField = inputStory(&quot;search&quot;, &quot;Поиск&quot;);
      |                            ^</code></pre>
             </div>
           
@@ -2960,7 +2822,7 @@ stories/01-Fields.stories.jsx: (60:27)
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { InputPreview, SelectMenu, SelectOption } from 'ghazali-prototype';</code></pre>
+                <pre><code>import { InputPreview, SelectOption, MenuStates, Sorting } from 'ghazali-prototype';</code></pre>
               </div>
           
           
@@ -2971,11 +2833,16 @@ stories/01-Fields.stories.jsx: (60:27)
               </div>
               
               
-              <pre><code>const SelectOption = (a) =&gt; (
-  &lt;div className=&quot;ui-options&quot;&gt;
-    &lt;K.SelectOption {...a} /&gt;
-  &lt;/div&gt;
-);</code></pre>
+              <pre><code>const SelectOption = function Example({ selected, children }) {
+  const [active, set] = useState(selected);
+  return (
+    &lt;div role=&quot;listbox&quot; className=&quot;ui-options&quot;&gt;
+      &lt;K.SelectOption selected={active} onClick={() =&gt; set(!active)}&gt;
+        {children}
+      &lt;/K.SelectOption&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
               
             </div>
             <div class="note ok">
@@ -2985,16 +2852,17 @@ stories/01-Fields.stories.jsx: (60:27)
               </div>
               
               
-              <pre><code>const SelectMenu = function Menu() {
-  const [value, set] = useState(0);
-  return (
-    &lt;K.SelectMenu
-      options={[&quot;Сначала новые&quot;, &quot;Сначала дешевле&quot;, &quot;Сначала дороже&quot;]}
-      value={value}
-      onChange={set}
-    /&gt;
-  );
-};</code></pre>
+              <pre><code>const SelectMenu = () =&gt; &lt;Sorting /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Ошибка и недоступное поле</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const DropdownStates = () =&gt; &lt;MenuStates /&gt;;</code></pre>
               
             </div>
         </div>
@@ -3136,7 +3004,7 @@ More info: https://storybook.js.org/docs/configure/integration/typescript?ref=er
       &lt;section key={size}&gt;
         &lt;div className=&quot;kit-caption&quot;&gt;
           {size.toUpperCase()} · Inter SemiBold{&quot; &quot;}
-          {size === &quot;sm&quot; ? &quot;14/20&quot; : &quot;16/22&quot;}
+          {size === &quot;sm&quot; ? &quot;14/20&quot; : size === &quot;md&quot; ? &quot;16/22&quot; : &quot;18/24&quot;}
         &lt;/div&gt;
         &lt;div className=&quot;kit-row&quot;&gt;
           {[&quot;primary&quot;, &quot;secondary&quot;].flatMap((variant) =&gt;
@@ -3598,14 +3466,7 @@ export const OverlayButton = {
 export const CartBadge = {
   name: &quot;Счётчик корзины&quot;,
   args: { count: 2 },
-  render: (a) =&gt; (
-    &lt;div className=&quot;actions&quot;&gt;
-      &lt;span className=&quot;ico cart&quot;&gt;
-        &lt;K.Icon name=&quot;cart&quot; /&gt;
-        &lt;K.CartBadge {...a} /&gt;
-      &lt;/span&gt;
-    &lt;/div&gt;
-  ),
+  render: (a) =&gt; &lt;K.IconButton label=&quot;Корзина&quot; icon=&quot;cart&quot; {...a} /&gt;,
 };
 </code></pre></div>
     </div>
@@ -3628,7 +3489,7 @@ export const CartBadge = {
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { CartBadge, Icon, IconButton, LinkButton, OverlayButton } from 'ghazali-prototype';</code></pre>
+                <pre><code>import { IconButton, LinkButton, OverlayButton } from 'ghazali-prototype';</code></pre>
               </div>
           
           
@@ -3669,14 +3530,7 @@ export const CartBadge = {
               </div>
               
               
-              <pre><code>const CartBadge = (a) =&gt; (
-  &lt;div className=&quot;actions&quot;&gt;
-    &lt;span className=&quot;ico cart&quot;&gt;
-      &lt;K.Icon name=&quot;cart&quot; /&gt;
-      &lt;K.CartBadge {...a} /&gt;
-    &lt;/span&gt;
-  &lt;/div&gt;
-);</code></pre>
+              <pre><code>const CartBadge = (a) =&gt; &lt;K.IconButton label=&quot;Корзина&quot; icon=&quot;cart&quot; {...a} /&gt;;</code></pre>
               
             </div>
         </div>
@@ -3823,23 +3677,23 @@ export const Gallery = { name: &quot;Вся библиотека&quot;, render: 
     <div class="note err">
       <div class="note-title">API error</div>
       <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
-stories/Navigation.stories.jsx: (3:0)
-&gt; 3 | export default { title: &quot;Навигация/Магазин&quot; };
+stories/Navigation.stories.jsx: (4:0)
+&gt; 4 | export default { title: &quot;Навигация/Магазин&quot; };
     | ^
 
 ./stories/Navigation.stories.jsx:
+import { CityWindow, Pager, NavMenu } from &quot;./Examples&quot;;
 import React, { useState } from &quot;react&quot;;
 import * as K from &quot;../src/kit&quot;;
 export default { title: &quot;Навигация/Магазин&quot; };
 export const NavLink = {
   name: &quot;Меню&quot;,
-  args: { hasMenu: true, children: &quot;Каталог&quot; },
-  render: (a) =&gt; &lt;K.NavLink href=&quot;#catalog&quot; {...a} /&gt;,
+  render: () =&gt; &lt;NavMenu /&gt;,
 };
 export const CitySelector = {
   name: &quot;Город&quot;,
-  args: { children: &quot;Москва&quot; },
-  render: (a) =&gt; &lt;K.CitySelector {...a} /&gt;,
+
+  render: () =&gt; &lt;CityWindow trigger /&gt;,
 };
 export const Breadcrumbs = {
   name: &quot;Хлебные крошки&quot;,
@@ -3855,27 +3709,43 @@ export const Breadcrumbs = {
 };
 export const FooterLink = {
   name: &quot;Ссылка подвала&quot;,
-  render: () =&gt; &lt;K.FooterLink href=&quot;#contacts&quot;&gt;Контакты&lt;/K.FooterLink&gt;,
+  render: () =&gt; (
+    &lt;K.FooterLink
+      className=&quot;g-footer&quot;
+      href=&quot;./iframe.html?id=kit--gallery&amp;viewMode=story#checkout&quot;
+    &gt;
+      Доставка и оплата
+    &lt;/K.FooterLink&gt;
+  ),
 };
 export const Tabs = {
   name: &quot;Вкладки&quot;,
   render: function TabsDemo() {
     let [value, set] = useState(0);
     return (
-      &lt;K.Tabs
-        items={[&quot;Описание&quot;, &quot;Доставка&quot;, &quot;Оплата&quot;, &quot;Возврат&quot;]}
-        value={value}
-        onChange={set}
-      /&gt;
+      &lt;div className=&quot;kit-stack&quot;&gt;
+        &lt;K.Tabs
+          items={[&quot;Описание&quot;, &quot;Доставка&quot;, &quot;Возврат&quot;, &quot;Оплата&quot;]}
+          value={value}
+          onChange={set}
+        /&gt;
+        &lt;span className=&quot;g-hint&quot;&gt;
+          {
+            [
+              &quot;Волна · 130 × 200 см&quot;,
+              &quot;Пункт выдачи или курьер&quot;,
+              &quot;В течение 7 дней&quot;,
+              &quot;В течение 2 часов после оформления&quot;,
+            ][value]
+          }
+        &lt;/span&gt;
+      &lt;/div&gt;
     );
   },
 };
 export const Pagination = {
   name: &quot;Страницы&quot;,
-  render: function Pages() {
-    let [page, set] = useState(1);
-    return &lt;K.Pagination pageCount={12} page={page} onChange={set} /&gt;;
-  },
+  render: () =&gt; &lt;Pager /&gt;,
 };
 </code></pre></div>
     </div>
@@ -3898,7 +3768,7 @@ export const Pagination = {
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { Breadcrumbs, CitySelector, FooterLink, NavLink, Pagination, Tabs } from 'ghazali-prototype';</code></pre>
+                <pre><code>import { CityWindow, Breadcrumbs, FooterLink, Tabs, NavMenu, Pager } from 'ghazali-prototype';</code></pre>
               </div>
           
           
@@ -3909,7 +3779,7 @@ export const Pagination = {
               </div>
               
               
-              <pre><code>const NavLink = (a) =&gt; &lt;K.NavLink href=&quot;#catalog&quot; {...a} /&gt;;</code></pre>
+              <pre><code>const NavLink = () =&gt; &lt;NavMenu /&gt;;</code></pre>
               
             </div>
             <div class="note ok">
@@ -3919,7 +3789,7 @@ export const Pagination = {
               </div>
               
               
-              <pre><code>const CitySelector = (a) =&gt; &lt;K.CitySelector {...a} /&gt;;</code></pre>
+              <pre><code>const CitySelector = () =&gt; &lt;CityWindow trigger /&gt;;</code></pre>
               
             </div>
             <div class="note ok">
@@ -3947,7 +3817,14 @@ export const Pagination = {
               </div>
               
               
-              <pre><code>const FooterLink = () =&gt; &lt;K.FooterLink href=&quot;#contacts&quot;&gt;Контакты&lt;/K.FooterLink&gt;;</code></pre>
+              <pre><code>const FooterLink = () =&gt; (
+  &lt;K.FooterLink
+    className=&quot;g-footer&quot;
+    href=&quot;./iframe.html?id=kit--gallery&amp;viewMode=story#checkout&quot;
+  &gt;
+    Доставка и оплата
+  &lt;/K.FooterLink&gt;
+);</code></pre>
               
             </div>
             <div class="note ok">
@@ -3960,11 +3837,23 @@ export const Pagination = {
               <pre><code>const Tabs = function TabsDemo() {
   let [value, set] = useState(0);
   return (
-    &lt;K.Tabs
-      items={[&quot;Описание&quot;, &quot;Доставка&quot;, &quot;Оплата&quot;, &quot;Возврат&quot;]}
-      value={value}
-      onChange={set}
-    /&gt;
+    &lt;div className=&quot;kit-stack&quot;&gt;
+      &lt;K.Tabs
+        items={[&quot;Описание&quot;, &quot;Доставка&quot;, &quot;Возврат&quot;, &quot;Оплата&quot;]}
+        value={value}
+        onChange={set}
+      /&gt;
+      &lt;span className=&quot;g-hint&quot;&gt;
+        {
+          [
+            &quot;Волна · 130 × 200 см&quot;,
+            &quot;Пункт выдачи или курьер&quot;,
+            &quot;В течение 7 дней&quot;,
+            &quot;В течение 2 часов после оформления&quot;,
+          ][value]
+        }
+      &lt;/span&gt;
+    &lt;/div&gt;
   );
 };</code></pre>
               
@@ -3976,10 +3865,7 @@ export const Pagination = {
               </div>
               
               
-              <pre><code>const Pagination = function Pages() {
-  let [page, set] = useState(1);
-  return &lt;K.Pagination pageCount={12} page={page} onChange={set} /&gt;;
-};</code></pre>
+              <pre><code>const Pagination = () =&gt; &lt;Pager /&gt;;</code></pre>
               
             </div>
         </div>
@@ -4030,11 +3916,12 @@ export const Pagination = {
     <div class="note err">
       <div class="note-title">API error</div>
       <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
-stories/Order.stories.jsx: (3:0)
-&gt; 3 | export default { title: &quot;Заказ/Оформление&quot; };
+stories/Order.stories.jsx: (4:0)
+&gt; 4 | export default { title: &quot;Заказ/Оформление&quot; };
     | ^
 
 ./stories/Order.stories.jsx:
+import { Bill, Status } from &quot;./Examples&quot;;
 import React, { useState } from &quot;react&quot;;
 import * as K from &quot;../src/kit&quot;;
 export default { title: &quot;Заказ/Оформление&quot; };
@@ -4065,7 +3952,7 @@ export const OrderStatus = {
       control: &quot;select&quot;,
     },
   },
-  render: (a) =&gt; &lt;K.OrderStatus {...a} /&gt;,
+  render: (a) =&gt; &lt;Status {...a} /&gt;,
 };
 export const CheckoutSteps = {
   name: &quot;Шаги&quot;,
@@ -4077,21 +3964,7 @@ export const OrderSummary = {
   name: &quot;Сводка&quot;,
   parameters: { width: 464 },
   args: { courier: false },
-  render: ({ courier }) =&gt; (
-    &lt;K.OrderSummary
-      items={[
-        [&quot;1 товар&quot;, &quot;6 890 ₽&quot;],
-        ...(courier
-          ? [
-              [&quot;Курьер СДЭК&quot;, &quot;690 ₽&quot;],
-              [&quot;Подъём на этаж&quot;, &quot;350 ₽&quot;],
-            ]
-          : [[&quot;Пункт выдачи СДЭК&quot;, &quot;450 ₽&quot;]]),
-      ]}
-      total={courier ? &quot;7 930 ₽&quot; : &quot;7 340 ₽&quot;}
-      cta={&lt;K.Button fullWidth&gt;Перейти к оплате&lt;/K.Button&gt;}
-    /&gt;
-  ),
+  render: ({ courier }) =&gt; &lt;Bill courier={courier} /&gt;,
 };
 export const MapPin = {
   name: &quot;Метка пункта выдачи&quot;,
@@ -4136,15 +4009,7 @@ export const MapPin = {
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import {
-  Button,
-  CheckoutSteps,
-  MapPin,
-  OrderStatus,
-  OrderSummary,
-  OrderTimeline,
-  QuantityStepper,
-} from 'ghazali-prototype';</code></pre>
+                <pre><code>import { Bill, CheckoutSteps, MapPin, OrderTimeline, QuantityStepper, Status } from 'ghazali-prototype';</code></pre>
               </div>
           
           
@@ -4183,7 +4048,7 @@ export const MapPin = {
               </div>
               
               
-              <pre><code>const OrderStatus = (a) =&gt; &lt;K.OrderStatus {...a} /&gt;;</code></pre>
+              <pre><code>const OrderStatus = (a) =&gt; &lt;Status {...a} /&gt;;</code></pre>
               
             </div>
             <div class="note ok">
@@ -4203,21 +4068,7 @@ export const MapPin = {
               </div>
               
               
-              <pre><code>const OrderSummary = ({ courier }) =&gt; (
-  &lt;K.OrderSummary
-    items={[
-      [&quot;1 товар&quot;, &quot;6 890 ₽&quot;],
-      ...(courier
-        ? [
-            [&quot;Курьер СДЭК&quot;, &quot;690 ₽&quot;],
-            [&quot;Подъём на этаж&quot;, &quot;350 ₽&quot;],
-          ]
-        : [[&quot;Пункт выдачи СДЭК&quot;, &quot;450 ₽&quot;]]),
-    ]}
-    total={courier ? &quot;7 930 ₽&quot; : &quot;7 340 ₽&quot;}
-    cta={&lt;K.Button fullWidth&gt;Перейти к оплате&lt;/K.Button&gt;}
-  /&gt;
-);</code></pre>
+              <pre><code>const OrderSummary = ({ courier }) =&gt; &lt;Bill courier={courier} /&gt;;</code></pre>
               
             </div>
             <div class="note ok">
@@ -4296,30 +4147,32 @@ export const MapPin = {
     <div class="note err">
       <div class="note-title">API error</div>
       <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
-stories/Reviews.stories.jsx: (4:0)
-&gt; 4 | export default { title: &quot;Отзывы/Оценки и фото&quot; };
+stories/Reviews.stories.jsx: (5:0)
+&gt; 5 | export default { title: &quot;Отзывы/Оценки и фото&quot; };
     | ^
 
 ./stories/Reviews.stories.jsx:
+import { Rating, Rates, Upload, Review } from &quot;./Examples&quot;;
 import React, { useState } from &quot;react&quot;;
 import * as K from &quot;../src/kit&quot;;
 import img from &quot;../images/rug3.webp&quot;;
 export default { title: &quot;Отзывы/Оценки и фото&quot; };
 export const RatingInput = {
   name: &quot;Поставить оценку&quot;,
-  render: function Rate() {
-    let [value, set] = useState(4);
-    return &lt;K.RatingInput value={value} onChange={set} /&gt;;
-  },
+  render: () =&gt; &lt;Rates /&gt;,
 };
 export const RatingStars = {
   name: &quot;Рейтинг&quot;,
-  args: { value: 4, count: 23 },
-  render: (a) =&gt; &lt;K.RatingStars {...a} /&gt;,
+  args: { value: 4.8, count: 23 },
+  render: (a) =&gt; &lt;Rating {...a} /&gt;,
 };
 export const AddPhotoButton = {
   name: &quot;Добавить фото&quot;,
-  render: () =&gt; &lt;K.AddPhotoButton /&gt;,
+  render: () =&gt; (
+    &lt;div className=&quot;g-add&quot;&gt;
+      &lt;Upload maxFiles={1} /&gt;
+    &lt;/div&gt;
+  ),
 };
 export const PhotoThumbnail = {
   name: &quot;Превью фотографии&quot;,
@@ -4334,8 +4187,8 @@ export const PhotoThumbnail = {
 };
 export const PhotoUpload = {
   name: &quot;Загрузка&quot;,
-  args: { maxFiles: 5, maxSizeMb: 10 },
-  render: (a) =&gt; &lt;K.PhotoUpload {...a} /&gt;,
+  args: { maxFiles: 3, maxSizeMb: 10 },
+  render: (a) =&gt; &lt;Upload {...a} /&gt;,
 };
 export const ReviewCard = {
   name: &quot;Отзыв&quot;,
@@ -4346,11 +4199,7 @@ export const ReviewCard = {
     date: &quot;12 октября&quot;,
     rating: 5,
   },
-  render: (a) =&gt; (
-    &lt;div className=&quot;reviews grid kit-card&quot;&gt;
-      &lt;K.ReviewCard {...a} photos={[img]} /&gt;
-    &lt;/div&gt;
-  ),
+  render: (a) =&gt; &lt;Review {...a} /&gt;,
 };
 </code></pre></div>
     </div>
@@ -4373,15 +4222,7 @@ export const ReviewCard = {
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import {
-  AddPhotoButton,
-  LinkButton,
-  PhotoThumbnail,
-  PhotoUpload,
-  RatingInput,
-  RatingStars,
-  ReviewCard,
-} from 'ghazali-prototype';</code></pre>
+                <pre><code>import { LinkButton, PhotoThumbnail, Rates, Rating, Review, Upload } from 'ghazali-prototype';</code></pre>
               </div>
           
           
@@ -4392,10 +4233,7 @@ export const ReviewCard = {
               </div>
               
               
-              <pre><code>const RatingInput = function Rate() {
-  let [value, set] = useState(4);
-  return &lt;K.RatingInput value={value} onChange={set} /&gt;;
-};</code></pre>
+              <pre><code>const RatingInput = () =&gt; &lt;Rates /&gt;;</code></pre>
               
             </div>
             <div class="note ok">
@@ -4405,7 +4243,7 @@ export const ReviewCard = {
               </div>
               
               
-              <pre><code>const RatingStars = (a) =&gt; &lt;K.RatingStars {...a} /&gt;;</code></pre>
+              <pre><code>const RatingStars = (a) =&gt; &lt;Rating {...a} /&gt;;</code></pre>
               
             </div>
             <div class="note ok">
@@ -4415,7 +4253,11 @@ export const ReviewCard = {
               </div>
               
               
-              <pre><code>const AddPhotoButton = () =&gt; &lt;K.AddPhotoButton /&gt;;</code></pre>
+              <pre><code>const AddPhotoButton = () =&gt; (
+  &lt;div className=&quot;g-add&quot;&gt;
+    &lt;Upload maxFiles={1} /&gt;
+  &lt;/div&gt;
+);</code></pre>
               
             </div>
             <div class="note ok">
@@ -4442,7 +4284,7 @@ export const ReviewCard = {
               </div>
               
               
-              <pre><code>const PhotoUpload = (a) =&gt; &lt;K.PhotoUpload {...a} /&gt;;</code></pre>
+              <pre><code>const PhotoUpload = (a) =&gt; &lt;Upload {...a} /&gt;;</code></pre>
               
             </div>
             <div class="note ok">
@@ -4452,11 +4294,7 @@ export const ReviewCard = {
               </div>
               
               
-              <pre><code>const ReviewCard = (a) =&gt; (
-  &lt;div className=&quot;reviews grid kit-card&quot;&gt;
-    &lt;K.ReviewCard {...a} photos={[img]} /&gt;
-  &lt;/div&gt;
-);</code></pre>
+              <pre><code>const ReviewCard = (a) =&gt; &lt;Review {...a} /&gt;;</code></pre>
               
             </div>
         </div>
@@ -4507,17 +4345,18 @@ export const ReviewCard = {
     <div class="note err">
       <div class="note-title">API error</div>
       <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
-stories/Messages.stories.jsx: (3:0)
-&gt; 3 | export default { title: &quot;Сообщения/Состояния&quot; };
+stories/Messages.stories.jsx: (4:0)
+&gt; 4 | export default { title: &quot;Сообщения/Состояния&quot; };
     | ^
 
 ./stories/Messages.stories.jsx:
+import { CityWindow, Notice } from &quot;./Examples&quot;;
 import React, { useState } from &quot;react&quot;;
 import * as K from &quot;../src/kit&quot;;
 export default { title: &quot;Сообщения/Состояния&quot; };
 export const Alert = {
   name: &quot;Ошибка&quot;,
-  render: () =&gt; &lt;K.Alert&gt;Не удалось рассчитать доставку&lt;/K.Alert&gt;,
+  render: () =&gt; &lt;Notice /&gt;,
 };
 export const Note = {
   name: &quot;Подсказка&quot;,
@@ -4551,29 +4390,13 @@ export const FaqItem = {
     &lt;/K.FaqItem&gt;
   ),
 };
-function Dialog({ Component }) {
-  const [open, set] = useState(false);
-  return (
-    &lt;&gt;
-      &lt;K.Button onClick={() =&gt; set(true)}&gt;Открыть&lt;/K.Button&gt;
-      &lt;Component
-        title=&quot;Ваш город — Москва?&quot;
-        open={open}
-        onClose={() =&gt; set(false)}
-      &gt;
-        &lt;p&gt;По городу считаем цену и срок доставки.&lt;/p&gt;
-        &lt;K.Button onClick={() =&gt; set(false)}&gt;Да, верно&lt;/K.Button&gt;
-      &lt;/Component&gt;
-    &lt;/&gt;
-  );
-}
 export const Modal = {
   name: &quot;Диалог&quot;,
-  render: () =&gt; &lt;Dialog Component={K.Modal} /&gt;,
+  render: () =&gt; &lt;CityWindow /&gt;,
 };
 export const BottomSheet = {
   name: &quot;Нижняя панель&quot;,
-  render: () =&gt; &lt;Dialog Component={K.BottomSheet} /&gt;,
+  render: () =&gt; &lt;CityWindow sheet /&gt;,
 };
 </code></pre></div>
     </div>
@@ -4596,7 +4419,7 @@ export const BottomSheet = {
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { Alert, Button, FaqItem, Note, StatusIllustration, StatusMessage } from 'ghazali-prototype';</code></pre>
+                <pre><code>import { CityWindow, Button, FaqItem, Note, StatusIllustration, StatusMessage, Notice } from 'ghazali-prototype';</code></pre>
               </div>
           
           
@@ -4607,7 +4430,7 @@ export const BottomSheet = {
               </div>
               
               
-              <pre><code>const Alert = () =&gt; &lt;K.Alert&gt;Не удалось рассчитать доставку&lt;/K.Alert&gt;;</code></pre>
+              <pre><code>const Alert = () =&gt; &lt;Notice /&gt;;</code></pre>
               
             </div>
             <div class="note ok">
@@ -4667,7 +4490,7 @@ export const BottomSheet = {
               </div>
               
               
-              <pre><code>const Modal = () =&gt; &lt;Dialog Component={K.Modal} /&gt;;</code></pre>
+              <pre><code>const Modal = () =&gt; &lt;CityWindow /&gt;;</code></pre>
               
             </div>
             <div class="note ok">
@@ -4677,7 +4500,7 @@ export const BottomSheet = {
               </div>
               
               
-              <pre><code>const BottomSheet = () =&gt; &lt;Dialog Component={K.BottomSheet} /&gt;;</code></pre>
+              <pre><code>const BottomSheet = () =&gt; &lt;CityWindow sheet /&gt;;</code></pre>
               
             </div>
         </div>
@@ -5005,49 +4828,29 @@ export const Type = {
     <div class="note err">
       <div class="note-title">API error</div>
       <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
-stories/Catalog.stories.jsx: (5:0)
-&gt; 5 | export default { title: &quot;Каталог/Товары&quot; };
+stories/Catalog.stories.jsx: (8:0)
+&gt; 8 | export default { title: &quot;Каталог/Товары&quot; };
     | ^
 
 ./stories/Catalog.stories.jsx:
+import CardsLab from &quot;./CardsLab&quot;;
+import &quot;./kit-lab.css&quot;;
+import { SizeMenu } from &quot;./Dropdown&quot;;
 import React, { useState } from &quot;react&quot;;
 import * as K from &quot;../src/kit&quot;;
 import image from &quot;../images/rug3.webp&quot;;
 
 export default { title: &quot;Каталог/Товары&quot; };
 const sizes = [&quot;130×200&quot;, &quot;160×230&quot;, &quot;200×300&quot;];
-const product = {
-  id: 3,
-  image,
-  price: &quot;6 890 ₽&quot;,
-  title: &quot;Волна&quot;,
-  href: &quot;#product&quot;,
-  sizeIndex: 1,
-  sizes,
-};
 function Card({ saved, width }) {
-  const [fav, set] = useState(saved);
-  const [added, add] = useState(false);
   return (
-    &lt;div
-      className={saved ? &quot;fav-grid&quot; : &quot;catalog&quot;}
-      style={{ display: &quot;block&quot; }}
-    &gt;
-      &lt;div
-        className=&quot;grid kit-card&quot;
-        style={{ width, maxWidth: &quot;100%&quot; }}
-        onClick={(e) =&gt; {
-          if (e.target.closest(&#39;[data-a^=&quot;toCart&quot;]&#39;)) add(true);
-        }}
-      &gt;
-        &lt;K.ProductCard
-          product={{ ...product, sizes: saved ? sizes.slice(0, 1) : sizes }}
-          favorite={fav}
-          canAdd={saved}
-          onFavorite={() =&gt; set(!fav)}
-        /&gt;
-        {added &amp;&amp; &lt;p role=&quot;status&quot;&gt;Волна · 130×200 · 1 шт.&lt;/p&gt;}
-      &lt;/div&gt;
+    &lt;div className=&quot;gh-kit&quot;&gt;
+      &lt;CardsLab
+        key={String(saved) + width}
+        single
+        initialSaved={saved}
+        initialWidth={width}
+      /&gt;
     &lt;/div&gt;
   );
 }
@@ -5081,30 +4884,7 @@ export const SizeTags = {
 };
 export const SizeSelect = {
   name: &quot;Выбор размера&quot;,
-  render: function Sizes() {
-    const [index, set] = useState(1);
-    return (
-      &lt;div
-        className=&quot;two dimensions&quot;
-        onClick={(e) =&gt; {
-          let b = e.target.closest(&#39;[data-a^=&quot;pickSize&quot;]&#39;);
-          if (b) {
-            set(Number(b.dataset.a.split(&quot;:&quot;)[1]));
-            b.closest(&quot;[popover]&quot;).hidePopover();
-          }
-        }}
-        onChange={(e) =&gt; set(+e.target.value)}
-      &gt;
-        &lt;K.SizeSelect
-          key={index}
-          sizes={[&quot;80×150&quot;, ...sizes, &quot;200×400&quot;]}
-          prices={[&quot;&quot;, &quot;6 890 ₽&quot;, &quot;9 490 ₽&quot;, &quot;12 990 ₽&quot;, &quot;&quot;]}
-          index={index}
-          wave
-        /&gt;
-      &lt;/div&gt;
-    );
-  },
+  render: () =&gt; &lt;SizeMenu /&gt;,
 };
 export const Thumbnail = {
   name: &quot;Миниатюра&quot;,
@@ -5157,8 +4937,8 @@ export const SpecsList = {
               
               
               <pre><code>Expected render to be an arrow function or function expression
-stories/Catalog.stories.jsx: (50:10)
-&gt; 50 |   render: ProductCard.render,
+stories/Catalog.stories.jsx: (30:10)
+&gt; 30 |   render: ProductCard.render,
      |           ^</code></pre>
             </div>
           
@@ -5167,7 +4947,7 @@ stories/Catalog.stories.jsx: (50:10)
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { ProductCard, SizeSelect, SizeTags, SpecsList, Tag, Thumbnail } from 'ghazali-prototype';</code></pre>
+                <pre><code>import { CardsLab, SizeTags, SpecsList, Tag, Thumbnail, SizeMenu } from 'ghazali-prototype';</code></pre>
               </div>
           
           
@@ -5207,30 +4987,7 @@ stories/Catalog.stories.jsx: (50:10)
               </div>
               
               
-              <pre><code>const SizeSelect = function Sizes() {
-  const [index, set] = useState(1);
-  return (
-    &lt;div
-      className=&quot;two dimensions&quot;
-      onClick={(e) =&gt; {
-        let b = e.target.closest(&#39;[data-a^=&quot;pickSize&quot;]&#39;);
-        if (b) {
-          set(Number(b.dataset.a.split(&quot;:&quot;)[1]));
-          b.closest(&quot;[popover]&quot;).hidePopover();
-        }
-      }}
-      onChange={(e) =&gt; set(+e.target.value)}
-    &gt;
-      &lt;K.SizeSelect
-        key={index}
-        sizes={[&quot;80×150&quot;, ...sizes, &quot;200×400&quot;]}
-        prices={[&quot;&quot;, &quot;6 890 ₽&quot;, &quot;9 490 ₽&quot;, &quot;12 990 ₽&quot;, &quot;&quot;]}
-        index={index}
-        wave
-      /&gt;
-    &lt;/div&gt;
-  );
-};</code></pre>
+              <pre><code>const SizeSelect = () =&gt; &lt;SizeMenu /&gt;;</code></pre>
               
             </div>
             <div class="note ok">
@@ -5322,11 +5079,12 @@ stories/Catalog.stories.jsx: (50:10)
     <div class="note err">
       <div class="note-title">API error</div>
       <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
-stories/Choice.stories.jsx: (3:0)
-&gt; 3 | export default { title: &quot;Выбор/Фильтры и варианты&quot; };
+stories/Choice.stories.jsx: (4:0)
+&gt; 4 | export default { title: &quot;Выбор/Фильтры и варианты&quot; };
     | ^
 
 ./stories/Choice.stories.jsx:
+import { Delivery } from &quot;./Examples&quot;;
 import React, { useState } from &quot;react&quot;;
 import * as K from &quot;../src/kit&quot;;
 export default { title: &quot;Выбор/Фильтры и варианты&quot; };
@@ -5352,22 +5110,7 @@ export const Radio = {
 };
 export const OptionCard = {
   name: &quot;Способ доставки&quot;,
-  render: function Delivery() {
-    const [value, set] = useState(0);
-    return (
-      &lt;div className=&quot;kit-stack&quot;&gt;
-        {[&quot;Пункт выдачи&quot;, &quot;Курьер до двери&quot;, &quot;Недоступно&quot;].map((name, i) =&gt; (
-          &lt;K.OptionCard
-            key={name}
-            state={i === 2 ? &quot;disabled&quot; : value === i ? &quot;selected&quot; : &quot;default&quot;}
-            onClick={() =&gt; set(i)}
-          &gt;
-            {name}
-          &lt;/K.OptionCard&gt;
-        ))}
-      &lt;/div&gt;
-    );
-  },
+  render: () =&gt; &lt;Delivery /&gt;,
 };
 export const Chip = {
   name: &quot;Быстрые и применённые фильтры&quot;,
@@ -5428,7 +5171,7 @@ export const Chip = {
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { Checkbox, Chip, OptionCard, Radio } from 'ghazali-prototype';</code></pre>
+                <pre><code>import { Delivery, Checkbox, Chip, Radio } from 'ghazali-prototype';</code></pre>
               </div>
           
           
@@ -5470,22 +5213,7 @@ export const Chip = {
               </div>
               
               
-              <pre><code>const OptionCard = function Delivery() {
-  const [value, set] = useState(0);
-  return (
-    &lt;div className=&quot;kit-stack&quot;&gt;
-      {[&quot;Пункт выдачи&quot;, &quot;Курьер до двери&quot;, &quot;Недоступно&quot;].map((name, i) =&gt; (
-        &lt;K.OptionCard
-          key={name}
-          state={i === 2 ? &quot;disabled&quot; : value === i ? &quot;selected&quot; : &quot;default&quot;}
-          onClick={() =&gt; set(i)}
-        &gt;
-          {name}
-        &lt;/K.OptionCard&gt;
-      ))}
-    &lt;/div&gt;
-  );
-};</code></pre>
+              <pre><code>const OptionCard = () =&gt; &lt;Delivery /&gt;;</code></pre>
               
             </div>
             <div class="note ok">
@@ -5554,7 +5282,7 @@ export const Chip = {
       <div class="badges">
         <label for="c-error-10--err" class="badge err as-toggle">API error</label>
         <label for="c-error-10--info" class="badge info as-toggle">1 info</label>
-        <label for="c-error-10--stories" class="badge err as-toggle">3/5 story errors</label>
+        <label for="c-error-10--stories" class="badge err as-toggle">3/6 story errors</label>
         
         
       </div>
@@ -5580,11 +5308,12 @@ export const Chip = {
     <div class="note err">
       <div class="note-title">API error</div>
       <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
-stories/01-Fields.stories.jsx: (5:0)
-&gt; 5 | export default { title: &quot;Поля/Элементы формы&quot; };
+stories/01-Fields.stories.jsx: (6:0)
+&gt; 6 | export default { title: &quot;Поля/Элементы формы&quot; };
     | ^
 
 ./stories/01-Fields.stories.jsx:
+import { Sorting, MenuStates } from &quot;./Dropdown&quot;;
 import React, { useState } from &quot;react&quot;;
 import * as K from &quot;../src/kit&quot;;
 import { InputPreview } from &quot;./InputPreview&quot;;
@@ -5625,26 +5354,27 @@ export const Select = inputStory(&quot;select&quot;, &quot;Выпадающий 
 export const SelectOption = {
   name: &quot;Вариант&quot;,
   args: { selected: true, children: &quot;Доставка&quot; },
-  render: (a) =&gt; (
-    &lt;div className=&quot;ui-options&quot;&gt;
-      &lt;K.SelectOption {...a} /&gt;
-    &lt;/div&gt;
-  ),
-};
-export const SelectMenu = {
-  name: &quot;Меню&quot;,
-  render: function Menu() {
-    const [value, set] = useState(0);
+  render: function Example({ selected, children }) {
+    const [active, set] = useState(selected);
     return (
-      &lt;K.SelectMenu
-        options={[&quot;Сначала новые&quot;, &quot;Сначала дешевле&quot;, &quot;Сначала дороже&quot;]}
-        value={value}
-        onChange={set}
-      /&gt;
+      &lt;div role=&quot;listbox&quot; className=&quot;ui-options&quot;&gt;
+        &lt;K.SelectOption selected={active} onClick={() =&gt; set(!active)}&gt;
+          {children}
+        &lt;/K.SelectOption&gt;
+      &lt;/div&gt;
     );
   },
 };
+export const SelectMenu = {
+  name: &quot;Меню&quot;,
+  render: () =&gt; &lt;Sorting /&gt;,
+};
 export const SearchField = inputStory(&quot;search&quot;, &quot;Поиск&quot;);
+
+export const DropdownStates = {
+  name: &quot;Ошибка и недоступное поле&quot;,
+  render: () =&gt; &lt;MenuStates /&gt;,
+};
 </code></pre></div>
     </div>
         </div>
@@ -5671,8 +5401,8 @@ export const SearchField = inputStory(&quot;search&quot;, &quot;Поиск&quot;
               
               
               <pre><code>Expected story to be csf factory, function or an object expression
-stories/01-Fields.stories.jsx: (36:25)
-&gt; 36 | export const TextField = inputStory(&quot;text&quot;, &quot;Однострочное поле&quot;);
+stories/01-Fields.stories.jsx: (37:25)
+&gt; 37 | export const TextField = inputStory(&quot;text&quot;, &quot;Однострочное поле&quot;);
      |                          ^</code></pre>
             </div>
             <div class="note err">
@@ -5686,8 +5416,8 @@ stories/01-Fields.stories.jsx: (36:25)
               
               
               <pre><code>Expected story to be csf factory, function or an object expression
-stories/01-Fields.stories.jsx: (37:22)
-&gt; 37 | export const Select = inputStory(&quot;select&quot;, &quot;Выпадающий список&quot;);
+stories/01-Fields.stories.jsx: (38:22)
+&gt; 38 | export const Select = inputStory(&quot;select&quot;, &quot;Выпадающий список&quot;);
      |                       ^</code></pre>
             </div>
             <div class="note err">
@@ -5701,8 +5431,8 @@ stories/01-Fields.stories.jsx: (37:22)
               
               
               <pre><code>Expected story to be csf factory, function or an object expression
-stories/01-Fields.stories.jsx: (60:27)
-&gt; 60 | export const SearchField = inputStory(&quot;search&quot;, &quot;Поиск&quot;);
+stories/01-Fields.stories.jsx: (57:27)
+&gt; 57 | export const SearchField = inputStory(&quot;search&quot;, &quot;Поиск&quot;);
      |                            ^</code></pre>
             </div>
           
@@ -5711,7 +5441,7 @@ stories/01-Fields.stories.jsx: (60:27)
                 <div class="row">
                   <span class="ex-name">Imports</span>
                 </div>
-                <pre><code>import { InputPreview, SelectMenu, SelectOption } from 'ghazali-prototype';</code></pre>
+                <pre><code>import { InputPreview, SelectOption, MenuStates, Sorting } from 'ghazali-prototype';</code></pre>
               </div>
           
           
@@ -5722,11 +5452,16 @@ stories/01-Fields.stories.jsx: (60:27)
               </div>
               
               
-              <pre><code>const SelectOption = (a) =&gt; (
-  &lt;div className=&quot;ui-options&quot;&gt;
-    &lt;K.SelectOption {...a} /&gt;
-  &lt;/div&gt;
-);</code></pre>
+              <pre><code>const SelectOption = function Example({ selected, children }) {
+  const [active, set] = useState(selected);
+  return (
+    &lt;div role=&quot;listbox&quot; className=&quot;ui-options&quot;&gt;
+      &lt;K.SelectOption selected={active} onClick={() =&gt; set(!active)}&gt;
+        {children}
+      &lt;/K.SelectOption&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
               
             </div>
             <div class="note ok">
@@ -5736,16 +5471,17 @@ stories/01-Fields.stories.jsx: (60:27)
               </div>
               
               
-              <pre><code>const SelectMenu = function Menu() {
-  const [value, set] = useState(0);
-  return (
-    &lt;K.SelectMenu
-      options={[&quot;Сначала новые&quot;, &quot;Сначала дешевле&quot;, &quot;Сначала дороже&quot;]}
-      value={value}
-      onChange={set}
-    /&gt;
-  );
-};</code></pre>
+              <pre><code>const SelectMenu = () =&gt; &lt;Sorting /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Ошибка и недоступное поле</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const DropdownStates = () =&gt; &lt;MenuStates /&gt;;</code></pre>
               
             </div>
         </div>
@@ -5897,7 +5633,7 @@ More info: https://storybook.js.org/docs/configure/integration/typescript?ref=er
       &lt;section key={size}&gt;
         &lt;div className=&quot;kit-caption&quot;&gt;
           {size.toUpperCase()} · Inter SemiBold{&quot; &quot;}
-          {size === &quot;sm&quot; ? &quot;14/20&quot; : &quot;16/22&quot;}
+          {size === &quot;sm&quot; ? &quot;14/20&quot; : size === &quot;md&quot; ? &quot;16/22&quot; : &quot;18/24&quot;}
         &lt;/div&gt;
         &lt;div className=&quot;kit-row&quot;&gt;
           {[&quot;primary&quot;, &quot;secondary&quot;].flatMap((variant) =&gt;

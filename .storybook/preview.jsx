@@ -8,6 +8,8 @@ import "../frames.css";
 import "../controls.css";
 import "../components.css";
 import "./preview.css";
+import "../stories/refined.css";
+import "../stories/order-preview.css";
 
 export default {
   parameters: {

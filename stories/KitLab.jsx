@@ -20,11 +20,21 @@ import {
   Check,
 } from "lucide-react";
 import * as K from "../src/kit";
-import * as A from "./Actions.stories";
+import {
+  Status,
+  NavMenu,
+  Scale,
+  Delivery,
+  CityWindow,
+  Notice,
+  Bill,
+  Pager,
+} from "./Examples";
+import { SizeMenu, Sorting, MenuStates, Dropdown } from "./Dropdown";
 import * as B from "./Base.stories";
 import * as C from "./Catalog.stories";
 import * as D from "./Choice.stories";
-import * as F from "./01-Fields.stories";
+
 import * as M from "./Messages.stories";
 import * as N from "./Navigation.stories";
 import * as O from "./Order.stories";
@@ -34,35 +44,32 @@ import { fields, states } from "./fieldTypes";
 import { InputPreview } from "./InputPreview";
 import "./fields.css";
 import "./kit-lab.css";
-const fieldsUrl = "./iframe.html?id=fields--gallery&viewMode=story";
+const fieldsUrl = !location.pathname.endsWith("iframe.html")
+  ? "./?fields"
+  : "./iframe.html?id=fields--gallery&viewMode=story";
 function Inputs() {
   const [key, set] = useState("text"),
     [state, choose] = useState("empty");
   return (
     <div className="kit-stack">
       <div className="gh-controls">
-        <select
-          aria-label="Поле"
+        <Dropdown
+          compact
+          label="Поле"
+          items={fields.map((f) => ({ label: f.title, value: f.id }))}
           value={key}
-          onChange={(e) => set(e.target.value)}
-        >
-          {fields.map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.title}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Состояние"
+          onChange={set}
+        />
+        <Dropdown
+          compact
+          label="Состояние"
+          items={Object.entries(states).map(([value, label]) => ({
+            value,
+            label,
+          }))}
           value={state}
-          onChange={(e) => choose(e.target.value)}
-        >
-          {Object.entries(states).map(([v, t]) => (
-            <option key={v} value={v}>
-              {t}
-            </option>
-          ))}
-        </select>
+          onChange={choose}
+        />
       </div>
       <div className="gl">
         <InputPreview
@@ -127,14 +134,19 @@ function Actions() {
       <K.LinkButton icon="right" onClick={() => add(count + 1)}>
         Добавить товар
       </K.LinkButton>
-      <A.CartBadge.render count={count} />
+      <K.IconButton
+        icon="cart"
+        label={"Очистить корзину, " + count}
+        count={count}
+        onClick={() => add(0)}
+      />
       <K.IconButton
         icon="heart"
         label="Избранное"
         active={liked}
         onClick={() => set(!liked)}
       />
-      <K.OverlayButton icon="camera" count={4} onClick={() => show(true)} />
+      <K.OverlayButton icon="zoom" count="4 фото" onClick={() => show(true)} />
       <K.Modal open={open} title="Фотографии" onClose={() => show(false)}>
         <Photos />
       </K.Modal>
@@ -218,7 +230,7 @@ function Track() {
       <O.OrderTimeline.render status={status} />
       <div className="kit-row">
         {["accepted", "packed", "shipped", "delivered", "delayed"].map((s) => (
-          <K.OrderStatus key={s} status={s} />
+          <Status key={s} status={s} />
         ))}
       </div>
     </div>
@@ -244,27 +256,12 @@ function Summary() {
           Вернуться к доставке
         </K.LinkButton>
       ) : (
-        <div
-          onClick={(e) => {
-            if (e.target.closest("button")) next(true);
-          }}
-        >
-          <O.OrderSummary.render courier={mode === "Курьер"} />
-        </div>
+        <Bill courier={mode === "Курьер"} onNext={() => next(true)} />
       )}
     </div>
   );
 }
-function City() {
-  const [city, set] = useState("Москва");
-  return (
-    <K.CitySelector
-      onClick={() => set(city === "Москва" ? "Казань" : "Москва")}
-    >
-      {city}
-    </K.CitySelector>
-  );
-}
+
 function IconLibrary() {
   const [size, set] = useState(24);
   return (
@@ -310,7 +307,8 @@ function Typography() {
         ],
         ["Заголовок раздела", "600 20px/26px Inter", "Inter · 20/26"],
         ["Основной текст", "400 16px/22px Inter", "Inter · 16/22"],
-        ["Кнопка L и M", "600 16px/22px Inter", "Inter · 16/22"],
+        ["Кнопка L", "600 18px/24px Inter", "Inter · 18/24"],
+        ["Кнопка M", "600 16px/22px Inter", "Inter · 16/22"],
         ["Кнопка S", "600 14px/20px Inter", "Inter · 14/20"],
         ["Подпись поля", "500 14px/20px Inter", "Inter · 14/20"],
         ["Подсказка", "400 14px/20px Inter", "Inter · 14/20"],
@@ -366,9 +364,17 @@ const groups = [
     ShoppingBag,
     [
       ["Галерея и миниатюры", Photos],
-      C.SizeSelect,
+      ["Выбор размера", SizeMenu],
       ["Размеры в одну строку", Sizes],
-      C.Tag,
+      [
+        "Метки",
+        () => (
+          <div className="kit-row">
+            <K.Tag>130×200</K.Tag>
+            <K.Tag tone="success">В наличии</K.Tag>
+          </div>
+        ),
+      ],
       C.SpecsList,
     ],
   ],
@@ -377,6 +383,7 @@ const groups = [
     "Кнопки",
     MousePointer2,
     [
+      ["Шкала размеров и бейдж корзины", Scale],
       ["Основные и второстепенные", Buttons, "загрузка недоступно"],
       ["Ссылки, иконки и счётчики", Actions, "корзина фотография избранное"],
     ],
@@ -385,17 +392,23 @@ const groups = [
     "fields",
     "Поля ввода",
     TextCursorInput,
+    [["Поля и состояния", Inputs, fields.map((f) => f.title).join(" ")]],
+  ],
+  [
+    "dropdowns",
+    "Выпадающие списки",
+    ChevronDown,
     [
-      ["Поля и состояния", Inputs, fields.map((f) => f.title).join(" ")],
-      F.SelectMenu,
-      F.SelectOption,
+      ["Сортировка", Sorting],
+      ["Размер, описание и цена", SizeMenu],
+      ["Ошибка и недоступное поле", MenuStates],
     ],
   ],
   [
     "filters",
     "Фильтры и выбор",
     ListChecks,
-    [D.Chip, ["Чекбоксы", Checkboxes], D.Radio, D.OptionCard],
+    [D.Chip, ["Чекбоксы", Checkboxes], D.Radio, ["Способ доставки", Delivery]],
   ],
   [
     "navigation",
@@ -403,13 +416,17 @@ const groups = [
     Compass,
     [
       N.Tabs,
-      N.Pagination,
+      ["Страницы", Pager],
       N.Breadcrumbs,
-      N.NavLink,
-      ["Город", City],
+      ["Меню", NavMenu],
+      ["Город", () => <CityWindow trigger />],
       [
         "Ссылка подвала",
-        () => <K.FooterLink href="#catalog">Каталог</K.FooterLink>,
+        () => (
+          <K.FooterLink className="g-footer" href="#checkout">
+            Доставка и оплата
+          </K.FooterLink>
+        ),
       ],
     ],
   ],
@@ -441,13 +458,21 @@ const groups = [
     "Сообщения",
     MessageCircle,
     [
-      M.Alert,
+      ["Уведомления", Notice, "ошибка предупреждение"],
       M.Note,
       M.FaqItem,
       ["Пустой экран и подтверждение", Screens, "успех избранное статус"],
     ],
   ],
-  ["dialogs", "Окна и панели", PanelsTopLeft, [M.Modal, M.BottomSheet]],
+  [
+    "dialogs",
+    "Окна и панели",
+    PanelsTopLeft,
+    [
+      ["Диалог", CityWindow],
+      ["Нижняя панель", () => <CityWindow sheet />],
+    ],
+  ],
   [
     "brand",
     "Цвета и шрифты",
@@ -467,25 +492,60 @@ const groups = [
     Array.isArray(x) ? { name: x[0], render: x[1], keywords: x[2] } : x,
   ),
 }));
+
+const guide = { id: "all", title: "Все компоненты", Icon: LayoutGrid };
+const sections = [guide, ...groups];
 const current = () =>
-  groups.find((g) => g.id === location.hash.slice(1)) || groups[0];
+  sections.find((g) => g.id === location.hash.slice(1)) || guide;
 export default function KitLab() {
   const [group, select] = useState(current),
     [query, search] = useState(""),
     [version, reset] = useState(0),
     [copied, copy] = useState(false);
   useEffect(() => {
-    const onChange = () => {
-      select(current());
+    const navigate = () => {
+      const target = current();
+      select(target);
       search("");
-      window.scrollTo(0, 0);
+      requestAnimationFrame(() => {
+        if (target === guide) window.scrollTo(0, 0);
+        else
+          document
+            .getElementById("group-" + target.id)
+            ?.scrollIntoView({ block: "start" });
+      });
     };
-    window.addEventListener("hashchange", onChange);
-    return () => window.removeEventListener("hashchange", onChange);
+    navigate();
+    window.addEventListener("hashchange", navigate);
+    return () => window.removeEventListener("hashchange", navigate);
+  }, []);
+
+  useEffect(() => {
+    let pending = 0;
+    function scroll() {
+      if (!pending)
+        pending = requestAnimationFrame(() => {
+          pending = 0;
+          const active = groups
+            .filter(
+              (g) =>
+                document
+                  .getElementById("group-" + g.id)
+                  ?.getBoundingClientRect().top <= 110,
+            )
+            .at(-1);
+          select(active || guide);
+        });
+    }
+    window.addEventListener("scroll", scroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", scroll);
+      cancelAnimationFrame(pending);
+    };
   }, []);
   useEffect(() => {
-    document.title = group.title + " · Ghazali UI";
-  }, [group]);
+    document.title = "Каталог компонентов · Ghazali";
+  }, []);
   const results = groups.filter((g) =>
     [g.title, ...g.items.flatMap((x) => [x.name, x.keywords])]
       .join(" ")
@@ -499,15 +559,27 @@ export default function KitLab() {
           <div className="gl-width gl-head">
             <K.Logo />
             <span>UI-кит</span>
-            <a href={fieldsUrl}>
-              Поля ввода <ArrowUpRight size={17} />
+            <a
+              href={
+                location.pathname.endsWith("iframe.html") &&
+                window.self !== window.top
+                  ? "../ui-kit/"
+                  : "../storybook/?path=/story/kit--gallery"
+              }
+              target="_top"
+            >
+              {location.pathname.endsWith("iframe.html") &&
+              window.self !== window.top
+                ? "Каталог"
+                : "Storybook"}{" "}
+              <ArrowUpRight size={17} />
             </a>
           </div>
         </div>
       </div>
       <div className="gh-width">
         <div className="gh-title">
-          <h1>{group.title}</h1>
+          <h1>Каталог компонентов</h1>
           <div>
             <button
               aria-label="Скопировать ссылку"
@@ -551,12 +623,17 @@ export default function KitLab() {
               />
             </label>
             <div>
-              {results.map(({ id, title, Icon }) => (
+              {(query ? results : sections).map(({ id, title, Icon }) => (
                 <a
                   href={"#" + id}
                   key={id}
                   aria-current={id === group.id ? "page" : undefined}
-                  onClick={() => search("")}
+                  onClick={() => {
+                    search("");
+                    if (id === "all") window.scrollTo(0, 0);
+                    else
+                      document.getElementById("group-" + id)?.scrollIntoView();
+                  }}
                 >
                   <Icon size={19} />
                   {title}
@@ -564,41 +641,60 @@ export default function KitLab() {
               ))}
               {!results.length && <p>Ничего не найдено</p>}
             </div>
-            <a href="./" target="_top">
-              Storybook <ArrowUpRight size={16} />
-            </a>
           </aside>
           <div className="gh-mobile">
-            <ChevronDown size={18} />
-            <select
+            <Dropdown
+              label="Раздел"
+              compact
+              items={sections.map((g) => ({ label: g.title, value: g.id }))}
               value={group.id}
-              aria-label="Раздел"
-              onChange={(e) => (location.hash = e.target.value)}
-            >
-              {groups.map((g) => (
-                <option value={g.id} key={g.id}>
-                  {g.title}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => {
+                location.hash = v;
+                if (v === "all") window.scrollTo(0, 0);
+                else document.getElementById("group-" + v)?.scrollIntoView();
+              }}
+            />
           </div>
           <div
             id="main"
             className="gh-content"
-            key={group.id + version}
+            key={version}
             onClick={(e) => {
               const a = e.target.closest("a");
+              if (
+                a &&
+                !e.defaultPrevented &&
+                a.hash &&
+                a.hash === location.hash
+              )
+                document
+                  .getElementById("group-" + a.hash.slice(1))
+                  ?.scrollIntoView();
               if (a && a.getAttribute("href") === "#") {
                 e.preventDefault();
                 location.hash = "catalog";
               }
             }}
           >
-            {group.items.map(({ name, render: View, args }) => (
-              <section className="kit-example" key={name}>
-                <h2 className="gh-caption">{name}</h2>
-                <View {...args} />
-              </section>
+            {groups.map((g) => (
+              <div className="g-group" key={g.id} id={"group-" + g.id}>
+                <h2>
+                  <a
+                    onClick={() =>
+                      document.getElementById("group-" + g.id)?.scrollIntoView()
+                    }
+                    href={"#" + g.id}
+                  >
+                    {g.title}
+                  </a>
+                </h2>
+                {g.items.map(({ name, render: View, args }) => (
+                  <section className="kit-example" key={name}>
+                    <h3 className="gh-caption">{name}</h3>
+                    <View {...args} />
+                  </section>
+                ))}
+              </div>
             ))}
           </div>
         </div>

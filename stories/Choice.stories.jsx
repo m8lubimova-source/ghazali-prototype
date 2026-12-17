@@ -1,3 +1,4 @@
+import { Delivery } from "./Examples";
 import React, { useState } from "react";
 import * as K from "../src/kit";
 export default { title: "Выбор/Фильтры и варианты" };
@@ -23,22 +24,7 @@ export const Radio = {
 };
 export const OptionCard = {
   name: "Способ доставки",
-  render: function Delivery() {
-    const [value, set] = useState(0);
-    return (
-      <div className="kit-stack">
-        {["Пункт выдачи", "Курьер до двери", "Недоступно"].map((name, i) => (
-          <K.OptionCard
-            key={name}
-            state={i === 2 ? "disabled" : value === i ? "selected" : "default"}
-            onClick={() => set(i)}
-          >
-            {name}
-          </K.OptionCard>
-        ))}
-      </div>
-    );
-  },
+  render: () => <Delivery />,
 };
 export const Chip = {
   name: "Быстрые и применённые фильтры",

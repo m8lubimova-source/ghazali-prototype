@@ -51,7 +51,10 @@ export function InputPreview({
   const error = mode === "error",
     success = mode === "success";
   useEffect(() => {
-    if (open) document.getElementById(id + "-" + active)?.scrollIntoView({ block: "nearest" });
+    if (open)
+      document
+        .getElementById(id + "-" + active)
+        ?.scrollIntoView({ block: "nearest" });
   }, [open, active, id]);
   const change = (m) => {
     setMode(m);
@@ -94,6 +97,11 @@ export function InputPreview({
   function handleKey(e) {
     if (!editable) return;
     if (f.list) {
+      if (open && (e.key === "Home" || e.key === "End") && options.length) {
+        e.preventDefault();
+        highlight(e.key === "Home" ? 0 : options.length - 1);
+        return;
+      }
       if (e.key === "Escape") {
         e.preventDefault();
         show(false);
@@ -106,7 +114,9 @@ export function InputPreview({
           open && options.length
             ? (active + (e.key === "ArrowDown" ? 1 : -1) + options.length) %
                 options.length
-            : 0,
+            : e.key === "ArrowUp"
+              ? Math.max(0, options.length - 1)
+              : Math.max(0, options.indexOf(value)),
         );
         return;
       }
@@ -153,7 +163,12 @@ export function InputPreview({
         "aria-activedescendant":
           open && options[active] ? id + "-" + active : undefined,
         "aria-autocomplete": select ? "none" : "list",
-        onClick: () => editable && show(select ? !open : true),
+        onClick: () => {
+          if (editable) {
+            if (!open) highlight(Math.max(0, options.indexOf(value)));
+            show(select ? !open : true);
+          }
+        },
         onFocus: () => {
           if (!select && editable && live && mode !== "focus") show(true);
         },

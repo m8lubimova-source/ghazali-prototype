@@ -1,3 +1,4 @@
+import { Bill, Status } from "./Examples";
 import React, { useState } from "react";
 import * as K from "../src/kit";
 export default { title: "Заказ/Оформление" };
@@ -28,7 +29,7 @@ export const OrderStatus = {
       control: "select",
     },
   },
-  render: (a) => <K.OrderStatus {...a} />,
+  render: (a) => <Status {...a} />,
 };
 export const CheckoutSteps = {
   name: "Шаги",
@@ -40,21 +41,7 @@ export const OrderSummary = {
   name: "Сводка",
   parameters: { width: 464 },
   args: { courier: false },
-  render: ({ courier }) => (
-    <K.OrderSummary
-      items={[
-        ["1 товар", "6 890 ₽"],
-        ...(courier
-          ? [
-              ["Курьер СДЭК", "690 ₽"],
-              ["Подъём на этаж", "350 ₽"],
-            ]
-          : [["Пункт выдачи СДЭК", "450 ₽"]]),
-      ]}
-      total={courier ? "7 930 ₽" : "7 340 ₽"}
-      cta={<K.Button fullWidth>Перейти к оплате</K.Button>}
-    />
-  ),
+  render: ({ courier }) => <Bill courier={courier} />,
 };
 export const MapPin = {
   name: "Метка пункта выдачи",

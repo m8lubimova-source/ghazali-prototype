@@ -74,7 +74,14 @@ export function FieldLab() {
         <div className="gl-width gl-head">
           <Logo />
           <span>UI-кит</span>
-          <a href="./iframe.html?id=kit--gallery&viewMode=story" target="_top">
+          <a
+            href={
+              location.pathname.endsWith("iframe.html")
+                ? "./iframe.html?id=kit--gallery&viewMode=story#fields"
+                : "./#fields"
+            }
+            target="_top"
+          >
             <LayoutGrid size={18} />
             <span>Все компоненты</span>
             <ArrowUpRight size={16} />

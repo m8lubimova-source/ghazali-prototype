@@ -1,15 +1,15 @@
+import { CityWindow, Pager, NavMenu } from "./Examples";
 import React, { useState } from "react";
 import * as K from "../src/kit";
 export default { title: "Навигация/Магазин" };
 export const NavLink = {
   name: "Меню",
-  args: { hasMenu: true, children: "Каталог" },
-  render: (a) => <K.NavLink href="#catalog" {...a} />,
+  render: () => <NavMenu />,
 };
 export const CitySelector = {
   name: "Город",
-  args: { children: "Москва" },
-  render: (a) => <K.CitySelector {...a} />,
+
+  render: () => <CityWindow trigger />,
 };
 export const Breadcrumbs = {
   name: "Хлебные крошки",
@@ -25,25 +25,41 @@ export const Breadcrumbs = {
 };
 export const FooterLink = {
   name: "Ссылка подвала",
-  render: () => <K.FooterLink href="#contacts">Контакты</K.FooterLink>,
+  render: () => (
+    <K.FooterLink
+      className="g-footer"
+      href="./iframe.html?id=kit--gallery&viewMode=story#checkout"
+    >
+      Доставка и оплата
+    </K.FooterLink>
+  ),
 };
 export const Tabs = {
   name: "Вкладки",
   render: function TabsDemo() {
     let [value, set] = useState(0);
     return (
-      <K.Tabs
-        items={["Описание", "Доставка", "Оплата", "Возврат"]}
-        value={value}
-        onChange={set}
-      />
+      <div className="kit-stack">
+        <K.Tabs
+          items={["Описание", "Доставка", "Возврат", "Оплата"]}
+          value={value}
+          onChange={set}
+        />
+        <span className="g-hint">
+          {
+            [
+              "Волна · 130 × 200 см",
+              "Пункт выдачи или курьер",
+              "В течение 7 дней",
+              "В течение 2 часов после оформления",
+            ][value]
+          }
+        </span>
+      </div>
     );
   },
 };
 export const Pagination = {
   name: "Страницы",
-  render: function Pages() {
-    let [page, set] = useState(1);
-    return <K.Pagination pageCount={12} page={page} onChange={set} />;
-  },
+  render: () => <Pager />,
 };

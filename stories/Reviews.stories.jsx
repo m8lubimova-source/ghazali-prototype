@@ -1,22 +1,24 @@
+import { Rating, Rates, Upload, Review } from "./Examples";
 import React, { useState } from "react";
 import * as K from "../src/kit";
 import img from "../images/rug3.webp";
 export default { title: "Отзывы/Оценки и фото" };
 export const RatingInput = {
   name: "Поставить оценку",
-  render: function Rate() {
-    let [value, set] = useState(4);
-    return <K.RatingInput value={value} onChange={set} />;
-  },
+  render: () => <Rates />,
 };
 export const RatingStars = {
   name: "Рейтинг",
-  args: { value: 4, count: 23 },
-  render: (a) => <K.RatingStars {...a} />,
+  args: { value: 4.8, count: 23 },
+  render: (a) => <Rating {...a} />,
 };
 export const AddPhotoButton = {
   name: "Добавить фото",
-  render: () => <K.AddPhotoButton />,
+  render: () => (
+    <div className="g-add">
+      <Upload maxFiles={1} />
+    </div>
+  ),
 };
 export const PhotoThumbnail = {
   name: "Превью фотографии",
@@ -31,8 +33,8 @@ export const PhotoThumbnail = {
 };
 export const PhotoUpload = {
   name: "Загрузка",
-  args: { maxFiles: 5, maxSizeMb: 10 },
-  render: (a) => <K.PhotoUpload {...a} />,
+  args: { maxFiles: 3, maxSizeMb: 10 },
+  render: (a) => <Upload {...a} />,
 };
 export const ReviewCard = {
   name: "Отзыв",
@@ -43,9 +45,5 @@ export const ReviewCard = {
     date: "12 октября",
     rating: 5,
   },
-  render: (a) => (
-    <div className="reviews grid kit-card">
-      <K.ReviewCard {...a} photos={[img]} />
-    </div>
-  ),
+  render: (a) => <Review {...a} />,
 };

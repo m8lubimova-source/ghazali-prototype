@@ -31,7 +31,7 @@ export const All = {
         <section key={size}>
           <div className="kit-caption">
             {size.toUpperCase()} · Inter SemiBold{" "}
-            {size === "sm" ? "14/20" : "16/22"}
+            {size === "sm" ? "14/20" : size === "md" ? "16/22" : "18/24"}
           </div>
           <div className="kit-row">
             {["primary", "secondary"].flatMap((variant) =>

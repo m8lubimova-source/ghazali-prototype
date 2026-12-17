@@ -19,12 +19,5 @@ export const OverlayButton = {
 export const CartBadge = {
   name: "Счётчик корзины",
   args: { count: 2 },
-  render: (a) => (
-    <div className="actions">
-      <span className="ico cart">
-        <K.Icon name="cart" />
-        <K.CartBadge {...a} />
-      </span>
-    </div>
-  ),
+  render: (a) => <K.IconButton label="Корзина" icon="cart" {...a} />,
 };

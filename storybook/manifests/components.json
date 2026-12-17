@@ -1,6 +1,24 @@
 {
   "v": 0,
   "components": {
+    "kit": {
+      "id": "kit",
+      "path": "./stories/00-00-All.stories.jsx",
+      "name": "Компоненты",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component found",
+        "message": "We could not detect the component from your story file. Specify meta.component.\nstories/00-00-All.stories.jsx: (3:0)\n> 3 | export default {\n    | ^\n\n./stories/00-00-All.stories.jsx:\nimport React from \"react\";\nimport KitLab from \"./KitLab\";\nexport default {\n  title: \"UI-кит/Компоненты\",\n  id: \"kit\",\n  parameters: { gallery: true },\n};\nexport const Gallery = { name: \"Вся библиотека\", render: () => <KitLab /> };\n"
+      },
+      "stories": [
+        {
+          "id": "kit--gallery",
+          "name": "Вся библиотека",
+          "snippet": "const Gallery = () => <KitLab />;"
+        }
+      ],
+      "import": "import { KitLab } from 'ghazali-prototype';"
+    },
     "fields": {
       "id": "fields",
       "path": "./stories/00-00-Inputs.stories.jsx",
@@ -477,6 +495,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 65
+    "durationMs": 64
   }
 }

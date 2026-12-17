@@ -15,6 +15,7 @@ export default {
     options: {
       storySort: {
         order: [
+          "UI-кит",
           "Поля",
           ["Витрина", "Комментарий"],
           "Основы",

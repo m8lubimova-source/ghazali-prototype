@@ -1,10 +1,13 @@
 export default {
+  staticDirs: [{ from: "./assets", to: "/brand" }],
   stories: ["../stories/**/*.stories.jsx"],
   framework: "@storybook/react-vite",
   managerHead: (head) =>
-    head + '<meta name="robots" content="noindex,nofollow">',
+    head +
+    '<link rel="icon" type="image/svg+xml" href="./brand/ghazali.svg"><meta name="robots" content="noindex,nofollow">',
   previewHead: (head) =>
-    head + '<meta name="robots" content="noindex,nofollow">',
+    head +
+    '<link rel="icon" type="image/svg+xml" href="./brand/ghazali.svg"><meta name="robots" content="noindex,nofollow">',
   core: { disableTelemetry: true },
   async viteFinal(config) {
     config.base = "./";

@@ -55,6 +55,11 @@
   --fg-link: var(--blue-600);
   --fg-link-hover: var(--blue-700);
   --fg-link-pressed: var(--blue-800);
+  --bg-warning: #fff8e6;
+  --br-warning: #d49122;
+  --fg-warning: #884900;
+  --bg-size: var(--bg-page);
+  --fg-size: var(--catalog-label);
   --fg-danger: #ad3436;
   --fg-success: var(--green-700);
   --fg-rating: var(--amber-500);

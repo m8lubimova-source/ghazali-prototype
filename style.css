@@ -840,7 +840,7 @@ details[open] > div {
 .mapbg {
   position: absolute;
   inset: 0;
-  background: var(--bg-surface-muted) url(images/map.webp) center/cover;
+  background: var(--bg-surface-muted) ;
 }
 .points {
   position: relative;

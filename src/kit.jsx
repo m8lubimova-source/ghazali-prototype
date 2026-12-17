@@ -46,6 +46,7 @@ import {
   MapPinned,
   Maximize2,
   Info,
+  CircleAlert,
   TriangleAlert,
   LoaderCircle,
   Clock,
@@ -104,6 +105,7 @@ const icons = {
   map: MapPinned,
   zoom: Maximize2,
   info: Info,
+  "circle-alert": CircleAlert,
   alert: TriangleAlert,
   loader: LoaderCircle,
   clock: Clock,
@@ -571,6 +573,58 @@ export function OrderStatus({ status }) {
     </Tag>
   );
 }
+
+export function SizeTags({ values }) {
+  const box = useRef(null);
+  const measure = useRef(null);
+  const [count, setCount] = useState(0);
+  const key = values.join(",");
+  React.useLayoutEffect(() => {
+    const row = box.current;
+    const tokens = measure.current.children;
+    const n = values.length;
+    let active = true;
+    function fit() {
+      if (!active) return;
+      const available = row.getBoundingClientRect().width;
+      const gap = parseFloat(getComputedStyle(row).columnGap);
+      let used = 0,
+        visible = 0;
+      for (let i = 0; i < n; i++) {
+        used += tokens[i].getBoundingClientRect().width + (i ? gap : 0);
+        const reserve =
+          i === n - 1 ? 0 : gap + tokens[n + i].getBoundingClientRect().width;
+        if (used + reserve <= available) visible = i + 1;
+      }
+      setCount(visible);
+    }
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(row);
+    document.fonts.ready.then(fit);
+    document.fonts.addEventListener("loadingdone", fit);
+    return () => {
+      active = false;
+      observer.disconnect();
+      document.fonts.removeEventListener("loadingdone", fit);
+    };
+  }, [key]);
+  const token = (value) => (
+    <span className="size-token" key={value}>
+      {value}
+    </span>
+  );
+  return (
+    <span className="size-tags" ref={box}>
+      {values.slice(0, count).map(token)}
+      {count < values.length && token("+" + (values.length - count))}
+      <span ref={measure} className="size-measure" aria-hidden="true">
+        {values.map(token)}
+        {values.slice(1).map((_, i) => token("+" + (values.length - i - 1)))}
+      </span>
+    </span>
+  );
+}
 export function ProductCard({ product: p, favorite, onFavorite, canAdd }) {
   return (
     <article className="card product-card">
@@ -593,7 +647,7 @@ export function ProductCard({ product: p, favorite, onFavorite, canAdd }) {
         <a className="card-name" href={p.href}>
           {p.title}
         </a>
-        <Tag>{p.size}</Tag>
+        <SizeTags values={p.sizes || [p.size]} />
         {canAdd ? (
           <Button variant="secondary" data-a={"toCart:" + p.id} size="sm">
             В корзину
@@ -817,7 +871,12 @@ export function SizeSelect({ sizes, prices, index, wave }) {
         }}
       >
         {sizes.map((v, i) => (
-          <option key={i} value={i}>
+          <option
+            key={i}
+            value={i}
+            hidden={wave && i === 0}
+            disabled={wave && (i === 0 || i === 4)}
+          >
             {v.replace("×", " × ")} см
           </option>
         ))}
@@ -835,7 +894,7 @@ export function SizeSelect({ sizes, prices, index, wave }) {
         </h3>
         <div role="listbox" aria-label="Размер ковра">
           {sizes.map((v, i) =>
-            !i && wave && index !== 0 ? null : (
+            !i && wave ? null : (
               <button
                 type="button"
                 disabled={wave && i === 4}

@@ -6,7 +6,7 @@
 .map-layer {
   position: absolute;
   inset: 0;
-  background: center/cover url(images/map-alt.png);
+  background: center/cover url(images/arbat.png);
   transform: scale(var(--scale));
   transform-origin: 55% 40%;
 }
@@ -2106,7 +2106,7 @@ dialog.filter-sheet h3 {
   }
   body[data-page="payment"] .error.payment-error b {
     font-size: 16px;
-    margin-left: -34px;
+    margin-left: 0;
     gap: 14px;
   }
   body[data-page="payment"] .order-heading .steps {

@@ -818,8 +818,8 @@ body :is(#filters,#filter-draft) :is(.quick-prices button,.size-filters label) {
   min-height: 24px;
   padding: 4px 10px;
   font: 500 12px/16px inter, sans-serif;
-  color: var(--fg-secondary);
-  background: var(--bg-surface-pressed) !important;
+  color: var(--fg-accent-pressed);
+  background: var(--bg-accent-subtle) !important;
   border: none;
   border-radius: 999px;
   white-space: nowrap;
@@ -886,7 +886,7 @@ dialog.filter-sheet > .close {
 #filter-draft .filter-column {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 36px;
   min-width: 0;
 }
 #filter-draft fieldset {
@@ -897,9 +897,9 @@ dialog.filter-sheet > .close {
   border: 0;
 }
 #filter-draft legend {
-  margin: 0 0 16px;
+  margin: 0 0 20px;
   padding: 0;
-  font: 700 14px/20px inter,sans-serif;
+  font: 700 16px/22px inter,sans-serif;
 }
 #filter-draft :is(.two,.measure) {
   display: grid;
@@ -984,7 +984,8 @@ body #filter-draft .size-filters label { min-width: 76px; padding-inline: 8px; }
   flex: none;
   gap: 8px;
   flex-wrap: nowrap;
-  padding: 4px 0;
+  border-top: 1px solid var(--br-default);
+  padding: 16px 0 4px;
 }
 #filter-draft .filter-actions button { padding: 0 16px; height: 48px; }
 #filter-draft .filter-actions .primary { flex: 1; }
@@ -993,11 +994,11 @@ body #filter-draft .size-filters label { min-width: 76px; padding-inline: 8px; }
   dialog.filter-sheet > .close { top: 26px; }
   #filter-draft h3 { font-size: 24px; line-height: 32px; }
   #filter-draft .filter-groups { display: flex; flex-direction: column; gap: 24px; padding-bottom: 16px; }
-  #filter-draft .filter-column { gap: 24px; }
+  #filter-draft .filter-column { gap: 32px; }
   #filter-draft .filter-groups > * { width: 100%; flex: none; }
   #filter-draft legend { margin-bottom: 12px; }
   #filter-draft .facet legend { margin-bottom: 8px; }
-  #filter-draft .tick { min-height: 40px; }
+  #filter-draft .tick { min-height: 44px; }
   #filter-draft .facet-shape { display: flex; flex-wrap: wrap; gap: 16px; }
 }
 @media (max-width: 360px) {

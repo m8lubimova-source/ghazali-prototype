@@ -141,6 +141,7 @@ const goods = ["Тишина", "Медальон", "Течение", "Волна
   ][id],
   style: [3, 1, 2, 0][id],
   base: 1,
+  available: id === 3 ? [1, 2, 3] : sizes.map((_, i) => i),
 }));
 let S = {
   city: "Москва",
@@ -379,7 +380,7 @@ function Footer() {
             </>
           }
         </div>
-        <div>
+        <div className="footer-contacts">
           <b>Связь</b>
           {
             <>
@@ -456,7 +457,9 @@ function card(g, size = g.base, shape = 0, image = "rug" + g.id) {
           href: "#product/" + [g.id, size, shape].join("/"),
           shape,
           sizeIndex: size,
-          size: sizes[size] + (shape ? " · Овал" : ""),
+          sizes: [...new Set([size, ...g.available])]
+            .filter((i) => g.available.includes(i) && (!shape || i < 4))
+            .map((i) => sizes[i]),
         },
       }}
     />
@@ -917,7 +920,7 @@ function catalogueItems(filters) {
         chosen("style", styles, g.style),
     )
     .map((g) => {
-      let variants = [g.base, ...sizes.map((_, i) => i)].filter((i) => {
+      let variants = [g.base, ...g.available].filter((i) => {
         let [w, h] = sizes[i].split("×");
         return (
           (!query.side || w === query.side || h === query.side) &&
@@ -997,7 +1000,7 @@ function catalogueItems(filters) {
             (!filters.f10 || w === +filters.f10) &&
             (!filters.f20 || h === +filters.f20) &&
             ok(0, price(id, size)) &&
-            !(size === 4 && id === 3)
+            g.available.includes(size)
           );
         })
         .map((size) => [g, size, img]);
@@ -1050,7 +1053,8 @@ function results(selection = filters) {
           </div>
           {pages > 1 && (
             <div className="more-list">
-              {currentPage < pages && btn("moreGoods", "Показать ещё", "ui-link blue")}
+              {currentPage < pages &&
+                btn("moreGoods", "Показать ещё", "ui-link blue")}
               <small>
                 Показано {Math.min(items.length, per * currentPage)} из{" "}
                 {items.length}
@@ -1478,7 +1482,9 @@ const line = (x, i, editable) => (
     )}
     <div>
       <h3>{goods[x.id].name}</h3>
-      {sizes[x.size]} см · {shapes[x.shape]}
+      {sizes[x.size].replace("×", " × ")} см
+      <br />
+      {shapes[x.shape]}
       {editable ? (
         <div className="flex">
           {
@@ -1492,9 +1498,9 @@ const line = (x, i, editable) => (
           }{" "}
           {btn("remove:" + i, "Удалить", "blue")}
         </div>
-      ) : (
+      ) : x.qty > 1 ? (
         " · " + x.qty + " шт."
-      )}
+      ) : null}
     </div>
     <b>{money(price(x.id, x.size) * x.qty)}</b>
   </div>
@@ -1647,12 +1653,24 @@ function points() {
     }))
     .filter((p) => !largeOrder() || p.i === 3);
 }
+function Attribution() {
+  return (
+    <a
+      className="map-credit"
+      href="https://www.openstreetmap.org/copyright"
+      target="_blank"
+      rel="noreferrer"
+    >
+      © OpenStreetMap contributors
+    </a>
+  );
+}
 function PickupPage() {
   const pts = points(),
     [list, setList] = React.useState(false),
     [carrier, setCarrier] = React.useState("Все"),
     [query, setQuery] = React.useState(""),
-    [point, setPoint] = React.useState(checkout.point);
+    [point, setPoint] = React.useState(checkout.point ?? pts[0]?.i);
   const shown = pts.filter(
     (p) =>
       (carrier === "Все" || carrier === p.name) &&
@@ -1703,13 +1721,18 @@ function PickupPage() {
             {shown.map((p) => (
               <button
                 key={p.i}
+                aria-label={p.name + ", " + p.addr + ", " + money(p.cost)}
+                data-point={p.i}
+                aria-pressed={point === p.i}
                 onClick={() => select(p.i)}
                 className={"pin " + (point === p.i ? "active" : "")}
                 style={{
-                  "--pin-x": [190, 130, 250, 60][p.i] + "px",
-                  "--pin-y": [50, 150, 190, 220][p.i] + "px",
-                  "--wide-x": [640, 550, 940, 1060][p.i] / 14.4 + "%",
-                  "--wide-y": [260, 100, 180, 520][p.i] + "px",
+                  "--wide-x": [774, 607, 1160, 945][p.i] / 14.4 + "%",
+                  "--wide-y": [319, 178, 142, 541][p.i] + "px",
+                  "--tablet-x": [347, 162, 542, 198][p.i] / 7.68 + "%",
+                  "--tablet-y": [178, 100, 276, 259][p.i] + "px",
+                  "--pin-x": [150, 276, 239, 44][p.i] / 3.75 + "%",
+                  "--pin-y": [125, 60, 207, 204][p.i] + "px",
                 }}
               >
                 {null}
@@ -1743,6 +1766,7 @@ function PickupPage() {
           >
             {icon("location")}
           </button>
+          <Attribution />
         </div>
         <div className="points">
           <div className="pickup-intro">
@@ -1826,7 +1850,7 @@ function PickupPage() {
               data-point={selected?.i}
               disabled={!selected}
             >
-              Привезти сюда {selected ? "· " + money(selected.cost) : ""}
+              Выбрать пункт {selected ? "· " + money(selected.cost) : ""}
             </button>
           </div>
         </div>
@@ -1848,6 +1872,85 @@ function arrival(days, baseDate = Date.now()) {
     })
     .join(" – ");
 }
+function CarrierLogo({ index }) {
+  const file = ["cdek.svg", "boxberry.png", "pek.svg", "dl.svg", "post.svg"][
+    index
+  ];
+  return (
+    <img
+      className="carrier-logo"
+      alt=""
+      width="32"
+      height="32"
+      src={"images/" + file}
+    />
+  );
+}
+// Demo quotes are valid for one basket and destination only.
+const demoIncrease = 100;
+function quoteKey() {
+  const { method, street, carrier, point, lift } = checkout;
+  return JSON.stringify([
+    S.bag,
+    S.city,
+    method === 1 ? [street, carrier, !!lift] : point,
+  ]);
+}
+function activeQuote() {
+  return checkout.quote?.key === quoteKey() ? checkout.quote : null;
+}
+function setQuote(state) {
+  const quote = { key: quoteKey(), state };
+  checkout.quote = quote;
+  render();
+  if (state === "loading") {
+    setTimeout(() => {
+      if (checkout.quote !== quote) return;
+      delete checkout.quote;
+      if (route === "checkout") render();
+    }, 1200);
+  }
+}
+function DeliveryDemo({ ship }) {
+  const state = activeQuote()?.state;
+  return (
+    <>
+      <details className="delivery-demo" open={!!state}>
+        <summary>Демо · расчёт доставки</summary>
+        <div className="flex">
+          {btn("quote:loading", "Пересчитать", "blue")}
+          {!ship.courier && btn("quote:empty", "Нет пунктов", "blue")}
+          {!!ship.cost && btn("quote:changed", "Изменение тарифа", "blue")}
+          {btn("quote:failed", "Сбой доставки", "blue")}
+        </div>
+      </details>
+      {state === "loading" && (
+        <div role="status">Рассчитываем стоимость и срок доставки…</div>
+      )}
+      {state === "empty" && (
+        <div role="status">
+          Подходящих пунктов нет. Измените город или выберите курьера.
+        </div>
+      )}
+      {state === "failed" && (
+        <div className="quote-alert" role="alert">
+          <b>{icon("info")}Не удалось рассчитать доставку</b>
+          {btn("quote:loading", "Повторить расчёт", "blue")}
+        </div>
+      )}
+      {state === "changed" && (
+        <div className="quote-alert warning" role="alert">
+          <b>{icon("info")}Тариф изменился</b>
+          <p>
+            Доставка стоила {money(ship.cost - demoIncrease)}, теперь{" "}
+            {money(ship.cost)}.
+          </p>
+          {btn("quote:accepted", "Подтвердить тариф", "blue")}
+        </div>
+      )}
+    </>
+  );
+}
 function shipment() {
   let c = checkout,
     p = points().find((p) => p.i === c.point),
@@ -1859,7 +1962,11 @@ function shipment() {
       c.liftType || 0
     ],
     company: courier ? carriers[j] : p?.name || "",
-    cost: courier ? rates[j] : p?.cost || 0,
+    cost:
+      (courier ? rates[j] : p?.cost || 0) +
+      (["changed", "accepted"].includes(activeQuote()?.state)
+        ? demoIncrease
+        : 0),
     lift: courier && c.lift ? 350 : 0,
     displayAddress: courier
       ? [c.street, c.flat && "кв. " + c.flat].filter(Boolean).join(", ") +
@@ -1919,10 +2026,7 @@ function summary(items, s, cta = null, order = false, terms = null) {
     <>
       <h3>{route === "tracking" ? "Состав заказа" : "Ваш заказ"}</h3>
       {items.map((x) => line(x))}
-      {row(
-        "Товары (" + items.reduce((a, x) => a + x.qty, 0) + ")",
-        money(base),
-      )}
+      {row(itemCountLabel(items.reduce((a, x) => a + x.qty, 0)), money(base))}
       {row(
         s.courier
           ? "Курьер " + s.company
@@ -1949,9 +2053,11 @@ function summary(items, s, cta = null, order = false, terms = null) {
       {terms}
       {route === "checkout" ? (
         <small>
-          {s.cost
-            ? "Оплата картой «Мир», через СБП или SberPay — на следующем шаге."
-            : "Чтобы перейти к оплате, выберите пункт выдачи — от него зависят цена и срок."}
+          {activeQuote()?.state === "empty"
+            ? "Измените город или выберите курьера."
+            : s.cost
+              ? "Оплата картой «Мир», через СБП или SberPay — на следующем шаге."
+              : "После выбора пункта покажем точную сумму и срок доставки."}
         </small>
       ) : (
         ""
@@ -1975,9 +2081,10 @@ function CheckoutPage() {
   if (!count()) return <CartPage />;
   let c = checkout,
     s = shipment();
+  const quote = activeQuote()?.state;
   let courier = (
     <>
-      <h3>Адрес</h3>
+      <h3 className="delivery-subhead">Адрес</h3>
       {input("street", "Улица и дом", c.street, "text", {
         ...required,
         list: "addresses",
@@ -2006,52 +2113,63 @@ function CheckoutPage() {
         defaultChecked={!!c.lift}
         label={
           <>
-            <b>Поднять на этаж</b> + 350 ₽
+            <b>Поднять на этаж</b>
+            <strong>+ 350 ₽</strong>
             <small>
-              Курьер занесёт ковёр в квартиру. Цену считает перевозчик по этажу.
+              Курьер занесёт ковёр в квартиру
+              {c.floor ? " на " + c.floor + "-м этаже" : ""}.
             </small>
           </>
         }
       />
-      <h3>Перевозчик</h3>
+      <h3 className="delivery-subhead">Перевозчик</h3>
       <small>
-        Цены и сроки — от перевозчиков прямо сейчас. Сумма с доставкой
-        окончательная.
+        Сравните сроки и стоимость. Подъём на этаж указан отдельно в итоге.
       </small>
-      {carriers.map((name, i) =>
-        i === 4 ? (
-          <button type="button" key={name} disabled className="choice">
-            <span>
-              {name}
-              <small>Курьером не возит рулон {rollLength()} см</small>
-            </span>
-            Недоступно
-          </button>
-        ) : (
-          btn(
-            "carrier:" + i,
-            <>
+      <div className="carrier-options">
+        {carriers.map((name, i) =>
+          i === 4 ? (
+            <button
+              type="button"
+              key={name}
+              disabled
+              className="choice carrier"
+            >
+              <CarrierLogo index={i} />
               <span>
                 {name}
-                <small>
-                  Курьер ·{" "}
-                  {
-                    [
-                      "2–4 дня · Дешевле всех",
-                      "3–5 дней",
-                      "3–5 дней",
-                      "1–3 дня · Быстрее всех",
-                      "2–3 дня",
-                    ][i]
-                  }
-                </small>
+                <small>Рулон {rollLength()} см не подходит по длине</small>
               </span>
-              <b>{money(rates[i])}</b>
-            </>,
-            "choice " + ((+c.carrier || 0) === i ? "chosen" : ""),
-          )
-        ),
-      )}
+              <span className="unavailable">Недоступно</span>
+            </button>
+          ) : (
+            btn(
+              "carrier:" + i,
+              <>
+                <CarrierLogo index={i} />
+                <span>
+                  {name}
+                  <small>
+                    Курьер ·{" "}
+                    {
+                      ["2–4 дня", "3–5 дней", "3–5 дней", "1–3 дня", "2–3 дня"][
+                        i
+                      ]
+                    }
+                  </small>
+                </span>
+                {(i === 0 || i === 3) && (
+                  <span className="benefit">
+                    {i ? "Быстрее всех" : "Дешевле всех"}
+                  </span>
+                )}
+                <b>{money(i === (+c.carrier || 0) ? s.cost : rates[i])}</b>
+              </>,
+              "choice carrier " + ((+c.carrier || 0) === i ? "chosen" : ""),
+            )
+          ),
+        )}
+      </div>
     </>
   );
   let pick = (
@@ -2061,29 +2179,32 @@ function CheckoutPage() {
         {s.cost ? link("pickup", "Изменить", "blue") : ""}
       </div>
       {s.cost ? (
-        <div className="pickup-card">
-          <img src="images/map.webp" alt="" />
-          <div>
-            <b>{s.displayAddress || s.address}</b>
-            <small>
-              {s.company} · {money(s.cost)} · {s.days}
-            </small>
-            <small>Пн–Сб 10:00–20:00 · хранение 7 дней</small>
-          </div>
-        </div>
+        <>
+          <a href="#pickup" className="pickup-card">
+            <span className="map-thumb" />
+            <div>
+              <b>{s.displayAddress || s.address}</b>
+              <small>
+                {s.company} · {money(s.cost)} · {s.days}
+              </small>
+              <small>Пн–Сб 10:00–20:00 · хранение 7 дней</small>
+            </div>
+          </a>
+          <Attribution />
+        </>
       ) : (
         <>
           <small>
-            На карте — пункты, куда помещается рулон {rollLength()} см. У
-            каждого своя цена и срок.
+            Покажем только пункты, которые принимают рулон длиной {rollLength()}
+             см.
           </small>
           <div className="pickup-card empty-pick">
             <span className="pickup-pin">
               <Kit.Icon name="pin" size={20} />
             </span>
             <div>
-              <b>Пункт ещё не выбран</b>
-              <small>Цена и срок доставки появятся после выбора.</small>
+              <b>Выберите удобный адрес</b>
+              <small>Сравните цены и сроки на карте.</small>
             </div>
             <Kit.LinkButton href="#pickup">Выбрать на карте</Kit.LinkButton>
           </div>
@@ -2102,7 +2223,9 @@ function CheckoutPage() {
         <div className="stack">
           {wrap(
             <>
-              <h3>Доставка</h3>
+              <h3 className="checkout-step">
+                <span>1</span>Доставка
+              </h3>
               <div className="city-line">
                 {icon("pin")}Доставка в{" "}
                 {S.city === "Москва" ? "Москву" : S.city}
@@ -2127,13 +2250,20 @@ function CheckoutPage() {
                   "choice " + (s.courier ? "chosen" : ""),
                 )}
               </div>
-              {s.courier ? courier : <div className="pickup-block">{pick}</div>}
+              {s.courier
+                ? courier
+                : quote !== "empty" && (
+                    <div className="pickup-block">{pick}</div>
+                  )}
+              {demoMode && <DeliveryDemo ship={s} />}
             </>,
             "stack",
           )}
           {wrap(
             <>
-              <h3>Получатель</h3>
+              <h3 className="checkout-step">
+                <span>2</span>Получатель
+              </h3>
               <div className="two">
                 {input("first", "Имя", c.first, "text", required)}
                 {input("last", "Фамилия", c.last, "text", required)}
@@ -2171,12 +2301,16 @@ function CheckoutPage() {
         {summary(
           S.bag,
           s,
-          s.cost ? (
+          quote === "empty" ? (
+            btn("method:1", "Курьер до двери", "primary")
+          ) : quote && quote !== "accepted" ? (
+            <button disabled className="primary">
+              {quote === "loading" ? "Рассчитываем…" : "Перейти к оплате"}
+            </button>
+          ) : s.cost ? (
             <button className="primary">Перейти к оплате</button>
           ) : (
-            <button className="primary" disabled>
-              Перейти к оплате
-            </button>
+            link("pickup", "Выбрать пункт выдачи", "primary")
           ),
         )}
       </form>
@@ -2216,6 +2350,7 @@ function orderStart() {
     state: "waiting",
   });
   checkout.edit = o.id;
+  sessionStorage.setItem("delivery:" + o.id, JSON.stringify(checkout));
   save();
   location.hash = "payment/" + o.id;
 }
@@ -2297,9 +2432,9 @@ function PaymentPage({ order: o }) {
                       role="alert"
                       tabIndex="-1"
                     >
-                      <b>{icon("info")} Оплата не прошла</b>Банк отклонил
-                      платёж. Деньги не списаны. Попробуйте ещё раз или выберите
-                      другой способ — заказ мы сохранили.
+                      <b>{icon("circle-alert")} Оплата не прошла</b>Банк
+                      отклонил платёж. Заказ сохранён. Повторите оплату или
+                      выберите другой способ.
                     </p>
                   ) : o.state === "cancel" ? (
                     <p>Вы отменили оплату. Заказ сохранён.</p>
@@ -2406,31 +2541,34 @@ function OrderDetails({ order: o, tracking = false, labels = [] }) {
       ))}
       {!tracking && (
         <>
-          {row(
-            "Способ получения",
-            s.courier ? "Курьер до двери" : "Пункт выдачи",
-          )}
+          {row("Способ получения", s.courier ? "Курьер" : "Пункт выдачи")}
           {row("Срок доставки", s.days + " · " + s.company)}
         </>
       )}
       {row(
         "Адрес",
-        (s.courier ? "" : "Пункт ") +
-          s.company +
-          ", " +
-          (s.displayAddress || s.address),
+        s.courier
+          ? (s.displayAddress || s.address).split(" · ")[0]
+          : "Пункт " + s.company + ", " + (s.displayAddress || s.address),
       )}
       {tracking ? (
         row("Статус заказа", labels[o.stage])
       ) : (
         <>
           {row("Сумма", money(amount))}
-          {row("Доставка", money(shipping))}
+          {row(s.lift ? "Доставка и подъём" : "Доставка", money(shipping))}
         </>
       )}
       <div className="paid-total">
         {row(
-          <div>Оплачено{tracking && <small>Включая доставку</small>}</div>,
+          <div>
+            Оплачено
+            {tracking && (
+              <small>
+                {s.lift ? "С доставкой и подъёмом" : "Включая доставку"}
+              </small>
+            )}
+          </div>,
           money(amount + shipping),
         )}
       </div>
@@ -2439,6 +2577,7 @@ function OrderDetails({ order: o, tracking = false, labels = [] }) {
 }
 function SuccessPage({ order: o }) {
   if (!o) return <LookupPage />;
+  if (o.state !== "paid") return <PaymentPage order={o} />;
   return (
     <>
       {wrap(
@@ -2452,8 +2591,8 @@ function SuccessPage({ order: o }) {
           }
           <h1>Заказ оформлен и оплачен</h1>
           <p>
-            Номер заказа — {o.id}. Подтверждение заказа и электронный чек придут
-            на вашу почту.
+            Номер заказа — {o.id}. Подтверждение и чек отправили на почту. Номер
+            для отслеживания придёт, как только передадим ковёр перевозчику.
           </p>
         </>,
         "center",
@@ -3346,10 +3485,14 @@ function navigate() {
     else
       product = {
         id: +arg,
-        size: sizes[+b] ? +b : goods[+arg].base,
+        size: goods[+arg].available.includes(+b) ? +b : goods[+arg].base,
         shape: +shape === 1 ? 1 : 0,
         tab: 0,
       };
+  }
+  if (route === "payment" && getOrder() && checkout.edit !== +arg) {
+    const saved = sessionStorage.getItem("delivery:" + arg);
+    if (saved) checkout = JSON.parse(saved);
   }
   if (route === "checkout" || route === "pickup") {
     if (!points().some((p) => p.i === checkout.point)) delete checkout.point;
@@ -3439,6 +3582,7 @@ document.addEventListener("keydown", (e) => {
     zoom(slide + (e.key === "ArrowRight" ? 1 : -1));
 });
 function updateBag() {
+  delete checkout.quote;
   delete checkout.point;
   save();
   render();
@@ -3798,30 +3942,42 @@ document.addEventListener("click", (e) => {
       notice = setTimeout(() => (msg.className = ""), 7000);
       break;
     }
+    case "quote":
+      if (demoMode) {
+        if (val === "empty") delete c.point;
+        setQuote(val);
+      }
+      break;
     case "method":
+      delete c.quote;
       c.method = i;
       render();
       break;
     case "carrier":
+      delete c.quote;
       c.carrier = i;
       render();
       break;
     case "point":
       break;
     case "confirmPoint":
-      c.point = Number($("[data-a=confirmPoint]").dataset.point);
+      delete c.quote;
+      c.point = Number(el.dataset.point);
       c.method = 0;
       location.hash = "checkout";
       break;
     case "courier":
+      delete c.quote;
       c.method = 1;
       location.hash = "checkout";
       break;
     case "editOrder":
+      if (["pending", "paid"].includes(o.state)) break;
+      S.city = o.ship.address.split(",")[0];
       if (checkout.edit !== o.id) {
-        S.city = o.ship.address.split(",")[0];
         checkout = {
           ...o.options,
+          ...JSON.parse(sessionStorage.getItem("delivery:" + o.id) || "{}"),
         };
       }
       checkout.edit = o.id;
@@ -3836,16 +3992,18 @@ document.addEventListener("click", (e) => {
       break;
     case "pay":
     case "status":
+      if (o.state === "paid" || (o.state === "pending" && k !== "status"))
+        break;
       pop(
         <>
-          <h2>Демо-оплата</h2>
+          <h2>{o.state === "pending" ? "Статус платежа" : "Демо-оплата"}</h2>
           <p>Деньги не списываются. Выберите результат для проверки.</p>
           <div className="stack">
             {btn("result:paid", "Успешная оплата", "primary")}
             {btn("result:pending", "Проверяем платёж")}
             {btn("result:failed", "Отказ банка")}
             {btn("result:cancel", "Отмена покупателем")}
-            {btn("result:expired", "Истёк резерв")}
+            {o.state !== "pending" && btn("result:expired", "Истёк резерв")}
           </div>
         </>,
       );
@@ -3860,6 +4018,7 @@ document.addEventListener("click", (e) => {
       if (val === "expired") o.created -= 7200000;
       if (val === "paid") {
         if (JSON.stringify(o.items) === JSON.stringify(S.bag)) S.bag = [];
+        sessionStorage.removeItem("delivery:" + o.id);
         checkout = {};
         location.hash = "success/" + o.id;
       }
@@ -4014,7 +4173,7 @@ function previews() {
 document.addEventListener("input", (e) => {
   let t = e.target,
     v = t.value;
-  if (t.form?.id === "checkout")
+  if (t.form?.id === "checkout" && t.name)
     checkout[t.name] = t.type === "checkbox" ? t.checked : v;
   if (t.form?.id === "lookup") {
     draw($("#lookup-error"), null);
@@ -4050,7 +4209,19 @@ document.addEventListener("change", async (e) => {
     );
     draw($(".purchase"), purchase());
   }
-  if (t.name === "lift") {
+  if (t.name === "floor" && t.form?.id === "checkout") {
+    const note = t.form.querySelector(".tick:has([name=lift]) small");
+    if (note)
+      note.textContent =
+        "Курьер занесёт ковёр в квартиру" +
+        (t.value ? " на " + t.value + "-м этаже" : "") +
+        ".";
+  }
+  if (
+    t.name === "lift" ||
+    (t.name === "street" && checkout.quote && !activeQuote())
+  ) {
+    delete checkout.quote;
     let y = scrollY;
     render();
     window.scrollTo(0, y);
@@ -4092,11 +4263,16 @@ document.addEventListener("submit", (e) => {
       n.setAttribute("aria-invalid", "true");
       draw(
         $("#lookup-error"),
-        <div role="alert" className="error">
+        <div
+          role="alert"
+          className={
+            msg === "Заказ не найден" ? "error lookup-warning" : "error"
+          }
+        >
           {msg === "Заказ не найден" ? (
             <>
               <b>
-                {icon("info")} {msg}
+                {icon("circle-alert")} {msg}
               </b>
               <p>
                 Проверьте номер в письме-подтверждении и телефон, который
@@ -4129,12 +4305,15 @@ document.addEventListener("submit", (e) => {
       }
       currentPage = 1;
       expanded = false;
-      filters = Object.fromEntries(Object.entries(d).filter(([, value]) => value !== ""));
+      filters = Object.fromEntries(
+        Object.entries(d).filter(([, value]) => value !== ""),
+      );
       remember();
       modal.close();
       render();
       break;
     case "city":
+      delete checkout.quote;
       S.city = d.city.trim();
       delete checkout.point;
       save();
@@ -4146,8 +4325,14 @@ document.addEventListener("submit", (e) => {
       location.hash = "search/" + encodeURIComponent(d.q.trim());
       break;
     case "checkout":
-      Object.assign(checkout, d);
-      if (shipment().cost) orderStart();
+      Object.assign(checkout, d, {
+        lift: !!f.elements.lift?.checked && checkout.method === 1,
+      });
+      if (
+        shipment().cost &&
+        (!activeQuote() || activeQuote().state === "accepted")
+      )
+        orderStart();
       break;
     case "lookup":
       if (!S.orders.some((z) => z.id === Number(d.number)))

@@ -161,6 +161,7 @@
 }
 .gh-toggle button {
   min-width: 36px;
+  min-height: var(--action-height-sm);
   padding: 8px 11px;
   border-radius: 10px;
 }
@@ -373,8 +374,8 @@
     aspect-ratio: 168/174;
   }
   .gh-toggle button {
-    font-size: 13px;
-    padding: 8px;
+    font-size: 14px;
+    padding: 6px;
     min-width: 30px;
   }
   .gh-swatches {
@@ -511,4 +512,40 @@
 }
 .gh-kit .gh-content .kit-example > .row {
   margin-bottom: 12px;
+}
+
+.g-scale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--g-line);
+}
+.g-scale > div {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.g-scale span {
+  color: var(--g-muted);
+  font:
+    500 14px/20px Inter,
+    sans-serif;
+}
+@media (max-width: 620px) {
+  .g-scale {
+    display: grid;
+    gap: 16px;
+  }
+  .g-scale > div {
+    grid-template-columns: 80px 1fr;
+    justify-items: start;
+    align-items: center;
+    gap: 8px;
+  }
+  .g-scale span {
+    grid-row: 1;
+    grid-column: 1;
+  }
 }

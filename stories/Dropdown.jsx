@@ -163,8 +163,8 @@ export function Dropdown({
               onClick={() => choose(i)}
             >
               <Check size={16} />
-              <span>
-                {label}
+              <span className="g-option-copy">
+                <span>{label}</span>
                 {hint && <small>{hint}</small>}
               </span>
               {price && <strong>{price}</strong>}

@@ -1,27 +1,39 @@
 import React, { useEffect, useState } from "react";
 import * as K from "../src/kit";
 import rug from "../images/rug3.webp";
+import { Dropdown } from "./Dropdown";
 import { Toggle } from "./CardsLab";
 
 export function Scale() {
   const [count, set] = useState(2);
   return (
     <div className="kit-stack">
-      <div className="kit-row">
-        {["lg", "md", "sm"].map((size) => (
-          <K.Button size={size} key={size} onClick={() => set((n) => n + 1)}>
-            В корзину
-          </K.Button>
+      <div className="g-scale">
+        {[
+          ["sm", "S", 40],
+          ["md", "M", 48],
+          ["lg", "L", 56],
+        ].map(([size, label, height]) => (
+          <div key={size}>
+            <K.Button size={size} onClick={() => set((n) => n + 1)}>
+              В корзину
+            </K.Button>
+            <span>
+              {label} · {height} px
+            </span>
+          </div>
         ))}
-        <K.IconButton
-          label={"Корзина, " + count}
-          icon="cart"
-          count={count}
-          onClick={() => set(0)}
-        />
       </div>
       <div className="gh-controls">
-        <span>Товаров в корзине</span>
+        <div className="kit-row">
+          <K.IconButton
+            label={"Очистить корзину, товаров " + count}
+            icon="cart"
+            count={count}
+            onClick={() => set(0)}
+          />
+          <span>Товаров в корзине</span>
+        </div>
         <Toggle
           label="Количество товаров"
           values={[0, 1, 2, 9, 10, 99, 100]}
@@ -287,6 +299,16 @@ export function Pager() {
         onClick={() => set(page - 1)}
       />
       <K.Pagination pageCount={12} page={page} onChange={set} />
+      <Dropdown
+        compact
+        label="Страница"
+        value={page}
+        onChange={set}
+        items={Array.from({ length: 12 }, (_, i) => ({
+          label: i + 1 + " из 12",
+          value: i + 1,
+        }))}
+      />
       <K.IconButton
         label="Следующая страница"
         icon="chevron-right"

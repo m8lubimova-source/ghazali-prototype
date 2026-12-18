@@ -1,6 +1,6 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import "../.storybook/preview.jsx";
+import "./styles";
 import KitLab from "./KitLab";
 import { FieldLab } from "./FieldLab";
 const fields = new URLSearchParams(location.search).has("fields");

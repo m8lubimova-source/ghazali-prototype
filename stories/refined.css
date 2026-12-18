@@ -1,5 +1,6 @@
 /* Component tokens live in the preview until design approval. */
 :root {
+  --action-height-sm: 40px;
   --g-l: 600 18px/24px Inter, sans-serif;
   --g-m: 600 16px/22px Inter, sans-serif;
   --g-s: 600 14px/20px Inter, sans-serif;
@@ -101,7 +102,7 @@ body.sb-show-main {
 }
 #main .kit-example :is(.primary, .soft):is(.ui-lg, .ui-md, .ui-sm) {
   font: var(--g-m);
-  min-height: 48px;
+  min-height: var(--action-height);
   height: auto;
   padding: 12px 20px;
   border-radius: 12px;
@@ -121,12 +122,13 @@ body.sb-show-main {
 #main .kit-example :is(.primary, .soft).ui-lg {
   font: var(--g-l);
   padding: 14px 24px;
-  min-height: 56px;
+  min-height: var(--action-height-lg);
   border-radius: 16px;
 }
 #main .kit-example :is(.primary, .soft).ui-sm {
   font: var(--g-s);
-  padding: 12px 16px;
+  min-height: var(--action-height-sm);
+  padding: 8px 16px;
 }
 #main .kit-example .product-card .size-tags + .soft {
   margin-top: 16px;
@@ -191,8 +193,8 @@ body.sb-show-main {
   border-radius: 12px;
 }
 #main .kit-example .ico:not(.heart, .close) {
-  width: 40px;
-  height: 40px;
+  width: var(--action-height-sm);
+  height: var(--action-height-sm);
   position: relative;
   display: inline-grid;
   place-items: center;
@@ -284,6 +286,7 @@ body.sb-show-main {
   background: var(--neutral-100);
 }
 .g-select [role="listbox"] {
+  container-type: inline-size;
   position: fixed;
   z-index: 2000;
   padding: 8px;
@@ -311,7 +314,10 @@ body.sb-show-main {
   cursor: pointer;
 }
 .g-select [role="option"] + [role="option"] {
-  margin-top: 2px;
+  margin-top: 4px;
+}
+.g-select [role="option"]:has(small) + [role="option"] {
+  margin-top: 8px;
 }
 .g-select [role="option"] svg {
   color: var(--g-blue);
@@ -363,19 +369,31 @@ body.sb-show-main {
 .gl .gl-field:has([aria-expanded="true"]) .gl-tail {
   transform: rotate(180deg);
 }
-@media (max-width: 520px) {
-  .g-select [role="option"] {
-    gap: 6px;
-    padding: 8px;
-  }
+@container (max-width:350px) {
   .g-select [role="option"]:has(small) {
-    grid-template-columns: 16px minmax(0, 1fr);
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+    gap: 2px 6px;
+    padding: 8px;
     font: var(--g-s);
   }
-  .g-select [role="option"] strong {
-    grid-column: 2;
+  .g-select [role="option"]:has(small) .g-option-copy {
+    display: contents;
+  }
+  .g-select [role="option"]:has(small) strong {
+    grid-column: 3;
+    grid-row: 1;
     font: var(--g-s);
   }
+  .g-select [role="option"]:has(small) small {
+    grid-column: 2/4;
+    grid-row: 2;
+    margin: 0;
+  }
+  .g-select [role="option"][aria-disabled="true"] strong {
+    font: var(--g-caption);
+  }
+}
+@media (max-width: 520px) {
   .g-select.g-inline {
     width: 100%;
   }
@@ -603,7 +621,28 @@ body.sb-show-main {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+}
+.g-pager {
+  container-type: inline-size;
+}
+.g-pager .g-select {
+  display: none;
+}
+@container (max-width:423px) {
+  #main .kit-example .g-pager .ui-pages {
+    display: none;
+  }
+  #main .kit-example .g-pager .g-select {
+    display: block;
+    width: min(144px, 100% - 96px);
+  }
+  #main .kit-example .g-pager .g-select > button {
+    height: var(--action-height-sm);
+  }
+  #main .kit-example .g-pager .g-select [role="listbox"] {
+    min-width: 144px;
+  }
 }
 #main .kit-example .g-pager .ui-pages {
   margin: 0;
@@ -651,7 +690,7 @@ body.sb-show-main {
   font:
     500 14px/20px Inter,
     sans-serif;
-  min-height: 36px;
+  min-height: var(--action-height-sm);
   border-radius: 12px;
   background: var(--neutral-100);
   display: inline-flex;
@@ -668,21 +707,6 @@ body.sb-show-main {
   #main .kit-example .tabs button {
     padding: 10px;
     border-radius: 10px;
-  }
-  #main .kit-example .g-pager .ui-pages {
-    gap: 3px;
-  }
-  #main .kit-example .g-pager .ui-pages :is(button, span),
-  #main .kit-example .g-pager .ico {
-    width: 30px;
-    height: 36px;
-    min-width: 0;
-  }
-  #main .kit-example .g-pager .ui-pages span {
-    width: 12px;
-  }
-  .g-pager {
-    gap: 3px;
   }
 }
 
@@ -726,7 +750,7 @@ body.sb-show-main {
 #main .kit-example .ui-photo:hover svg {
   color: var(--fg-danger);
 }
-#main .kit-example .g-pager span {
+#main .kit-example .g-pager .ui-pages span {
   white-space: nowrap;
   overflow-wrap: normal;
   letter-spacing: -1px;

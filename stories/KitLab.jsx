@@ -94,7 +94,7 @@ function Buttons() {
       <div className="gh-controls">
         <Toggle
           label="Размер"
-          values={["L", "M", "S"]}
+          values={["S", "M", "L"]}
           value={size}
           set={set}
         />
@@ -559,21 +559,11 @@ export default function KitLab() {
           <div className="gl-width gl-head">
             <K.Logo />
             <span>UI-кит</span>
-            <a
-              href={
-                location.pathname.endsWith("iframe.html") &&
-                window.self !== window.top
-                  ? "../ui-kit/"
-                  : "../storybook/?path=/story/kit--gallery"
-              }
-              target="_top"
-            >
-              {location.pathname.endsWith("iframe.html") &&
-              window.self !== window.top
-                ? "Каталог"
-                : "Storybook"}{" "}
-              <ArrowUpRight size={17} />
-            </a>
+            {location.pathname.endsWith("iframe.html") && (
+              <a href="../ui-kit/" target="_top">
+                Открыть каталог <ArrowUpRight size={17} />
+              </a>
+            )}
           </div>
         </div>
       </div>

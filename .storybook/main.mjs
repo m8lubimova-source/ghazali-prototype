@@ -1,5 +1,5 @@
 export default {
-  staticDirs: [{ from: "./assets", to: "/brand" }],
+  staticDirs: [{ from: "../stories/brand", to: "/brand" }],
   stories: ["../stories/**/*.stories.jsx"],
   framework: "@storybook/react-vite",
   managerHead: (head) =>

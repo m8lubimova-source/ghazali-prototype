@@ -358,10 +358,3 @@
     height: 100%;
   }
 }
-@media (max-width: 560px) {
-  #main .kit-example .g-pager .ui-pages button,
-  #main .kit-example .g-pager .ico {
-    width: clamp(29px, calc((100vw - 120px) / 7), 40px);
-    height: clamp(29px, calc((100vw - 120px) / 7), 40px);
-  }
-}

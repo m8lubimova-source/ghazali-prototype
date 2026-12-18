@@ -3000,10 +3000,11 @@ More info: https://storybook.js.org/docs/configure/integration/typescript?ref=er
               
               <pre><code>const All = () =&gt; (
   &lt;div className=&quot;kit-stack&quot;&gt;
-    {[&quot;lg&quot;, &quot;md&quot;, &quot;sm&quot;].map((size) =&gt; (
+    {[&quot;sm&quot;, &quot;md&quot;, &quot;lg&quot;].map((size) =&gt; (
       &lt;section key={size}&gt;
         &lt;div className=&quot;kit-caption&quot;&gt;
-          {size.toUpperCase()} · Inter SemiBold{&quot; &quot;}
+          {{ sm: &quot;S · 40 px&quot;, md: &quot;M · 48 px&quot;, lg: &quot;L · 56 px&quot; }[size]} ·
+          Inter SemiBold{&quot; &quot;}
           {size === &quot;sm&quot; ? &quot;14/20&quot; : size === &quot;md&quot; ? &quot;16/22&quot; : &quot;18/24&quot;}
         &lt;/div&gt;
         &lt;div className=&quot;kit-row&quot;&gt;
@@ -5629,10 +5630,11 @@ More info: https://storybook.js.org/docs/configure/integration/typescript?ref=er
               
               <pre><code>const All = () =&gt; (
   &lt;div className=&quot;kit-stack&quot;&gt;
-    {[&quot;lg&quot;, &quot;md&quot;, &quot;sm&quot;].map((size) =&gt; (
+    {[&quot;sm&quot;, &quot;md&quot;, &quot;lg&quot;].map((size) =&gt; (
       &lt;section key={size}&gt;
         &lt;div className=&quot;kit-caption&quot;&gt;
-          {size.toUpperCase()} · Inter SemiBold{&quot; &quot;}
+          {{ sm: &quot;S · 40 px&quot;, md: &quot;M · 48 px&quot;, lg: &quot;L · 56 px&quot; }[size]} ·
+          Inter SemiBold{&quot; &quot;}
           {size === &quot;sm&quot; ? &quot;14/20&quot; : size === &quot;md&quot; ? &quot;16/22&quot; : &quot;18/24&quot;}
         &lt;/div&gt;
         &lt;div className=&quot;kit-row&quot;&gt;

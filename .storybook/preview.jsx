@@ -1,15 +1,5 @@
 import React from "react";
-import "../colors.css";
-import "../style.css";
-import "../info.css";
-import "../kit.css";
-import "../shop.css";
-import "../frames.css";
-import "../controls.css";
-import "../components.css";
-import "./preview.css";
-import "../stories/refined.css";
-import "../stories/order-preview.css";
+import "../stories/styles";
 
 export default {
   parameters: {

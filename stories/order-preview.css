@@ -227,16 +227,16 @@
 }
 .ui-sheet .g-locations > div {
   display: grid;
-  gap: 0;
+  gap: 8px;
 }
 .ui-sheet .g-locations button {
-  border-radius: 0;
+  border-radius: 12px;
   text-align: left;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  min-height: 46px;
-  font: var(--g-body);
+  min-height: 48px;
+  font: 500 16px/22px Inter, sans-serif;
 }
 .g-locations button[aria-pressed="true"] {
   color: var(--g-blue);

@@ -283,7 +283,7 @@ function Header({ simple }) {
               "favorites",
               <>
                 {icon("heart")}
-                {S.fav.length ? <sup>{S.fav.length}</sup> : ""}
+                <Kit.CartBadge count={S.fav.length} />
               </>,
               "ico favorites",
             )}
@@ -291,7 +291,7 @@ function Header({ simple }) {
               "cart",
               <>
                 {icon("cart")}
-                {count() ? <sup>{count()}</sup> : ""}
+                <Kit.CartBadge count={count()} />
               </>,
               "ico cart",
             )}
@@ -447,7 +447,6 @@ function card(g, size = g.base, shape = 0, image = "rug" + g.id) {
   return (
     <Kit.ProductCard
       {...{
-        favorite: S.fav.includes(g.id),
         canAdd: route === "favorites",
         product: {
           id: g.id,
@@ -1562,7 +1561,7 @@ function CartSummary({ quantity, amount, city, minimumDelivery }) {
         <strong>{money(amount)}</strong>
       </div>
       <div className="cart-next">
-        {link("checkout", "Оформить заказ", "primary")}
+        <Kit.Button href="#checkout" size="lg">Оформить заказ</Kit.Button>
         <p>При оформлении заказа вы выберете перевозчика и пункт выдачи</p>
       </div>
     </section>
@@ -3190,6 +3189,7 @@ function ReturnPage() {
               <legend>Что случилось</legend>
               {["Ковёр не подошёл", "Возможный брак"].map((title, i) => (
                 <Kit.Radio
+                  surface="muted"
                   key={i}
                   name="reason"
                   value={i}
@@ -3351,7 +3351,7 @@ function Shop() {
                     {icon("plus")}
                     <b>Продолжить выбор</b>
                     <small>
-                      Добавьте ещё ковры из каталога — они сохранятся здесь.
+                      Нажмите на сердечко на странице товара.
                     </small>
                     <span className="blue">Перейти в каталог</span>
                   </>,
@@ -3365,7 +3365,7 @@ function Shop() {
               <h1>Избранное</h1>
               {empty(
                 "В избранном пока пусто",
-                "Нажмите на сердечко у ковра в каталоге — он сохранится здесь, на этом устройстве. Входить и регистрироваться не нужно.",
+                "Нажмите на сердечко на странице товара — он сохранится здесь, на этом устройстве. Входить и регистрироваться не нужно.",
                 link("catalog", "Перейти к каталогу", "primary"),
               )}
             </>
@@ -3633,16 +3633,8 @@ document.addEventListener("click", (e) => {
                       .includes(e.target.value.toLowerCase());
                 },
                 ...required,
-                list: "cities",
               })}
             </div>
-            <datalist id="cities">
-              <option>Москва</option>
-              <option>Санкт-Петербург</option>
-              <option>Казань</option>
-              <option>Тула</option>
-            </datalist>
-            <small>ПОПУЛЯРНЫЕ</small>
             <div className="cities">
               {[
                 "Москва",
@@ -3653,6 +3645,7 @@ document.addEventListener("click", (e) => {
                 "Нижний Новгород",
                 "Краснодар",
                 "Самара",
+                "Тула",
               ].map((v) => (
                 <button
                   type="button"
@@ -3665,17 +3658,13 @@ document.addEventListener("click", (e) => {
                 </button>
               ))}
             </div>
-            <small>
-              По городу показываем цену и срок доставки. Изменить можно в любой
-              момент — <span className="city-wide">в шапке сайта.</span>
-              <span className="city-small">в меню ☰.</span>
-            </small>
-            <button className="primary">Сохранить</button>
+            <Kit.Button type="submit">Сохранить</Kit.Button>
           </form>
         </>,
         "city-select",
       );
-      modal.querySelector("input").focus();
+      if (!matchMedia("(max-width: 640px)").matches)
+        modal.querySelector("input").focus();
       break;
     case "search":
       pop(<SearchPanel />, "search-sheet");

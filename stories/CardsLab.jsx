@@ -58,7 +58,6 @@ export default function CardsLab({
   const [view, change] = useState(initialSaved ? "Избранное" : "Каталог"),
     [width, resize] = useState(initialWidth),
     [count, setCount] = useState("Как в магазине"),
-    [liked, like] = useState(initialSaved ? [1] : [0]),
     [detail, show] = useState(null),
     [notice, tell] = useState("");
   const saved = view === "Избранное",
@@ -132,18 +131,7 @@ export default function CardsLab({
                     if (e.target.closest('[data-a^="toCart"]')) add(item);
                   }}
                 >
-                  <K.ProductCard
-                    product={item}
-                    favorite={liked.includes(p.id)}
-                    canAdd={saved}
-                    onFavorite={() =>
-                      like(
-                        liked.includes(p.id)
-                          ? liked.filter((v) => v !== p.id)
-                          : [...liked, p.id],
-                      )
-                    }
-                  />
+                  <K.ProductCard product={item} canAdd={saved} />
                 </div>
               );
             })}

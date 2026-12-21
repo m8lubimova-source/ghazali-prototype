@@ -289,8 +289,8 @@ body
   outline-offset: 2px;
 }
 body .size-list button[role="option"] {
-  min-height: var(--action-height-lg);
-  padding-block: 6px;
+  min-height: 60px;
+  padding-block: 8px;
 }
 body .hero :is(.primary, .soft),
 body .buy .primary,
@@ -398,15 +398,6 @@ body .chip-applied > span {
   min-height: var(--action-height);
   margin: 16px 0 0;
 }
-#results .product-card .heart {
-  width: var(--action-height);
-  height: var(--action-height);
-  top: 10px;
-  right: 10px;
-}
-#results .product-card .heart svg {
-  stroke-width: 2;
-}
 @media (min-width: 641px) and (max-width: 960px) {
   #results .product-card .crop {
     aspect-ratio: 232/220;
@@ -428,10 +419,6 @@ body .chip-applied > span {
   }
   #results .product-card .tag {
     margin: 8px 0 0;
-  }
-  #results .product-card .heart {
-    top: 8px;
-    right: 8px;
   }
   #results .product-card .soft {
     display: none;
@@ -535,7 +522,7 @@ body .zoom-strip button[aria-pressed="true"]::after {
 }
 body .size-list [role="listbox"] {
   display: grid;
-  gap: 4px;
+  gap: 8px;
 }
 body .fav-bar .primary {
   flex-shrink: 0;
@@ -589,7 +576,8 @@ body .zoom-strip button[aria-pressed="true"]:focus-visible {
   outline-color: var(--fg-on-accent) !important;
 }
 body .size-list button[role="option"]:focus-visible {
-  outline-offset: -3px;
+  outline: 1px solid var(--br-focus) !important;
+  outline-offset: -1px;
 }
 body .ui-chip.chip-applied:disabled {
   --fill: var(--control-disabled);
@@ -646,7 +634,7 @@ body .primary:disabled {
   color: var(--fg-secondary);
   background-color: var(--bg-disabled);
 }
-body .product-card .heart, body .product-title .heart {
+body .product-title .heart {
   min-width: var(--action-height);
   min-height: var(--action-height);
   border-radius: 50%;
@@ -747,8 +735,9 @@ body[data-page="articles"] #main .i-tabs a.sel {
     color: var(--fg-inverse);
   }
 }
-body[data-page="reviews"] #main > .panel > .flex button {
-  min-height: var(--action-height);
+body[data-page="reviews"] #main > .panel > .flex button.ui-sm {
+  min-height: var(--action-height-sm);
+  padding-block: 0;
 }
 #main > .pickup-heading .soft, #main > .soft.filter {
   --fill: var(--bg-surface);

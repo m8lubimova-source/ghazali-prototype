@@ -1148,9 +1148,6 @@ dialog.zoom .close {
   min-height: 40px;
   height: 40px;
 }
-[data-page="reviews"] main > .panel > .flex .primary {
-  height: 42px;
-}
 .grid.reviews .card {
   align-self: start;
   border: 1px solid var(--br-default);

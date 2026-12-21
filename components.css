@@ -34,12 +34,10 @@
 }
 @media (max-width: 720px) {
   .fav-grid .product-card {
-    --fav-space: 8px;
+    --fav-space: 16px;
     --fav-photo: 167 / 154;
     width: round(down, 100%, 1px);
   }
-  .grid.fav-grid .product-card > div { padding: 10px; }
-  .fav-grid .product-card .heart svg { width: 18px; height: 18px; }
 }
 
 /* Каталог */
@@ -50,11 +48,7 @@
   height: 22px;
   flex: none;
   gap: 6px;
-  margin-block: 16px 0;
-}
-/* 4 px grid gap + 12 px on the visible action. #results has its own 16 px margin. */
-.product-card .size-tags + .soft {
-  margin-top: 12px;
+  margin-block: 8px 0;
 }
 .size-token {
   flex: none;
@@ -64,7 +58,7 @@
   padding-inline: 8px;
   white-space: nowrap;
   font:
-    500 12px/16px Inter,
+    600 12px/14px Inter,
     sans-serif;
   color: var(--fg-size);
   background: var(--bg-size);
@@ -426,4 +420,171 @@ body footer .footer-contacts a:hover {
   #main .summary > .item {
     gap: 8px;
   }
+}
+
+/* UI Kit Gazali · shared controls and responsive cards */
+#main .grid .product-card > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0;
+}
+#main .grid .product-card .card-price { margin: 0; }
+#main .grid .product-card .card-name {
+  font: 400 14px/20px Inter, sans-serif;
+  color: var(--fg-secondary);
+  margin: 4px 0 0;
+}
+#main .grid .product-card .size-tags { margin: 8px 0 0; }
+#main .grid .product-card .size-tags + .soft {
+  margin: 16px 0 0;
+  width: 100%;
+  min-height: var(--action-height-sm);
+  padding: 0 8px;
+  color: var(--blue-700);
+  background-color: var(--blue-50);
+}
+#main .grid .product-card .soft:hover { background-color: var(--blue-100); }
+#main .grid .product-card .soft:active { background-color: var(--blue-200); }
+.product-card .crop:active img { filter: brightness(.9); }
+body .ico:has(sup) { position: relative; overflow: visible; display: inline-grid; place-items: center; padding: 0; }
+body .ico sup {
+  inset: 2px 1px auto auto;
+  display: grid;
+  place-items: center;
+  height: 16px;
+  padding: 0 3px;
+  font: 600 11px/14px Inter, sans-serif;
+  border-radius: 999px;
+  letter-spacing: normal;
+}
+#main :is(.primary,.soft).ui-sm, dialog :is(.primary,.soft).ui-sm {
+  min-height: var(--action-height-sm);
+  padding-block: 0;
+  font: var(--font-button-sm);
+}
+#main :is(.primary,.soft).ui-lg, dialog :is(.primary,.soft).ui-lg,
+#main .hero :is(.primary,.soft), #main .buy .primary, #main .summary .sticky .primary,
+#main .success-links > a { font: var(--font-button-lg); }
+#main :is(input:not([type=checkbox],[type=radio]),select,textarea),
+body dialog :is(input:not([type=checkbox],[type=radio]),select,textarea),
+header input[type=search], body .g-select > button {
+  font: var(--font-field);
+  letter-spacing: normal;
+}
+#main :is(input,textarea)::placeholder, dialog :is(input,textarea)::placeholder {
+  font: inherit;
+}
+body .size-list button[role=option] { font: var(--font-button); text-align: left; }
+body .size-list button[role=option] small {
+  display: block;
+  margin-top: 2px;
+  color: var(--fg-secondary);
+  font: 400 14px/20px Inter, sans-serif;
+}
+body .size-list button[role=option]:disabled { --fill: var(--neutral-100); color: var(--neutral-500); }
+body .ui-options button[role=option] { padding-block: 8px; }
+body .ui-options { gap: 8px; }
+body .tick[data-surface=muted] { --control-indicator: var(--neutral-400); --control-indicator-hover: var(--neutral-500); --control-disabled: var(--neutral-300); }
+body .tick[data-surface] input[type=radio]:checked:disabled {
+  background: radial-gradient(circle, white 4px, var(--neutral-400) 4.5px) !important;
+}
+body button.city {
+  min-height: 36px;
+  padding: 8px 7px 8px 8px;
+  gap: 6px;
+  font: 500 14px/20px Inter, sans-serif;
+  border-radius: 12px;
+}
+#main .ui-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--neutral-100);
+  border: 0;
+  border-radius: 16px;
+  overflow-x: auto;
+  max-width: 100%;
+}
+#main .ui-tabs button {
+  flex: 1 0 auto;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--fg-secondary);
+  font: var(--font-button-sm);
+}
+#main .ui-tabs button:hover { background: var(--control-hover); color: var(--fg-primary); }
+#main .ui-tabs button.active { background: var(--bg-accent); color: var(--fg-inverse); }
+#main .ui-tabs button:focus-visible { outline-offset: -2px; }
+#main .ui-tabs button.active:focus-visible { outline-color: var(--fg-inverse) !important; outline-offset: -4px; }
+@media (max-width: 640px) {
+  #main .ui-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #city .cities { display: grid; gap: 8px; }
+  #city .cities button:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 12px;
+    min-height: 48px;
+    font: 500 16px/22px Inter, sans-serif;
+  }
+}
+/* Form rhythm and keyboard feedback */
+#main #contacts { gap: 20px; align-content: start; }
+#main #contacts > * { margin-block: 0; }
+#main #contacts .two { row-gap: 20px; }
+#main #contacts label:not(.tick) { gap: 6px; margin: 0; font: 500 14px/20px Inter, sans-serif; }
+#main #contacts small:last-child {
+  margin-top: -12px;
+  font: 400 14px/20px Inter, sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+}
+#main .panel select:not(:disabled):hover,
+#main .panel select:focus { --fill: var(--bg-surface); outline: 1px solid var(--br-hover); outline-offset: -1px; }
+#main .panel select:focus, #main .panel select:open,
+#main .panel :is(input:not([type=checkbox],[type=radio]),textarea):focus-visible,
+dialog #city .point-search:focus-within {
+  outline: 1px solid var(--br-focus) !important;
+  outline-offset: -1px;
+}
+#main .panel :is(input,textarea,select):is(:user-invalid,[aria-invalid=true]) {
+  outline-color: var(--br-danger) !important;
+}
+body .size-list:popover-open {
+  box-shadow: 0 8px 24px var(--shadow-popover-color), 0 0 0 1px var(--br-default);
+}
+#city .point-search input { padding-left: 46px; }
+@media (max-width: 640px) {
+  dialog.city-select[open] { padding: 28px 20px 20px; }
+  dialog.city-select[open]::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    left: calc(50% - 20px);
+    width: 40px;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--neutral-300);
+  }
+  #city .cities {
+    max-height: min(216px, 42dvh);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  #city .cities button:not([hidden]) {
+    background: var(--fill) !important;
+    padding: 0 16px;
+  }
+  #city .cities button[aria-pressed=true] { --fill: var(--control-selected); }
+}
+@media (max-width: 400px) {
+  #main .fav-title select { width: 100%; }
+  #main .fav-title .blue { margin: 0; justify-self: start; }
 }

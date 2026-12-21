@@ -937,7 +937,7 @@ export function InformationPage({ route, arg = "", sent = false }) {
                   Согласен на {blue("consent", "обработку персональных данных")}
                 </span>
               </label>
-              <button className="primary">Отправить</button>
+              <Kit.Button type="submit">Отправить</Kit.Button>
               <small>Ответим на почту или в SMS в тот же день</small>
             </form>
           )}

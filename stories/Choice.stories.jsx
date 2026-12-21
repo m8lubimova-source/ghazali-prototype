@@ -19,6 +19,11 @@ export const Radio = {
     <div className="kit-stack">
       <K.Radio name="method" defaultChecked label="Пункт выдачи" />
       <K.Radio name="method" label="Курьер до двери" />
+      <div className="radio-muted">
+        <K.Radio surface="muted" name="muted" defaultChecked label="Пункт выдачи" />
+        <K.Radio surface="muted" name="muted" label="Курьер до двери" />
+        <K.Radio surface="muted" name="muted" disabled label="Недоступно" />
+      </div>
     </div>
   ),
 };

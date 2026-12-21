@@ -21,7 +21,7 @@ export const StatusMessage = {
   name: "Пустой экран",
   args: {
     title: "В избранном пока пусто",
-    description: "Нажмите на сердечко у ковра в каталоге.",
+    description: "Нажмите на сердечко на странице товара.",
     variant: "empty-favorites",
   },
   render: (a) => (

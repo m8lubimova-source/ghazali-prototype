@@ -314,7 +314,7 @@
 }
 .gl .gl-field {
   display: grid;
-  gap: 8px;
+  gap: 6px;
   align-self: start;
   --box-bg: var(--textarea-surface);
   --ring: transparent;
@@ -379,9 +379,7 @@
   height: 48px;
   min-height: 48px;
   padding: 0 16px;
-  font:
-    400 16px/22px Inter,
-    sans-serif;
+  font: var(--font-field);
   letter-spacing: 0;
   color: inherit;
   background: transparent !important;
@@ -514,13 +512,13 @@
 .gl .gl-menu > span {
   display: flex;
   width: 100%;
-  padding: 12px;
+  padding: 8px 12px;
   justify-content: space-between;
   align-items: center;
   text-align: left;
   border-radius: 10px;
   font:
-    400 15px/20px Inter,
+    400 14px/22px Inter,
     sans-serif;
 }
 .gl .gl-menu button[aria-selected="true"] {

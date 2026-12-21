@@ -66,6 +66,9 @@
   --fg-social: var(--slate-300);
   --fg-logo-inner: var(--red-logo);
   --catalog-label: #415b7b;
+  --font-field: 400 14px/22px Inter, sans-serif;
+  --font-button-lg: 600 18px/24px Inter, sans-serif;
+  --action-height-sm: 40px;
   --action-height: 48px;
   --action-height-lg: 56px;
   --bg-page: #f5f5f5;
@@ -128,9 +131,9 @@
 }
 
 :root {
-  --textarea-surface: var(--bg-surface-muted);
-  --textarea-hover: var(--neutral-150);
-  --textarea-focus: var(--bg-surface);
+  --textarea-surface: var(--control-field);
+  --textarea-hover: var(--control-hover);
+  --textarea-focus: var(--control-field);
   --textarea-ring: var(--blue-600);
   --control-field: var(--bg-page);
   --control-on-page: var(--bg-surface);

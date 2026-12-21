@@ -428,9 +428,9 @@ export function Checkbox({ label, count, ...p }) {
     </label>
   );
 }
-export function Radio({ label, ...p }) {
+export function Radio({ label, surface = "standard", ...p }) {
   return (
-    <label className="tick">
+    <label className="tick" data-surface={surface}>
       <input type="radio" {...p} />
       {label}
     </label>
@@ -508,7 +508,7 @@ export function FooterLink(p) {
 }
 export function Tabs({ items, value, onChange }) {
   return (
-    <div className="tabs">
+    <div className="tabs ui-tabs">
       {items.map((s, i) => (
         <button
           type="button"
@@ -653,23 +653,12 @@ export function SizeTags({ values }) {
     </span>
   );
 }
-export function ProductCard({ product: p, favorite, onFavorite, canAdd }) {
+export function ProductCard({ product: p, canAdd }) {
   return (
     <article className="card product-card">
       <a className="crop" href={p.href}>
         <img src={p.image} alt={p.title} loading="lazy" />
       </a>
-      <IconButton
-        icon="heart"
-        variant="overlay"
-        className="heart"
-        active={favorite}
-        label={favorite ? "Убрать из избранного" : "В избранное"}
-        data-a={"fav:" + p.id}
-        data-size={p.sizeIndex}
-        data-shape={p.shape}
-        onClick={onFavorite}
-      />
       <div>
         <strong className="card-price">{p.price}</strong>
         <a className="card-name" href={p.href}>

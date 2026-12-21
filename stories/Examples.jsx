@@ -171,7 +171,6 @@ export function CityWindow({ sheet = false, trigger = false }) {
                   onChange={(e) => search(e.target.value)}
                 />
               </label>
-              <b>{q ? "Результаты поиска" : "Популярные"}</b>
             </>
           )}
           <div>
@@ -191,12 +190,6 @@ export function CityWindow({ sheet = false, trigger = false }) {
             ))}
             {!items.length && <span role="status">Ничего не найдено</span>}
           </div>
-          {!sheet && (
-            <small>
-              По городу показываем цену и срок доставки. Изменить можно в любой
-              момент — в шапке сайта.
-            </small>
-          )}
         </div>
       </Panel>
     </>

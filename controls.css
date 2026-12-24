@@ -294,13 +294,13 @@ body .ui-lg:is(.primary, .soft) {
 }
 
 /* Активные фильтры и карточка каталога */
-#main > .applied-filters {
+#main .applied-filters {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
-#main > .applied-filters button,
+#main .applied-filters button,
 body .ui-chip.chip-applied {
   font:
     500 14px/20px inter,
@@ -309,11 +309,11 @@ body .ui-chip.chip-applied {
 body .ui-chip.chip-applied {
   --fill: var(--control-accent);
   color: var(--control-on-accent);
-  gap: 6px;
+  gap: 4px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 999px;
   min-height: 32px;
-  padding: 6px 10px 6px 12px;
+  padding: 6px 8px 6px 10px;
   white-space: nowrap;
   letter-spacing: normal;
 }
@@ -323,15 +323,11 @@ body .ui-chip.chip-applied:hover {
 body .ui-chip.chip-applied:active {
   --fill: var(--control-accent-pressed);
 }
-body .chip-applied > span {
-  display: inline-block;
-  width: 10px;
-  font: inherit;
-}
-#main > .applied-filters .blue {
-  margin-left: 8px;
-  padding: 0;
-  min-height: 20px;
+body .chip-applied > svg { flex: none; }
+#main .applied-filters .blue {
+  margin-left: 0;
+  padding: 0 4px;
+  min-height: 32px;
   white-space: nowrap;
 }
 #results .product-card {
@@ -443,10 +439,10 @@ body .ui-pages button[aria-current] {
 body :is(.i-toc button, .i-tabs a):is([aria-current], .sel) {
   color: var(--fg-accent);
 }
-#main > .applied-filters .chip-applied {
+#main .applied-filters .chip-applied {
   letter-spacing: 0.08px;
 }
-#main > .applied-filters .blue {
+#main .applied-filters .blue {
   letter-spacing: 0.05px;
 }
 body .buy .heart {
@@ -697,7 +693,7 @@ body .product-title .heart {
 #main .ui-link:hover { color: var(--fg-link-hover); }
 #main .primary:disabled { background-color: var(--bg-disabled); color: var(--fg-secondary); }
 #main .soft.track-link { background: var(--bg-surface-muted); color: var(--fg-primary); }
-#main > .applied-filters .blue, #main .point-more { min-height: 44px; }
+#main .point-more { min-height: 44px; }
 #main .providers button { min-height: 44px; }
 body[data-page="faq"] #main .i-toc button { min-height: 44px; }
 #main .map :is(.zoom-map button,.map-center), dialog .close { min-height: 44px; min-width: 44px; }
@@ -805,11 +801,11 @@ dialog .ui-sm {
 body .tag { border-radius: 8px; }
 body .point-search input:not([type=checkbox]) { background-color: transparent !important; }
 body .point-search:focus-within { outline: 2px solid var(--br-focus); }
-#main > .applied-filters .chip-applied { position: relative; }
-#main > .applied-filters .chip-applied::before { content: ""; position: absolute; inset: -8px 0; }
+#main .applied-filters .chip-applied { position: relative; }
+
 body .providers button[aria-pressed=true] { --fill: var(--bg-accent-subtle); }
 #filters .price-filter input[type=number]::placeholder { color: var(--fg-disabled); }
-body .ui-chip, #main > .applied-filters .chip-applied, body .providers button, body .cities button, body .i-tabs a {
+body .ui-chip, #main .applied-filters .chip-applied, body .providers button, body .cities button, body .i-tabs a {
   border-radius: 999px;
 }
 #filters .filter-groups, #filters .filter-column { display: contents; }
@@ -887,7 +883,7 @@ dialog.filter-sheet > .close {
 #filter-draft .filter-column {
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: 24px;
   min-width: 0;
 }
 #filter-draft fieldset {
@@ -898,7 +894,7 @@ dialog.filter-sheet > .close {
   border: 0;
 }
 #filter-draft legend {
-  margin: 0 0 20px;
+  margin: 0 0 12px;
   padding: 0;
   font: 700 16px/22px inter,sans-serif;
 }
@@ -941,7 +937,7 @@ dialog.filter-sheet > .close {
   outline: none !important;
 }
 #filter-draft input::-webkit-inner-spin-button { appearance: none; }
-#filter-draft .price-filter input::placeholder { color: var(--fg-primary); }
+#filter-draft .price-filter input::placeholder { color: var(--fg-secondary); }
 :is(#filters, #filter-draft) .dimension-filter input[type=number]::placeholder { color: var(--fg-disabled); }
 #filter-draft :is(.price-filter,.dimension-filter > span):focus-within {
   outline: 2px solid var(--br-focus);
@@ -949,15 +945,15 @@ dialog.filter-sheet > .close {
 #filter-draft :is(.quick-prices,.size-filters) {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 8px;
-  margin: 0 0 -12px;
+  gap: 8px 4px;
+  margin: 12px 0 0;
 }
 #filter-draft :is(.quick-prices button,.size-filters label) {
-  margin-block: 12px;
+  margin-block: 0;
 }
 #filter-draft .size-filters input {
-  inset: -12px 0;
-  height: 48px;
+  inset: -4px 0;
+  height: 32px;
   width: 100%;
   opacity: 0;
   position: absolute;
@@ -967,7 +963,7 @@ dialog.filter-sheet > .close {
 #filter-draft .quick-prices button::before {
   content: "";
   position: absolute;
-  inset: -12px 0;
+  inset: -4px 0;
 }
 body #filter-draft .size-filters label { min-width: 76px; padding-inline: 8px; }
 @media (min-width: 721px) { body #filter-draft .size-filters label { min-width: 80px; } }
@@ -991,16 +987,28 @@ body #filter-draft .size-filters label { min-width: 76px; padding-inline: 8px; }
   flex: none;
   gap: 8px;
   flex-wrap: nowrap;
-  border-top: 1px solid var(--br-default);
-  padding: 16px 0 4px;
+  border: 0;
+  padding: 0;
 }
 #filter-draft .filter-actions button { padding: 0 16px; height: 48px; }
-#filter-draft .filter-actions .primary { flex: 1; }
+#filter-draft .filter-actions .primary { flex: 1; min-width: 0; }
+#filter-draft .filter-reset { gap: 8px; flex: none; }
+@media (min-width: 641px) {
+  dialog.filter-sheet[open] { --space: 24px; }
+  #filter-draft { padding-top: 16px; }
+  dialog.filter-sheet > .close { top: 39px; }
+  #filter-draft .facet-options { display: grid; gap: 6px; }
+  #filter-draft .facet .tick { min-height: 20px; }
+  #filter-draft .facet legend { margin-bottom: 12px; }
+}
+@media (max-width: 359px) {
+  #filter-draft .filter-actions button { font: var(--font-button-sm); }
+}
 @media (max-width: 720px) {
   dialog.filter-sheet[open] { --gutter: 16px; --space: 16px; }
   dialog.filter-sheet > .close { top: 26px; }
   #filter-draft h3 { font-size: 24px; line-height: 32px; }
-  #filter-draft .filter-groups { display: flex; flex-direction: column; gap: 24px; padding-bottom: 16px; }
+  #filter-draft .filter-groups { display: flex; flex-direction: column; gap: 32px; padding-bottom: 4px; }
   #filter-draft .filter-column { gap: 32px; }
   #filter-draft .filter-groups > * { width: 100%; flex: none; }
   #filter-draft legend { margin-bottom: 12px; }

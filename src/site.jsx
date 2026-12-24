@@ -840,7 +840,7 @@ function FilterPanel({ mobile }) {
       <div className="flex filter-actions">
         {mobile ? (
           <>
-            <Kit.LinkButton
+            <Kit.FilterReset
               onClick={(e) => {
                 const form = e.currentTarget.form;
                 for (const el of form.elements) {
@@ -852,9 +852,7 @@ function FilterPanel({ mobile }) {
                 }
                 preview(form);
               }}
-            >
-              Сбросить
-            </Kit.LinkButton>
+            />
             <Kit.Button size="md" type="submit" aria-live="polite">
               Показать {amount} {plural(amount)}
             </Kit.Button>
@@ -1149,29 +1147,31 @@ function CatalogPage() {
   return (
     <>
       {crumbs(route === "search" ? "Поиск" : "Каталог")}
-      <div className="catalog-heading">
-        <div className="catalog-title">
-          <h1>{route === "search" ? "«" + arg + "»" : "Каталог"}</h1>
-          <Region id="catalog-count" role="status">
-            {resultCount(data.items.length)}
-          </Region>
+      <div className="catalog-controls">
+        <div className="catalog-heading">
+          <div className="catalog-title">
+            <h1>{route === "search" ? "«" + arg + "»" : "Каталог"}</h1>
+            <Region id="catalog-count" role="status">
+              {resultCount(data.items.length)}
+            </Region>
+          </div>
+          {choices(
+            "sort",
+            ["По популярности", "Сначала дешевле", "Сначала дороже"],
+            sort,
+          )}
+          {btn(
+            "filter",
+            <>
+              {icon("filter")}Фильтры
+              {Object.values(filters).filter(Boolean).length > 0 &&
+                " (" + Object.values(filters).filter(Boolean).length + ")"}
+            </>,
+            "soft filter",
+          )}
         </div>
-        {choices(
-          "sort",
-          ["По популярности", "Сначала дешевле", "Сначала дороже"],
-          sort,
-        )}
-        {btn(
-          "filter",
-          <>
-            {icon("filter")}Фильтры
-            {Object.values(filters).filter(Boolean).length > 0 &&
-              " (" + Object.values(filters).filter(Boolean).length + ")"}
-          </>,
-          "soft filter",
-        )}
+        {chips()}
       </div>
-      {chips()}
       <div className="catalog">
         <aside>{filterPanel()}</aside>
         <Region id="results">{results(data)}</Region>

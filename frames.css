@@ -2579,17 +2579,7 @@ dialog.city-select
   button:not([aria-pressed="true"]):not(.chosen):not(.active) {
   color: var(--fg-primary);
 }
-@media (min-width: 641px) and (max-width: 960px) {
-  body[data-page="catalog"]
-    main:has(> .applied-filters)
-    .catalog
-    .grid
-    .card
-    .tag {
-    background: var(--bg-surface-muted);
-    color: var(--fg-secondary);
-  }
-}
+
 @media (max-width: 640px) {
   body[data-page="faq"] .info .i-toc button[aria-current] {
     background: var(--bg-accent);
@@ -2597,9 +2587,7 @@ dialog.city-select
   body[data-page="faq"] .info .i-toc button:not([aria-current]) {
     border: 1px solid var(--br-accent);
   }
-  body[data-page="catalog"] main:has(> .applied-filters) > .applied-filters {
-    order: 0;
-  }
+
 }
 
 /* Интервалы между блоками задаёт родитель. */
@@ -3276,9 +3264,7 @@ body[data-page] #main .map .point-list > .point:first-child {
   body[data-page] #main > .fav-title ~ .fav-bar {
     padding-block: 17px;
   }
-  #main .catalog:has(.ui-message) {
-    margin-top: 16px;
-  }
+
 }
 @media (min-width: 641px) and (max-width: 960px) {
   body:is(

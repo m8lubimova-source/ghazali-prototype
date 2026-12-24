@@ -284,7 +284,7 @@ export function FilterField({ label, prefix, ...props }) {
 
 export function FilterReset(props) {
   return (
-    <LinkButton className="ui-link blue ui-sm" {...props}>
+    <LinkButton className="ui-link blue ui-sm filter-reset" {...props}>
       <Icon name="reset" size={16} />
       Сбросить
     </LinkButton>
@@ -567,7 +567,7 @@ export function Chip({
     >
       {children}
       {variant === "applied" ? (
-        <span aria-hidden="true">×</span>
+        <Icon name="close" size={14} />
       ) : (
         onRemove && <Icon name="close" size={16} />
       )}

@@ -492,7 +492,7 @@ nav a:hover,
 }
 .contactrow {
   max-width: 850px;
-  margin: 40px auto !important;
+  margin: 40px auto 0 !important;
   gap: 24px;
 }
 .contactrow strong {
@@ -1278,7 +1278,7 @@ dialog h2 {
     padding: 44px 0 24px;
   }
   .contactrow {
-    margin: 20px auto !important;
+    margin: 20px auto 0 !important;
   }
   .crumbs {
     font-size: 12px;

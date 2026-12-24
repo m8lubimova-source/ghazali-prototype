@@ -99,7 +99,6 @@ export function InformationPage({ route, arg = "", sent = false }) {
       <div>{icon("phone")} +7 (495) 120-45-67</div>
       <div>{icon("mail")} hello@ghazali.ru</div>
       <div>{icon("clock")} Будни, 9:00–21:00 МСК</div>
-      {link("contacts", "Написать нам", "primary")}
     </>,
     "i-contact",
   );

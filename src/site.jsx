@@ -334,7 +334,6 @@ const help = () =>
           Почта<strong className="blue">hello@ghazali.ru</strong>
         </div>
       </div>
-      <Kit.LinkButton href="#contacts">Написать нам</Kit.LinkButton>
     </>,
     "center",
   );

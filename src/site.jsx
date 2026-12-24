@@ -690,7 +690,7 @@ function FilterPanel({ mobile }) {
       // Keep focus while typing. The applied chips are refreshed on commit.
       currentPage = 1;
       expanded = false;
-      if ($("#results")) draw($("#results"), results(next));
+      if ($("#results")) refreshResults(next);
     }
   }
   const amount = mobile ? catalogueItems(draft).items.length : 0;
@@ -1012,8 +1012,15 @@ function catalogueItems(filters) {
   }
   return { items, oval };
 }
-function results(selection = filters) {
-  let { items, oval } = catalogueItems(selection);
+function resultCount(n) {
+  return n + " " + plural(n);
+}
+function refreshResults(selection = filters) {
+  const data = catalogueItems(selection);
+  draw($("#catalog-count"), resultCount(data.items.length));
+  draw($("#results"), results(data, selection));
+}
+function results({ items, oval }, selection = filters) {
   if (+sort)
     items.sort(
       ([a, i], [b, j]) =>
@@ -1031,16 +1038,6 @@ function results(selection = filters) {
   currentPage = Math.max(1, Math.min(pages, currentPage));
   return (
     <>
-      <div className="row">
-        <small>
-          {items.length} {plural(items.length)}
-        </small>
-        {choices(
-          "sort",
-          ["По популярности", "Сначала дешевле", "Сначала дороже"],
-          sort,
-        )}
-      </div>
       {items.length ? (
         <>
           <div className="grid">
@@ -1149,23 +1146,36 @@ function plural(n) {
         : "ковров";
 }
 function CatalogPage() {
+  const data = catalogueItems(filters);
   return (
     <>
       {crumbs(route === "search" ? "Поиск" : "Каталог")}
-      <h1>{route === "search" ? "«" + arg + "»" : "Каталог"}</h1>
+      <div className="catalog-heading">
+        <div className="catalog-title">
+          <h1>{route === "search" ? "«" + arg + "»" : "Каталог"}</h1>
+          <Region id="catalog-count" role="status">
+            {resultCount(data.items.length)}
+          </Region>
+        </div>
+        {choices(
+          "sort",
+          ["По популярности", "Сначала дешевле", "Сначала дороже"],
+          sort,
+        )}
+        {btn(
+          "filter",
+          <>
+            {icon("filter")}Фильтры
+            {Object.values(filters).filter(Boolean).length > 0 &&
+              " (" + Object.values(filters).filter(Boolean).length + ")"}
+          </>,
+          "soft filter",
+        )}
+      </div>
       {chips()}
-      {btn(
-        "filter",
-        <>
-          {icon("filter")}Фильтры
-          {Object.values(filters).filter(Boolean).length > 0 &&
-            " (" + Object.values(filters).filter(Boolean).length + ")"}
-        </>,
-        "soft filter",
-      )}
       <div className="catalog">
         <aside>{filterPanel()}</aside>
-        <Region id="results">{results()}</Region>
+        <Region id="results">{results(data)}</Region>
       </div>
       {help()}
     </>
@@ -3747,13 +3757,13 @@ document.addEventListener("click", (e) => {
     case "moreGoods":
       expanded = true;
       currentPage++;
-      draw($("#results"), results());
+      refreshResults();
       remember();
       break;
     case "page":
       expanded = false;
       currentPage = i;
-      draw($("#results"), results());
+      refreshResults();
       scrollTo(0, 0);
       remember();
       break;
@@ -4148,7 +4158,7 @@ function changeSelection(name, value) {
   } else if (name === "sort") {
     sort = value;
     remember();
-    draw($("#results"), results());
+    refreshResults();
   } else if (route === "product" && (name === "size" || name === "shape")) {
     product[name] = +value;
     history.replaceState(
@@ -4384,7 +4394,7 @@ window.addEventListener(
   },
 );
 matchMedia("(max-width:640px)").addEventListener("change", () => {
-  if ($("#results")) draw($("#results"), results());
+  if ($("#results")) refreshResults();
 });
 function MenuPanel() {
   const entry = (path, title, symbol) => (

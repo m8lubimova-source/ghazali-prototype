@@ -610,12 +610,6 @@ legend {
 #filters .two {
   gap: 8px;
 }
-#results > .row {
-  margin-bottom: 20px;
-}
-#results select {
-  width: auto;
-}
 .narrow {
   max-width: 800px;
   width: 100%;

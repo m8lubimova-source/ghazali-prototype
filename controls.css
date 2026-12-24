@@ -692,7 +692,6 @@ body .product-title .heart {
   --fill: var(--bg-surface);
   color: var(--fg-accent-hover);
 }
-#results > .row select { --fill: var(--bg-surface); }
 #main .product-title .heart { background: var(--control-surface); }
 #main .ui-link, dialog .ui-link {
   justify-content: center;
@@ -739,11 +738,11 @@ body[data-page="reviews"] #main > .panel > .flex button.ui-sm {
   min-height: var(--action-height-sm);
   padding-block: 0;
 }
-#main > .pickup-heading .soft, #main > .soft.filter {
+#main > .pickup-heading .soft, #main .catalog-heading .soft.filter {
   --fill: var(--bg-surface);
   color: var(--fg-primary);
 }
-#main > .soft.filter { color: var(--fg-accent-hover); }
+#main .catalog-heading .soft.filter { color: var(--fg-accent-hover); }
 #main .product-card button.soft:hover { background-color: var(--control-hover); }
 #main .received-call > .soft {
   background: var(--bg-surface);
@@ -758,7 +757,7 @@ body[data-page="reviews"] #main > .panel > .flex button.ui-sm {
   line-height: 22px;
 }
 @media (max-width: 640px) {
-  #main > .soft.filter { min-height: var(--action-height-lg); }
+  #main .catalog-heading .soft.filter { min-height: var(--action-height-lg); }
   #main .support-row .ui-link {
     grid-column: 1 / -1;
     justify-self: center;
@@ -804,7 +803,7 @@ dialog .ui-sm {
   font: var(--font-action-sm);
 }
 @media (min-width: 641px) and (max-width: 960px) {
-  #main > .soft.filter { font: var(--font-button-sm); }
+  #main .catalog-heading .soft.filter { font: var(--font-button-sm); }
 }
 @media (max-width: 640px) {
   #main .support-row .ui-link { font: var(--font-button-sm); }

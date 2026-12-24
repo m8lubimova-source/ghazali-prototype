@@ -533,21 +533,6 @@ body:is([data-page="cart"], [data-page="favorites"])
 body:is([data-page="catalog"], [data-page="search"]) main {
   position: relative;
 }
-body:is([data-page="catalog"], [data-page="search"]) main > h1 {
-  font-size: 48px;
-  line-height: 56px;
-  width: max-content;
-  max-width: 100%;
-}
-#results > .row select {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--line);
-}
-#results > .row {
-  margin-top: -76px;
-  margin-bottom: 28px;
-  justify-content: space-between;
-}
 .catalog .grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
@@ -581,22 +566,6 @@ body:is([data-page="catalog"], [data-page="search"]) main > h1 {
 @media (min-width: 961px) {
   body:is([data-page="catalog"], [data-page="search"]) main {
     gap: 24px;
-  }
-  body:is([data-page="catalog"], [data-page="search"])
-    main:has(> .flex)
-    #results
-    > .row {
-    margin-top: 0;
-    margin-bottom: 16px;
-  }
-  #results > .row {
-    margin-top: -80px;
-    margin-bottom: 32px;
-  }
-  body[data-page="catalog"] main:not(:has(> .flex)) #results > .row > small {
-    position: relative;
-    left: calc(-1 * (312px + 20px) + 205px);
-    top: 10px;
   }
 }
 @media (min-width: 961px) and (max-width: 1200px) {
@@ -825,16 +794,6 @@ dialog.search-sheet {
     padding-top: 24px;
     gap: 24px;
   }
-  body:is([data-page="catalog"], [data-page="search"]) main > h1 {
-    font-size: 40px;
-    line-height: 48px;
-  }
-  .filter {
-    border: 2px solid var(--blue);
-    background: var(--bg-surface);
-    min-height: 44px;
-    min-width: 0;
-  }
   .catalog .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px 12px;
@@ -845,12 +804,6 @@ dialog.search-sheet {
   .catalog .grid .card .tag {
     margin-block: 8px;
   }
-  #results > .row {
-    margin: 0;
-  }
-  #results > .row select {
-    display: none;
-  }
   .catalog + .center {
     margin-top: 0;
   }
@@ -859,29 +812,6 @@ dialog.search-sheet {
   }
   .suggestions > div:last-child {
     grid-column: span 2;
-  }
-}
-@media (min-width: 641px) and (max-width: 960px) {
-  .filter {
-    align-self: flex-end;
-    margin-top: -68px;
-    z-index: 1;
-  }
-  #results > .row small {
-    position: absolute;
-    top: 88px;
-    left: 174px;
-  }
-  body[data-page="search"] #results > .row small,
-  main:has(> .flex) #results > .row small {
-    position: static;
-    margin-bottom: 12px;
-  }
-  body:is([data-page="catalog"], [data-page="search"])
-    main:has(> .flex)
-    .filter,
-  body[data-page="search"] .filter {
-    margin-top: 0;
   }
 }
 @media (max-width: 640px) {
@@ -984,19 +914,6 @@ dialog.search-sheet {
   body:is([data-page="catalog"], [data-page="search"]) main {
     gap: 16px;
     padding-top: 12px;
-  }
-  body:is([data-page="catalog"], [data-page="search"]) main > h1 {
-    font-size: 28px;
-    line-height: 34px;
-    margin-bottom: 24px;
-  }
-  #results > .row small {
-    position: absolute;
-    left: 0;
-    top: 92px;
-  }
-  .filter {
-    min-height: 56px;
   }
   .catalog .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

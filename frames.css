@@ -1456,9 +1456,6 @@ dialog.zoom .zoom-actions button {
     max-width: calc(100% - 138px);
     overflow-wrap: anywhere;
   }
-  body[data-page="search"] main:not(:has(> .flex)) .filter {
-    margin-top: -68px;
-  }
 }
 @media (max-width: 640px) {
   .size-list::backdrop {
@@ -1580,9 +1577,6 @@ dialog.zoom .zoom-actions button {
 #filters .flex .soft {
   min-height: 44px;
   padding: 0 16px;
-}
-#results > .row select {
-  border-color: var(--border-field);
 }
 .channels a {
   background: var(--fg-social);
@@ -1889,11 +1883,6 @@ dialog.filter-sheet h3 {
   #filters > .flex {
     margin-top: -12px;
   }
-  [data-page="search"] main:not(:has(> .flex)) #results > .row > small {
-    position: relative;
-    left: -88px;
-    top: 10px;
-  }
   [data-page="tracking"] .split:has(.received-call) {
     display: grid;
     align-items: start;
@@ -1923,38 +1912,6 @@ dialog.filter-sheet h3 {
   }
 }
 @media (min-width: 641px) and (max-width: 960px) {
-  body:is([data-page="catalog"], [data-page="search"])
-    main:not(:has(> .flex))
-    > h1 {
-    margin-top: -16px;
-  }
-  body:is([data-page="catalog"], [data-page="search"])
-    main:not(:has(> .flex))
-    .filter {
-    padding: 0 16px;
-    font-size: 14px;
-    min-height: var(--action-height);
-    margin-top: -68px;
-  }
-  body:is([data-page="catalog"], [data-page="search"])
-    main:not(:has(> .flex))
-    .filter
-    svg {
-    width: 16px;
-  }
-  body:is([data-page="catalog"], [data-page="search"])
-    main:not(:has(> .flex))
-    #results
-    > .row
-    small {
-    position: absolute;
-    top: 74px;
-    left: 168px;
-    margin: 0;
-  }
-  body[data-page="search"] main:not(:has(> .flex)) #results > .row small {
-    left: 236px;
-  }
   [data-page="catalog"] .catalog .grid .card:first-child .tag {
     color: var(--fg-on-accent);
     background: var(--bg-accent);
@@ -2635,46 +2592,7 @@ dialog.city-select
   button:not([aria-pressed="true"]):not(.chosen):not(.active) {
   color: var(--fg-primary);
 }
-@media (min-width: 961px) {
-  body:is([data-page="catalog"], [data-page="search"])
-    main:has(> .applied-filters)
-    #results
-    > .row {
-    margin: -136px 0 88px;
-  }
-  body[data-page="catalog"]
-    main:has(> .applied-filters)
-    #results
-    > .row
-    > small {
-    position: relative;
-    left: -130px;
-    top: 10px;
-    font-size: 16px;
-  }
-  body[data-page="catalog"] main:not(:has(> .flex)) #results > .row > small {
-    left: -130px;
-    font-size: 16px;
-  }
-}
 @media (min-width: 641px) and (max-width: 960px) {
-  body[data-page="catalog"] main:has(> .applied-filters) > h1 {
-    margin-top: -16px;
-  }
-  body[data-page="catalog"] main:has(> .applied-filters) > .filter {
-    order: 0;
-    position: absolute;
-    top: 54px;
-    right: 0;
-    font-size: 14px;
-    padding-inline: 16px;
-    height: 44px;
-  }
-  body[data-page="catalog"] main:has(> .applied-filters) #results > .row small {
-    position: absolute;
-    top: 74px;
-    left: 168px;
-  }
   body[data-page="catalog"]
     main:has(> .applied-filters)
     .catalog
@@ -3338,14 +3256,6 @@ body:is([data-page="checkout"], [data-page="payment"]) #main + footer {
   #main > .catalog .card .heart svg {
     width: 20px;
     height: 20px;
-  }
-  body:is([data-page="catalog"], [data-page="search"])
-    #main:has(> .catalog)
-    > h1 {
-    margin-bottom: 28px;
-  }
-  #main > .catalog #results > .row small {
-    top: 94px;
   }
   #main .summary > .sticky > .row {
     font-size: 18px;

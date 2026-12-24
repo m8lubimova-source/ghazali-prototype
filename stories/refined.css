@@ -256,7 +256,7 @@ body.sb-show-main {
   color: var(--g-muted);
   margin-top: 2px;
 }
-#main .kit-example .tick {
+#main .kit-example .tick:not(.g-checkbox) {
   background: none !important;
   display: flex;
   align-items: center;
@@ -267,7 +267,7 @@ body.sb-show-main {
     500 16px/22px Inter,
     sans-serif;
 }
-#main .kit-example .tick:has(input:disabled) {
+#main .kit-example .tick:not(.g-checkbox):has(input:disabled) {
   color: var(--neutral-500);
 }
 #main .kit-example .tick input[type="radio"] {

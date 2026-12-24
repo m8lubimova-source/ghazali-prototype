@@ -152,5 +152,7 @@
   --control-accent-hover: var(--bg-accent-hover);
   --control-accent-pressed: var(--bg-accent-pressed);
   --control-on-accent: var(--fg-on-accent);
+  --checkbox-surface: var(--control-hover);
+  --checkbox-hover: var(--control-pressed);
   --control-muted: var(--fg-secondary);
 }

@@ -510,7 +510,7 @@ export function Checkbox({ label, count, variant, ...p }) {
       </label>
     );
   return (
-    <label className="tick">
+    <label className="tick g-checkbox">
       <span className="check-box">
         <input type="checkbox" {...p} />
         <Icon name="check" size={16} />

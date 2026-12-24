@@ -72,27 +72,8 @@
   inset: 0;
   overflow: hidden;
 }
-#main #filters legend {
-  font:
-    700 16px/22px Inter,
-    sans-serif;
-  margin-bottom: 20px;
-}
-#main #filters .facet legend {
-  margin-bottom: 8px;
-}
-#main #filters .tick {
-  min-height: 44px;
-  margin-block: 0;
-}
-#main #filters fieldset {
-  margin-block: 0;
-  padding: 0;
-}
-#main #filters .filter-actions {
-  padding-top: 16px;
-  border-top: 1px solid var(--br-default);
-}
+#main #filters legend { font: 700 16px/20px Inter, sans-serif; }
+#main #filters fieldset { padding: 0; }
 #main .applied-filters .chip-applied {
   border-radius: 999px;
   height: 32px;
@@ -587,4 +568,261 @@ body .size-list:popover-open {
 @media (max-width: 400px) {
   #main .fav-title select { width: 100%; }
   #main .fav-title .blue { margin: 0; justify-self: start; }
+}
+
+/* Dropdown */
+.g-select {
+  display: grid;
+  gap: 6px;
+  max-width: 520px;
+  min-width: 0;
+  width: 100%;
+}
+.g-select.g-inline {
+  width: min(230px, 100%);
+}
+.g-select > label {
+  font:
+    500 14px/20px Inter,
+    sans-serif;
+  color: var(--fg-primary);
+}
+.g-select > button {
+  height: 48px;
+  border-radius: 12px;
+  padding: 0 16px;
+  background: var(--bg-page);
+  color: var(--fg-primary);
+  font: var(--font-field);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  box-shadow: none;
+}
+.g-select > button svg {
+  flex: none;
+}
+.g-select > button[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 1px var(--br-danger);
+}
+.g-select > small {
+  font: var(--font-caption);
+  color: var(--fg-danger);
+}
+.g-select > button:hover:enabled { background: var(--bg-surface); }
+.g-select > button[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 1px var(--fg-accent);
+}
+.g-select > button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.g-select > button:disabled {
+  color: var(--fg-secondary);
+  background: var(--neutral-100);
+}
+.g-select [role="listbox"] {
+  container-type: inline-size;
+  position: fixed;
+  z-index: 2000;
+  padding: 8px;
+  border-radius: 16px;
+  background: white;
+  box-shadow:
+    0 6px 28px var(--shadow-modal-color),
+    0 0 0 1px var(--br-subtle);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.g-select [role="option"] {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  background: var(--bg-page);
+  border-radius: 12px;
+  min-height: 44px;
+  padding: 8px 12px;
+  font:
+    500 16px/22px Inter,
+    sans-serif;
+  color: var(--fg-primary);
+  cursor: pointer;
+}
+.g-select [role="option"] + [role="option"] {
+  margin-top: 8px;
+}
+.g-select [role="option"] svg {
+  color: var(--fg-accent);
+  visibility: hidden;
+  stroke-width: 3;
+}
+.g-select [aria-selected="true"] {
+  background: var(--control-selected);
+}
+.g-select [aria-selected="true"] svg {
+  visibility: visible;
+}
+.g-select [data-highlight="true"]:not([aria-selected="true"]) {
+  background: var(--neutral-250);
+}
+.g-select [role="option"] small {
+  font: var(--font-caption);
+  display: block;
+  color: var(--fg-secondary);
+  margin-top: 2px;
+}
+.g-select [role="option"] strong {
+  font: var(--font-button);
+  white-space: nowrap;
+}
+.g-select [role="option"]:has(small) {
+  font: var(--font-button);
+}
+.g-select [role="option"][aria-disabled="true"],
+.g-select [aria-disabled="true"] :is(strong, small) {
+  color: var(--neutral-500);
+  cursor: not-allowed;
+}
+.g-select [aria-disabled="true"] strong {
+  font: var(--font-caption);
+}
+.g-select.g-inline :is(button, [role="option"]) {
+  font:
+    500 14px/20px Inter,
+    sans-serif;
+}
+@container (max-width:350px) {
+  .g-select [role="option"]:has(small) {
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+    gap: 2px 6px;
+    padding: 8px;
+    font: var(--font-button-sm);
+  }
+  .g-select [role="option"]:has(small) .g-option-copy {
+    display: contents;
+  }
+  .g-select [role="option"]:has(small) strong {
+    grid-column: 3;
+    grid-row: 1;
+    font: var(--font-button-sm);
+  }
+  .g-select [role="option"]:has(small) small {
+    grid-column: 2/4;
+    grid-row: 2;
+    margin: 0;
+  }
+  .g-select [role="option"][aria-disabled="true"] strong {
+    font: var(--font-caption);
+  }
+}
+@media (max-width: 520px) {
+  .g-select.g-inline {
+    width: 100%;
+  }
+}
+.g-select > button:enabled { background: var(--neutral-100); font: var(--font-field); }
+.g-select > button:enabled:is(:hover, [aria-expanded=true], :focus-visible) {
+  background: var(--bg-surface);
+  box-shadow: inset 0 0 0 1px var(--br-hover);
+}
+.g-select > button:enabled:is([aria-expanded=true], :focus-visible) {
+  box-shadow: inset 0 0 0 1px var(--br-focus);
+}
+.g-select [role=option][data-highlight=true]:not([aria-selected=true]) { background: var(--control-hover); }
+#main .g-select { max-width: 100%; }
+#main .g-select > button { font: var(--font-field); }
+#main .g-select > label { margin: 0; font: 500 14px/20px Inter, sans-serif; }
+#main .g-select > button:enabled:not(:hover,:focus-visible,[aria-expanded=true]) { background-color: var(--control-field); }
+#main :is(.fav-title,#results > .row) .g-select { width: 204px; margin-left: auto; }
+#main :is(.fav-title,#results > .row) .g-select > button:enabled { background: var(--bg-surface); }
+#main .g-select [role=option] { font: var(--font-field); }
+#main .g-select [role=listbox] { text-align: left; }
+#main .g-select > button:focus-visible { outline: none !important; box-shadow: inset 0 0 0 1px var(--br-focus); }
+@media (max-width: 960px) {
+  #main #results > .row .g-select { display: none; }
+}
+@media (max-width: 720px) {
+  #main .fav-title .g-select { margin-left: 0; }
+}
+@media (max-width: 410px) {
+  #main .fav-title .g-select { width: 100%; }
+}
+/* Shared range controls. Keep the desktop filter and the kit on one spacing scale. */
+#main .kit-filter-fields,
+#main #filters .price-group,
+#main #filters fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 0;
+}
+#main .kit-filter-fields { width: min(248px, 100%); gap: 20px; }
+#main .kit-filter-fields .two { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+#main :is(#filters,.kit-filter-fields) .dimension-filter {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  font: 500 14px/20px Inter, sans-serif;
+  color: var(--fg-secondary);
+}
+#main :is(#filters,.kit-filter-fields) :is(.dimension-filter > span,.price-filter) {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  gap: 4px;
+  padding-inline: 16px;
+  min-width: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--control-field);
+  color: var(--fg-secondary);
+  font: var(--font-field);
+}
+#main :is(#filters,.kit-filter-fields) input[type=number] {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  appearance: textfield;
+  background: transparent !important;
+  outline: none !important;
+}
+#main :is(#filters,.kit-filter-fields) :is(.dimension-filter > span,.price-filter):focus-within,
+#search .catalog-query:focus-within {
+  outline: 1px solid var(--br-focus);
+  outline-offset: -1px;
+}
+#search .catalog-query input:focus-visible { outline: none !important; }
+#search input::-webkit-search-cancel-button { appearance: none; }
+#city .cities .chip-city[aria-pressed=true] { color: var(--fg-accent); --fill: var(--control-selected); }
+#main #filters { gap: 32px; }
+#main #filters fieldset legend {
+  float: left;
+  padding: 0;
+  margin: 0;
+  line-height: 20px;
+}
+#main #filters fieldset { gap: 20px; }
+#main #filters .dimension-options { display: grid; gap: 12px; }
+#main #filters :is(.two,.measure,.quick-prices,.size-filters) { margin: 0; gap: 8px; padding: 0; }
+#main #filters .facet-options { display: grid; gap: 8px; }
+#filter-draft :is(.facet-options,.dimension-options) { display: contents; }
+#main #filters .tick {
+  min-height: 24px;
+  height: auto;
+  padding: 0;
+  font-weight: 500;
+}
+#main #filters .filter-actions { padding: 0; border: 0; margin: 0; }
+#main :is(.kit-filter-fields,#filters) .ui-link[data-a=clear],
+#main .kit-filter-fields .ui-link { min-height: 20px; padding: 0; gap: 8px; justify-self: start; }
+
+.kit-filter-fields input::-webkit-inner-spin-button { appearance: none; }
+@media (max-width: 350px) {
+  #main .kit-filter-fields :is(.dimension-filter > span,.price-filter) { padding-inline: 8px; }
 }

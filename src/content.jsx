@@ -72,13 +72,13 @@ export function InformationPage({ route, arg = "", sent = false }) {
     <div className={"i-toc " + cls}>
       <small>{route === "faq" ? "РАЗДЕЛЫ" : "СОДЕРЖАНИЕ"}</small>
       {arr.map(([k], i) => (
-        <button
+        <Kit.ActionButton
           type="button"
           data-jump={i}
           aria-current={i === 0 ? "location" : undefined}
         >
           {k}
-        </button>
+        </Kit.ActionButton>
       ))}
     </div>
   );
@@ -416,9 +416,9 @@ export function InformationPage({ route, arg = "", sent = false }) {
               </div>
               <div className="article-sizes">
                 {["130×200", "160×230", "200×300", "200×400"].map((size) => (
-                  <a key={size} href={"#search/" + size}>
+                  <Kit.NavLink key={size} href={"#search/" + size}>
                     {size.replace("×", " × ")}
-                  </a>
+                  </Kit.NavLink>
                 ))}
               </div>
             </>
@@ -654,11 +654,11 @@ export function InformationPage({ route, arg = "", sent = false }) {
             <section className="panel">
               <h2>Перевозчики</h2>
               <div className="flex">
-                <span className="ui-chip">СДЭК</span>
-                <span className="ui-chip">Деловые Линии</span>
-                <span className="ui-chip">ПЭК</span>
-                <span className="ui-chip">Boxberry</span>
-                <span className="ui-chip">Почта России</span>
+                <Kit.Chip variant="static">СДЭК</Kit.Chip>
+                <Kit.Chip variant="static">Деловые Линии</Kit.Chip>
+                <Kit.Chip variant="static">ПЭК</Kit.Chip>
+                <Kit.Chip variant="static">Boxberry</Kit.Chip>
+                <Kit.Chip variant="static">Почта России</Kit.Chip>
               </div>
               <p>
                 Какие из них возят в ваш город, покажем при оформлении. Если
@@ -911,15 +911,16 @@ export function InformationPage({ route, arg = "", sent = false }) {
                   },
                 )}
               </div>
-              <label>
-                О чём вопрос
-                <select name="topic">
-                  <option>Выбор ковра</option>
-                  <option>Заказ и доставка</option>
-                  <option>Возврат</option>
-                  <option>Другое</option>
-                </select>
-              </label>
+              <Kit.Select
+                label="О чём вопрос"
+                name="topic"
+                options={[
+                  "Выбор ковра",
+                  "Заказ и доставка",
+                  "Возврат",
+                  "Другое",
+                ].map((label) => ({ label, value: label }))}
+              />
               <Kit.Textarea
                 label="Сообщение"
                 name="message"
@@ -928,15 +929,15 @@ export function InformationPage({ route, arg = "", sent = false }) {
                 maxLength="1200"
                 placeholder="Например: подойдёт ли 160 × 230 под диван шириной 200 см?"
               />
-              <label className="tick">
-                <span className="check-box">
-                  <input type="checkbox" required />
-                  {icon("check")}
-                </span>
-                <span>
-                  Согласен на {blue("consent", "обработку персональных данных")}
-                </span>
-              </label>
+              <Kit.Checkbox
+                required
+                label={
+                  <>
+                    Согласен на{" "}
+                    {blue("consent", "обработку персональных данных")}
+                  </>
+                }
+              />
               <Kit.Button type="submit">Отправить</Kit.Button>
               <small>Ответим на почту или в SMS в тот же день</small>
             </form>
@@ -1022,7 +1023,7 @@ export function InformationPage({ route, arg = "", sent = false }) {
         {cover(
           name,
           <>
-            <input
+            <Kit.TextField
               type="search"
               id="faq-query"
               aria-label="Поиск по вопросам"

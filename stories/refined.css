@@ -225,23 +225,12 @@ body.sb-show-main {
   outline: 2px solid var(--g-blue) !important;
   outline-offset: 2px;
 }
-.g-select {
-  display: grid;
-  gap: 6px;
-  max-width: 520px;
-  min-width: 0;
-  width: 100%;
+.gl .gl-menu button {
+  min-height: 44px;
 }
-.g-select.g-inline {
-  width: min(230px, 100%);
+.gl .gl-field:has([aria-expanded="true"]) .gl-tail {
+  transform: rotate(180deg);
 }
-.g-select > label {
-  font:
-    500 14px/20px Inter,
-    sans-serif;
-  color: var(--fg-primary);
-}
-.g-select > button,
 .g-locations label {
   height: 48px;
   border-radius: 12px;
@@ -258,73 +247,6 @@ body.sb-show-main {
   border: 0;
   box-shadow: none;
 }
-.g-select > button svg {
-  flex: none;
-}
-.g-select > button[aria-invalid="true"] {
-  box-shadow: inset 0 0 0 1px var(--br-danger);
-}
-.g-select > small {
-  font: var(--g-caption);
-  color: var(--fg-danger);
-}
-.g-select > button:hover:enabled { background: var(--bg-surface); }
-.g-select > button[aria-expanded="true"] {
-  box-shadow: inset 0 0 0 1px var(--g-blue);
-}
-.g-select > button[aria-expanded="true"] svg {
-  transform: rotate(180deg);
-}
-.g-select > button:disabled {
-  color: var(--g-muted);
-  background: var(--neutral-100);
-}
-.g-select [role="listbox"] {
-  container-type: inline-size;
-  position: fixed;
-  z-index: 2000;
-  padding: 8px;
-  border-radius: 16px;
-  background: white;
-  box-shadow:
-    0 6px 28px var(--shadow-modal-color),
-    0 0 0 1px var(--g-line);
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-.g-select [role="option"] {
-  display: grid;
-  grid-template-columns: 16px minmax(0, 1fr) auto;
-  gap: 12px;
-  align-items: center;
-  background: var(--bg-page);
-  border-radius: 12px;
-  min-height: 44px;
-  padding: 8px 12px;
-  font:
-    500 16px/22px Inter,
-    sans-serif;
-  color: var(--fg-primary);
-  cursor: pointer;
-}
-.g-select [role="option"] + [role="option"] {
-  margin-top: 8px;
-}
-.g-select [role="option"] svg {
-  color: var(--g-blue);
-  visibility: hidden;
-  stroke-width: 3;
-}
-.g-select [aria-selected="true"] {
-  background: var(--g-active);
-}
-.g-select [aria-selected="true"] svg {
-  visibility: visible;
-}
-.g-select [data-highlight="true"]:not([aria-selected="true"]) {
-  background: var(--neutral-250);
-}
-.g-select [role="option"] small,
 .g-delivery small,
 .g-bill small,
 .g-hint,
@@ -333,61 +255,6 @@ body.sb-show-main {
   display: block;
   color: var(--g-muted);
   margin-top: 2px;
-}
-.g-select [role="option"] strong {
-  font: var(--g-m);
-  white-space: nowrap;
-}
-.g-select [role="option"]:has(small) {
-  font: var(--g-m);
-}
-.g-select [role="option"][aria-disabled="true"],
-.g-select [aria-disabled="true"] :is(strong, small) {
-  color: var(--neutral-500);
-  cursor: not-allowed;
-}
-.g-select [aria-disabled="true"] strong {
-  font: var(--g-caption);
-}
-.g-select.g-inline :is(button, [role="option"]) {
-  font:
-    500 14px/20px Inter,
-    sans-serif;
-}
-.gl .gl-menu button {
-  min-height: 44px;
-}
-.gl .gl-field:has([aria-expanded="true"]) .gl-tail {
-  transform: rotate(180deg);
-}
-@container (max-width:350px) {
-  .g-select [role="option"]:has(small) {
-    grid-template-columns: 16px minmax(0, 1fr) auto;
-    gap: 2px 6px;
-    padding: 8px;
-    font: var(--g-s);
-  }
-  .g-select [role="option"]:has(small) .g-option-copy {
-    display: contents;
-  }
-  .g-select [role="option"]:has(small) strong {
-    grid-column: 3;
-    grid-row: 1;
-    font: var(--g-s);
-  }
-  .g-select [role="option"]:has(small) small {
-    grid-column: 2/4;
-    grid-row: 2;
-    margin: 0;
-  }
-  .g-select [role="option"][aria-disabled="true"] strong {
-    font: var(--g-caption);
-  }
-}
-@media (max-width: 520px) {
-  .g-select.g-inline {
-    width: 100%;
-  }
 }
 #main .kit-example .tick {
   background: none !important;
@@ -1040,14 +907,5 @@ body.sb-show-main {
 }
 .radio-muted { background: var(--bg-page); border-radius: 16px; padding: 12px 16px; }
 .radio-muted .tick { display: flex; }
-.g-select > button:enabled { background: var(--neutral-100); font: var(--font-field); }
-.g-select > button:enabled:is(:hover, [aria-expanded=true], :focus-visible) {
-  background: var(--bg-surface);
-  box-shadow: inset 0 0 0 1px var(--br-hover);
-}
-.g-select > button:enabled:is([aria-expanded=true], :focus-visible) {
-  box-shadow: inset 0 0 0 1px var(--br-focus);
-}
-.g-select [role=option][data-highlight=true]:not([aria-selected=true]) { background: var(--control-hover); }
 #main .kit-example .ui-options button { padding-block: 8px; }
 #main .kit-example .ui-options { gap: 8px; }

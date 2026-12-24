@@ -285,6 +285,21 @@ function IconLibrary() {
     </div>
   );
 }
+function FilterFields() {
+  return (
+    <form className="kit-filter-fields" onSubmit={(e) => e.preventDefault()}>
+      <div className="two">
+        <K.FilterField prefix="от" placeholder="1 400" aria-label="Цена от" />
+        <K.FilterField prefix="до" placeholder="108 000" aria-label="Цена до" />
+      </div>
+      <div className="two">
+        <K.FilterField label="Длина" placeholder="0" />
+        <K.FilterField label="Ширина" placeholder="0" />
+      </div>
+      <K.FilterReset type="reset" />
+    </form>
+  );
+}
 function Checkboxes() {
   return (
     <div id="filter-draft">
@@ -408,7 +423,13 @@ const groups = [
     "filters",
     "Фильтры и выбор",
     ListChecks,
-    [D.Chip, ["Чекбоксы", Checkboxes], D.Radio, ["Способ доставки", Delivery]],
+    [
+      ["Поля фильтра", FilterFields],
+      D.Chip,
+      ["Чекбоксы", Checkboxes],
+      D.Radio,
+      ["Способ доставки", Delivery],
+    ],
   ],
   [
     "navigation",

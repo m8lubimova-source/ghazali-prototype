@@ -1,3 +1,5 @@
+import { Dropdown } from "./Dropdown";
+export { Dropdown };
 import React, { useState, useRef, useEffect } from "react";
 import {
   RotateCw,
@@ -139,6 +141,9 @@ export function Logo({ variant = "full" }) {
     </a>
   );
 }
+export function ActionButton(props) {
+  return <button type="button" {...props} />;
+}
 export function Button({
   variant = "primary",
   size = "md",
@@ -152,7 +157,7 @@ export function Button({
   disabled,
   ...props
 }) {
-  let Tag = href ? "a" : "button";
+  let Tag = href ? "a" : ActionButton;
   let off = disabled || state === "disabled" || state === "loading";
   return (
     <Tag
@@ -191,12 +196,16 @@ export function LinkButton({ href, icon, children, ...p }) {
     </Tag>
   );
 }
-export function OverlayButton({ icon, count, ...p }) {
+export function OverlayButton({ icon, count, as: Tag = "button", ...p }) {
   return (
-    <button type="button" className="ui-overlay" {...p}>
+    <Tag
+      type={Tag === "button" ? "button" : undefined}
+      className="ui-overlay"
+      {...p}
+    >
       <Icon name={icon} />
       {count}
-    </button>
+    </Tag>
   );
 }
 export function CartBadge({ count }) {
@@ -248,18 +257,54 @@ function Field({ label, error, hint, children }) {
   );
 }
 export function TextField({ label, error, hint, ...p }) {
+  if (!label && !error && !hint) return <input {...p} />;
   return (
     <Field {...{ label, error, hint }}>
       <input aria-invalid={!!error} {...p} />
     </Field>
   );
 }
-export function Textarea({ label, error, hint, showCount, ...props }) {
+export function FilterField({ label, prefix, ...props }) {
+  const field = <TextField type="number" min={0} {...props} />;
+  return prefix ? (
+    <label className="price-filter">
+      <span>{prefix}</span>
+      {field}
+    </label>
+  ) : (
+    <label className="dimension-filter">
+      {label}
+      <span>
+        {field}
+        <span>см</span>
+      </span>
+    </label>
+  );
+}
+
+export function FilterReset(props) {
+  return (
+    <LinkButton className="ui-link blue ui-sm" {...props}>
+      <Icon name="reset" size={16} />
+      Сбросить
+    </LinkButton>
+  );
+}
+
+export function Textarea({
+  label,
+  error,
+  hint,
+  showCount,
+  embedded,
+  ...props
+}) {
   const [length, setLength] = useState(
     () => String(props.defaultValue ?? "").length,
   );
   const counter = showCount && props.maxLength;
   const description = React.useId();
+  if (embedded) return <textarea {...props} />;
   return (
     <label className="ui-textarea">
       <span>{label}</span>
@@ -312,46 +357,88 @@ export function SelectMenu({ options, value, onChange }) {
     </div>
   );
 }
-export function Select({ options, placeholder, label, error, ...p }) {
-  let field = (
-    <select aria-invalid={!!error} {...p}>
-      {placeholder && <option value="">{placeholder}</option>}
-      {options.map((v, i) => (
-        <option key={i} value={v.value ?? i} disabled={v.disabled}>
-          {v.label ?? v}
-        </option>
-      ))}
-    </select>
+export function Select({
+  name,
+  options,
+  placeholder,
+  label,
+  error,
+  defaultValue,
+  value,
+  disabled,
+  onChange,
+  "aria-label": ariaLabel,
+}) {
+  const items = options.map((v, i) => ({
+    label: v.label ?? v,
+    value: String(v.value ?? i),
+    disabled: v.disabled,
+  }));
+  const [current, setCurrent] = useState(
+    String(defaultValue ?? (placeholder ? "" : (items[0]?.value ?? ""))),
   );
-  return label ? <Field {...{ label, error }}>{field}</Field> : field;
-}
-export function SearchField({ onClear, ...p }) {
+  const selected = value == null ? current : String(value);
   return (
-    <div className="ui-search">
+    <>
+      {name && (
+        <input type="hidden" name={name} value={selected} disabled={disabled} />
+      )}
+      <Dropdown
+        name={name}
+        compact={!label}
+        label={label ?? ariaLabel}
+        items={items}
+        value={selected}
+        placeholder={placeholder}
+        disabled={disabled}
+        error={error}
+        onChange={(next) => {
+          setCurrent(next);
+          onChange?.(next);
+        }}
+      />
+    </>
+  );
+}
+export function SearchField({
+  onClear,
+  className = "ui-search",
+  inputRef,
+  children,
+  ...p
+}) {
+  return (
+    <div className={className}>
       <Icon name="search" />
-      <input type="search" {...p} />
+      <TextField ref={inputRef} type="search" {...p} />
+      {children}
       {onClear && (
         <IconButton label="Очистить" icon="close" onClick={onClear} />
       )}
     </div>
   );
 }
-export function AddPhotoButton(p) {
+export function AddPhotoButton({
+  icon = "upload",
+  children = "Добавить фото",
+  ...p
+}) {
   return (
     <label className="ui-upload">
-      <Icon name="upload" />
-      Добавить фото
+      <Icon name={icon} />
+      {children}
       <input type="file" accept="image/*" multiple {...p} />
     </label>
   );
 }
-export function PhotoThumbnail({ src, onRemove }) {
+export function PhotoThumbnail({ src, onRemove, ...p }) {
   return (
     <button
       type="button"
       className="ui-photo"
       aria-label="Удалить фото"
       onClick={onRemove}
+      {...p}
     >
       <img src={src} alt="" />
       <Icon name="close" />
@@ -414,7 +501,14 @@ export function RatingInput({ value, onChange }) {
     </div>
   );
 }
-export function Checkbox({ label, count, ...p }) {
+export function Checkbox({ label, count, variant, ...p }) {
+  if (variant === "chip")
+    return (
+      <label>
+        <input type="checkbox" {...p} />
+        {label}
+      </label>
+    );
   return (
     <label className="tick">
       <span className="check-box">
@@ -457,6 +551,12 @@ export function Chip({
   onRemove,
   ...p
 }) {
+  if (variant === "static")
+    return (
+      <span className="ui-chip" {...p}>
+        {children}
+      </span>
+    );
   return (
     <button
       type="button"
@@ -497,7 +597,13 @@ export function Breadcrumbs({ items }) {
       {items.map(({ href, title }, i) => (
         <React.Fragment key={i}>
           {i > 0 && " / "}
-          {href ? <a href={href}>{title}</a> : title}
+          {href ? (
+            <a href={href}>{title}</a>
+          ) : i === items.length - 1 ? (
+            <span aria-current="page">{title}</span>
+          ) : (
+            title
+          )}
         </React.Fragment>
       ))}
     </div>
@@ -699,10 +805,15 @@ export function QuantityStepper({ value, min = 1, max = 99, index, onChange }) {
     </span>
   );
 }
-export function MapPin({ state, children, ...p }) {
+export function MapPin({ state, children, showIcon = true, ...p }) {
   return (
-    <button className={cx("pin", state === "selected" && "active")} {...p}>
-      <Icon name="map-pin" />
+    <button
+      type="button"
+      aria-pressed={state === "selected"}
+      className={cx("pin", state === "selected" && "active")}
+      {...p}
+    >
+      {showIcon && <Icon name="map-pin" />}
       {children}
     </button>
   );
@@ -755,11 +866,16 @@ export function FaqItem({ title, open, children }) {
     </details>
   );
 }
-export function Alert({ children }) {
+export function Alert({
+  as: Tag = "div",
+  className = "error",
+  children,
+  ...props
+}) {
   return (
-    <div className="error" role="alert">
+    <Tag className={className} role="alert" {...props}>
       {children}
-    </div>
+    </Tag>
   );
 }
 export function Note({ variant, children }) {
@@ -773,11 +889,18 @@ export function SpecsList({ rows }) {
     </div>
   ));
 }
-export function OrderSummary({ items, total, cta }) {
+export function OrderSummary({
+  title = "Ваш заказ",
+  children,
+  items,
+  total,
+  cta,
+  className = "panel summary",
+}) {
   return (
-    <section className="panel summary">
-      <h3>Ваш заказ</h3>
-      <SpecsList rows={[...items, ["Итого", total]]} />
+    <section className={className}>
+      <h3>{title}</h3>
+      {children ?? <SpecsList rows={[...items, ["Итого", total]]} />}
       {cta}
     </section>
   );
@@ -805,6 +928,20 @@ export function StatusMessage({
     </section>
   );
 }
+export function ModalContent({ onClose, title, children }) {
+  return (
+    <>
+      <IconButton
+        icon="close"
+        className="close"
+        label="Закрыть"
+        onClick={onClose}
+      />
+      {title && <h2>{title}</h2>}
+      {children}
+    </>
+  );
+}
 export function Modal({ open, title, onClose, children, className }) {
   let ref = useRef(null);
   useEffect(() => {
@@ -813,14 +950,9 @@ export function Modal({ open, title, onClose, children, className }) {
   }, [open]);
   return (
     <dialog className={className} ref={ref} onClose={onClose}>
-      <IconButton
-        icon="close"
-        className="close"
-        label="Закрыть"
-        onClick={() => ref.current.close()}
-      />
-      <h2>{title}</h2>
-      {children}
+      <ModalContent title={title} onClose={() => ref.current.close()}>
+        {children}
+      </ModalContent>
     </dialog>
   );
 }
@@ -828,7 +960,14 @@ export function BottomSheet(p) {
   return <Modal {...p} className="ui-sheet" />;
 }
 
-export function SizeSelect({ sizes, prices, index, wave }) {
+export function SizeSelect({
+  sizes,
+  prices,
+  index,
+  wave,
+  onChange,
+  guideHref = "#article/0",
+}) {
   const menu = useRef(null),
     trigger = useRef(null);
   function open(e) {
@@ -838,7 +977,9 @@ export function SizeSelect({ sizes, prices, index, wave }) {
       list.hidePopover();
       return;
     }
-    let box = trigger.current.closest(".two").getBoundingClientRect();
+    const box = (
+      trigger.current.closest(".two") || trigger.current
+    ).getBoundingClientRect();
     list.style.setProperty("--x", box.left + "px");
     list.style.setProperty(
       "--y",
@@ -874,8 +1015,8 @@ export function SizeSelect({ sizes, prices, index, wave }) {
         ref={trigger}
         name="size"
         aria-label="Размер"
-        defaultValue={index}
-        data-a="open-size"
+        value={index}
+        onChange={(e) => onChange(Number(e.target.value))}
         onMouseDown={(e) => {
           if (menu.current?.showPopover) e.preventDefault();
         }}
@@ -918,7 +1059,11 @@ export function SizeSelect({ sizes, prices, index, wave }) {
                 role="option"
                 aria-selected={i === index}
                 key={i}
-                data-a={"pickSize:" + i}
+                onClick={() => {
+                  menu.current.hidePopover();
+                  trigger.current.focus({ preventScroll: true });
+                  onChange(i);
+                }}
               >
                 <Icon name="check" size={18} />
                 <span>
@@ -943,7 +1088,7 @@ export function SizeSelect({ sizes, prices, index, wave }) {
           )}
         </div>
         <a
-          href="#article/0"
+          href={guideHref}
           className="blue"
           onClick={() => menu.current.hidePopover()}
         >

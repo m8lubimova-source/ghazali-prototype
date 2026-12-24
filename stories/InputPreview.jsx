@@ -1,3 +1,4 @@
+import { Textarea, TextField } from "../src/kit";
 import React, { useState, useRef, useId, useEffect } from "react";
 import {
   ChevronDown,
@@ -204,7 +205,8 @@ export function InputPreview({
       <div className="gl-box" data-mode={mode} key={i}>
         {left && <Start className="gl-prefix" size={20} />}
         {memo ? (
-          <textarea
+          <Textarea
+            embedded
             {...attrs}
             maxLength={f.id === "review" ? 500 : undefined}
             rows={3}
@@ -243,7 +245,7 @@ export function InputPreview({
             />
           </>
         ) : (
-          <input
+          <TextField
             {...attrs}
             type={reveal ? "text" : f.type || "text"}
             inputMode={f.numeric ? "numeric" : undefined}

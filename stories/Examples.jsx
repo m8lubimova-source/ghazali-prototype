@@ -163,7 +163,7 @@ export function CityWindow({ sheet = false, trigger = false }) {
             <>
               <label>
                 <K.Icon name="search" />
-                <input
+                <K.TextField
                   type="search"
                   aria-label="Город"
                   value={q}
@@ -175,9 +175,10 @@ export function CityWindow({ sheet = false, trigger = false }) {
           )}
           <div>
             {items.map((c) => (
-              <button
+              <K.Chip
+                variant="city"
                 type="button"
-                aria-pressed={c === city}
+                selected={c === city}
                 key={c}
                 onClick={() => {
                   set(c);
@@ -186,7 +187,7 @@ export function CityWindow({ sheet = false, trigger = false }) {
               >
                 {c}
                 {sheet && c === city && <K.Icon name="check" />}
-              </button>
+              </K.Chip>
             ))}
             {!items.length && <span role="status">Ничего не найдено</span>}
           </div>
@@ -250,8 +251,7 @@ export function Notice() {
 export function Bill({ courier, onNext }) {
   const [next, change] = useState(false);
   return (
-    <section className="g-bill">
-      <h3>Ваш заказ</h3>
+    <K.OrderSummary className="g-bill">
       <div className="g-line">
         <img width="56" height="56" alt="" src={rug} />
         <span>
@@ -278,7 +278,7 @@ export function Bill({ courier, onNext }) {
       <small>
         Оплата картой «Мир», через СБП или SberPay — на следующем шаге.
       </small>
-    </section>
+    </K.OrderSummary>
   );
 }
 export function Pager() {

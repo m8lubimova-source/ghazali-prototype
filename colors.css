@@ -66,6 +66,7 @@
   --fg-social: var(--slate-300);
   --fg-logo-inner: var(--red-logo);
   --catalog-label: #415b7b;
+  --font-caption: 400 14px/20px Inter, sans-serif;
   --font-field: 400 14px/22px Inter, sans-serif;
   --font-button-lg: 600 18px/24px Inter, sans-serif;
   --action-height-sm: 40px;

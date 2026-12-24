@@ -42,9 +42,9 @@ function SiteLink({ route, className, children }) {
       </Kit.Button>
     );
   return (
-    <a className={className} href={href}>
+    <Kit.NavLink className={className} href={href}>
       {children}
-    </a>
+    </Kit.NavLink>
   );
 }
 function Action({ name, className, children, size = "md" }) {
@@ -81,10 +81,16 @@ function Action({ name, className, children, size = "md" }) {
         {children}
       </Kit.OptionCard>
     );
+  if (className.split(" ").includes("blue"))
+    return (
+      <Kit.LinkButton className={className} {...props}>
+        {children}
+      </Kit.LinkButton>
+    );
   return (
-    <button type="button" className={className} {...props}>
+    <Kit.ActionButton type="button" className={className} {...props}>
       {children}
-    </button>
+    </Kit.ActionButton>
   );
 }
 const btn = (action, title, cls = "soft", size) => (
@@ -95,12 +101,7 @@ const btn = (action, title, cls = "soft", size) => (
 const wrap = (children, cls = "") => (
   <section className={"panel " + cls}>{children}</section>
 );
-const row = (a, b) => (
-  <div className="row">
-    <span>{a}</span>
-    <strong>{b}</strong>
-  </div>
-);
+const row = (a, b) => <Kit.SpecsList rows={[[a, b]]} />;
 const extraStates = {
   404: [
     "Страница не найдена",
@@ -189,10 +190,7 @@ function pop(body, cls = "") {
   modal.className = cls;
   draw(
     modal,
-    <>
-      {btn("close", icon("close"), "close")}
-      {body}
-    </>,
+    <Kit.ModalContent onClose={() => modal.close()}>{body}</Kit.ModalContent>,
   );
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
@@ -342,6 +340,9 @@ const help = () =>
   );
 draw($("footer"), <Footer />);
 function Footer() {
+  const link = (route, children) => (
+    <Kit.FooterLink href={"#" + route}>{children}</Kit.FooterLink>
+  );
   return (
     <>
       <div className="foot">
@@ -390,12 +391,12 @@ function Footer() {
           }
           <span className="hours">{icon("clock")}Будни, 9:00–21:00 МСК</span>
           <div className="channels">
-            <a href="#contacts" aria-label="Мессенджеры">
+            <Kit.FooterLink href="#contacts" aria-label="Мессенджеры">
               {icon("chat")}
-            </a>
-            <a href="#contacts" aria-label="Другие способы связи">
+            </Kit.FooterLink>
+            <Kit.FooterLink href="#contacts" aria-label="Другие способы связи">
               {icon("share")}
-            </a>
+            </Kit.FooterLink>
           </div>
         </div>
       </div>
@@ -421,26 +422,27 @@ function Footer() {
     </>
   );
 }
-const crumbs = (s, parent = "") => (
-  <div className="crumbs">
-    {link("", "Главная")} / {parent ? <>{parent} / </> : null}
-    <span>{s}</span>
-  </div>
+const crumbs = (title, parent) => (
+  <Kit.Breadcrumbs
+    items={[
+      { href: "#", title: "Главная" },
+      ...(parent ? [{ title: parent }] : []),
+      { title },
+    ]}
+  />
 );
 function fav(id, size = product?.size, shape = product?.shape) {
   let active = S.fav.includes(id);
   return (
-    <button
-      type="button"
+    <Kit.IconButton
+      icon="heart"
       className="heart"
       data-a={"fav:" + id}
       data-size={size}
       data-shape={shape}
-      aria-label={active ? "Убрать из избранного" : "В избранное"}
-      aria-pressed={active}
-    >
-      {icon(active ? "heart-filled" : "heart")}
-    </button>
+      label={active ? "Убрать из избранного" : "В избранное"}
+      active={active}
+    />
   );
 }
 function card(g, size = g.base, shape = 0, image = "rug" + g.id) {
@@ -637,7 +639,9 @@ const choices = (k, options, v) => (
   <Kit.Select
     {...{
       name: k,
-      "aria-label": k,
+      label: k === "shape" ? "Форма" : undefined,
+      "aria-label": "Сортировка",
+      onChange: (value) => changeSelection(k, value),
       options,
       defaultValue: String(+v || 0),
     }}
@@ -693,63 +697,53 @@ function FilterPanel({ mobile }) {
   const facet = (key, title, values) => (
     <fieldset key={key} className={"facet facet-" + key}>
       <legend>{title}</legend>
-      {(key === "room"
-        ? [3, 1, 0, 2, 4]
-        : key === "style"
-          ? [1, 2, 0, 3]
-          : [0, 1]
-      ).map((i) => (
-        <Kit.Checkbox
-          key={i}
-          name={key + i}
-          defaultChecked={!!filters[key + i]}
-          label={values[i]}
-          count={
-            key === "room"
-              ? [180, 150, 70, 60, 40][i]
-              : key === "style"
-                ? [124, 48, 62, 66][i]
-                : null
-          }
-        />
-      ))}
+      <div className="facet-options">
+        {(key === "room"
+          ? [3, 1, 0, 2, 4]
+          : key === "style"
+            ? [1, 2, 0, 3]
+            : [0, 1]
+        ).map((i) => (
+          <Kit.Checkbox
+            key={i}
+            name={key + i}
+            defaultChecked={!!filters[key + i]}
+            label={values[i]}
+            count={
+              key === "room"
+                ? [180, 150, 70, 60, 40][i]
+                : key === "style"
+                  ? [124, 48, 62, 66][i]
+                  : null
+            }
+          />
+        ))}
+      </div>
     </fieldset>
   );
   const range = (i, title) =>
     i ? (
-      <label className="dimension-filter">
-        {title}
-        <span>
-          <input
-            type="number"
-            min="0"
-            placeholder={
-              mobile ? (i === 2 ? "30" : "400") : i === 2 ? "50" : "450"
-            }
-            name={"f" + i + "0"}
-            defaultValue={filters["f" + i + "0"] || ""}
-          />
-          <span>см</span>
-        </span>
-      </label>
+      <Kit.FilterField
+        label={title}
+        placeholder={mobile ? (i === 2 ? "30" : "400") : "0"}
+        name={"f" + i + "0"}
+        defaultValue={filters["f" + i + "0"] || ""}
+      />
     ) : (
       <fieldset>
         <legend>{title}</legend>
         <div className="two">
           {["от", "до"].map((ph, j) => (
-            <label className="price-filter" key={ph}>
-              <span>{ph}</span>
-              <input
-                type="number"
-                min={0}
-                defaultValue={filters["f0" + j] || ""}
-                name={"f0" + j}
-                placeholder={
-                  mobile ? (j ? "15 000" : "6 000") : j ? "108 000" : "1 400"
-                }
-                aria-label={title + " " + ph}
-              />
-            </label>
+            <Kit.FilterField
+              key={ph}
+              prefix={ph}
+              defaultValue={filters["f0" + j] || ""}
+              name={"f0" + j}
+              placeholder={
+                mobile ? (j ? "15 000" : "6 000") : j ? "108 000" : "1 400"
+              }
+              aria-label={title + " " + ph}
+            />
           ))}
         </div>
       </fieldset>
@@ -819,21 +813,22 @@ function FilterPanel({ mobile }) {
           </div>
           <fieldset className="dimensions">
             <legend>Размер</legend>
-            <div className="measure">
-              {range(2, "Длина")}
-              {range(1, "Ширина")}
-            </div>
-            <div className="size-filters">
-              {(mobile ? [2, 3, 4, 1] : [1, 2, 3, 4]).map((i) => (
-                <label key={i}>
-                  <input
-                    type="checkbox"
+            <div className="dimension-options">
+              <div className="measure">
+                {range(2, "Длина")}
+                {range(1, "Ширина")}
+              </div>
+              <div className="size-filters">
+                {(mobile ? [2, 3, 4, 1] : [1, 2, 3, 4]).map((i) => (
+                  <Kit.Checkbox
+                    variant="chip"
+                    key={i}
                     name={"size" + i}
                     defaultChecked={!!filters["size" + i]}
+                    label={sizes[i]}
                   />
-                  {sizes[i]}
-                </label>
-              ))}
+                ))}
+              </div>
             </div>
           </fieldset>
           {facet("shape", "Форма", shapes)}
@@ -866,7 +861,7 @@ function FilterPanel({ mobile }) {
             </Kit.Button>
           </>
         ) : (
-          btn("clear", <> {icon("reset")} Сбросить</>, "ui-link blue ui-sm")
+          <Kit.FilterReset data-a="clear" />
         )}
       </div>
     </form>
@@ -1019,7 +1014,7 @@ function catalogueItems(filters) {
 }
 function results(selection = filters) {
   let { items, oval } = catalogueItems(selection);
-  if (sort)
+  if (+sort)
     items.sort(
       ([a, i], [b, j]) =>
         (price(a.id, i) - price(b.id, j)) * (sort == 1 ? 1 : -1),
@@ -1256,6 +1251,7 @@ function purchase() {
         <div className="two dimensions">
           {
             <Kit.SizeSelect
+              onChange={(next) => changeSelection("size", next)}
               {...{
                 wave: id === 3,
                 sizes,
@@ -1264,16 +1260,20 @@ function purchase() {
               }}
             />
           }
-          <label>Форма{choices("shape", shapes, shape)}</label>
+          {choices("shape", shapes, shape)}
         </div>
         <div className="buy">
           <div className="sticky-product">
             {pic("rug" + id, g.name)}
             <b>{g.name}</b>
           </div>
-          <button type="button" className="selected-size" data-a="chooseSize">
+          <Kit.ActionButton
+            type="button"
+            className="selected-size"
+            data-a="chooseSize"
+          >
             {sizes[size]} см · {shapes[shape]} <span>Изменить</span>
-          </button>
+          </Kit.ActionButton>
           <strong className="sticky-price">{money(p)}</strong>
           {sold ? (
             <b>Этот размер закончился</b>
@@ -1419,9 +1419,11 @@ function gallery() {
         "zoom:" + slide,
         <>
           {pic(photos(product.id)[slide], goods[product.id].name)}
-          <span className="ui-overlay">
-            {icon("zoom")} {photos(product.id).length} фото
-          </span>
+          <Kit.OverlayButton
+            as="span"
+            icon="zoom"
+            count={photos(product.id).length + " фото"}
+          />
         </>,
         "cover",
       )}
@@ -1511,9 +1513,9 @@ function CartItem({ item: x, index: i }) {
   const g = goods[x.id];
   return (
     <article className="item cart-item">
-      <a href={"#product/" + [x.id, x.size, x.shape].join("/")}>
+      <Kit.NavLink href={"#product/" + [x.id, x.size, x.shape].join("/")}>
         {pic(x.id === 3 ? "wave" : "rug" + x.id, g.name)}
-      </a>
+      </Kit.NavLink>
       <div className="cart-details">
         <h3>{g.name}</h3>
         <small>Арт. {128472 + x.id}</small>
@@ -1561,7 +1563,9 @@ function CartSummary({ quantity, amount, city, minimumDelivery }) {
         <strong>{money(amount)}</strong>
       </div>
       <div className="cart-next">
-        <Kit.Button href="#checkout" size="lg">Оформить заказ</Kit.Button>
+        <Kit.Button href="#checkout" size="lg">
+          Оформить заказ
+        </Kit.Button>
         <p>При оформлении заказа вы выберете перевозчика и пункт выдачи</p>
       </div>
     </section>
@@ -1707,10 +1711,14 @@ function PickupPage() {
               : "48 пунктов, куда помещается рулон " + rollLength() + " см"}
           </small>
         </div>
-        <button className="soft ui-sm" onClick={() => setList(!list)}>
+        <Kit.Button
+          variant="secondary"
+          size="sm"
+          onClick={() => setList(!list)}
+        >
           {icon(list ? "map-pin" : "list")}
           {list ? "На карте" : "Списком"}
-        </button>
+        </Kit.Button>
       </div>
       <div className={"map" + (list ? " list-only" : "")}>
         <div className="mapbg" hidden={list} style={{ "--scale": zoom }}>
@@ -1721,13 +1729,13 @@ function PickupPage() {
               </span>
             )}
             {shown.map((p) => (
-              <button
+              <Kit.MapPin
+                showIcon={false}
                 key={p.i}
                 aria-label={p.name + ", " + p.addr + ", " + money(p.cost)}
                 data-point={p.i}
-                aria-pressed={point === p.i}
+                state={point === p.i ? "selected" : "default"}
                 onClick={() => select(p.i)}
-                className={"pin " + (point === p.i ? "active" : "")}
                 style={{
                   "--wide-x": [774, 607, 1160, 945][p.i] / 14.4 + "%",
                   "--wide-y": [319, 178, 142, 541][p.i] + "px",
@@ -1737,37 +1745,33 @@ function PickupPage() {
                   "--pin-y": [125, 60, 207, 204][p.i] + "px",
                 }}
               >
-                {null}
                 {money(p.cost)}
-              </button>
+              </Kit.MapPin>
             ))}
           </div>
           <div className="zoom-map">
-            <button
-              aria-label="Увеличить масштаб"
+            <Kit.IconButton
+              label="Увеличить масштаб"
               disabled={zoom >= 1.5}
               onClick={() => adjust((z) => z + 0.25)}
-            >
-              {icon("plus")}
-            </button>
-            <button
-              aria-label="Уменьшить масштаб"
+              icon="plus"
+            />
+            <Kit.IconButton
+              label="Уменьшить масштаб"
               disabled={zoom <= 1}
               onClick={() => adjust((z) => z - 0.25)}
-            >
-              {icon("minus")}
-            </button>
+              icon="minus"
+            />
           </div>
-          <button
+          <Kit.IconButton
             className="map-center"
-            aria-label="Показать выбранный пункт"
+            label="Показать выбранный пункт"
             onClick={() => {
               adjust(1);
               document.querySelector(".mapbg .active")?.focus();
             }}
-          >
-            {icon("location")}
-          </button>
+            icon="location"
+          />
           <Attribution />
         </div>
         <div className="points">
@@ -1783,25 +1787,24 @@ function PickupPage() {
               курьера.
             </p>
           )}
-          <div className="point-search">
-            {icon("search")}
-            <Kit.TextField
-              name="pointSearch"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Улица, метро или индекс"
-              aria-label="Найти пункт выдачи"
-            />
-          </div>
+          <Kit.SearchField
+            className="point-search"
+            name="pointSearch"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Улица, метро или индекс"
+            aria-label="Найти пункт выдачи"
+          />
           <div className="providers">
             {["Все", ...new Set(pts.map((p) => p.name))].map((name) => (
-              <button
+              <Kit.Chip
                 key={name}
+                variant="carrier"
                 onClick={() => setCarrier(name)}
-                aria-pressed={name === carrier}
+                selected={name === carrier}
               >
                 {name}
-              </button>
+              </Kit.Chip>
             ))}
           </div>
           <div className="point-list" role="group" aria-label="Пункты выдачи">
@@ -1834,12 +1837,12 @@ function PickupPage() {
             ))}
           </div>
           {shown.length > 3 && !more && !list && point !== 3 && (
-            <button
+            <Kit.LinkButton
               className="point-more blue ui-sm"
               onClick={() => expand(true)}
             >
               Ещё 45 пунктов
-            </button>
+            </Kit.LinkButton>
           )}
           {!shown.length && (
             <p id="noPoint">
@@ -1849,14 +1852,14 @@ function PickupPage() {
           {(demoMode || !shown.length || largeOrder()) &&
             btn("courier", "Курьер до двери", "blue")}
           <div className="sticky">
-            <button
-              className="primary"
+            <Kit.Button
+              size="lg"
               data-a="confirmPoint"
               data-point={selected?.i}
               disabled={!selected}
             >
               Выбрать пункт {selected ? "· " + money(selected.cost) : ""}
-            </button>
+            </Kit.Button>
           </div>
         </div>
       </div>
@@ -1938,20 +1941,20 @@ function DeliveryDemo({ ship }) {
         </div>
       )}
       {state === "failed" && (
-        <div className="quote-alert" role="alert">
+        <Kit.Alert className="quote-alert">
           <b>{icon("info")}Не удалось рассчитать доставку</b>
           {btn("quote:loading", "Повторить расчёт", "blue")}
-        </div>
+        </Kit.Alert>
       )}
       {state === "changed" && (
-        <div className="quote-alert warning" role="alert">
+        <Kit.Alert className="quote-alert warning">
           <b>{icon("info")}Тариф изменился</b>
           <p>
             Доставка стоила {money(ship.cost - demoIncrease)}, теперь{" "}
             {money(ship.cost)}.
           </p>
           {btn("quote:accepted", "Подтвердить тариф", "blue")}
-        </div>
+        </Kit.Alert>
       )}
     </>
   );
@@ -2027,9 +2030,10 @@ const step = (n) => (
 );
 function summary(items, s, cta = null, order = false, terms = null) {
   let base = total(items);
-  return wrap(
-    <>
-      <h3>{route === "tracking" ? "Состав заказа" : "Ваш заказ"}</h3>
+  return (
+    <Kit.OrderSummary
+      title={route === "tracking" ? "Состав заказа" : "Ваш заказ"}
+    >
       {items.map((x) => line(x))}
       {row(itemCountLabel(items.reduce((a, x) => a + x.qty, 0)), money(base))}
       {row(
@@ -2067,8 +2071,7 @@ function summary(items, s, cta = null, order = false, terms = null) {
       ) : (
         ""
       )}
-    </>,
-    "summary",
+    </Kit.OrderSummary>
   );
 }
 function CheckoutPage() {
@@ -2134,7 +2137,7 @@ function CheckoutPage() {
       <div className="carrier-options">
         {carriers.map((name, i) =>
           i === 4 ? (
-            <button
+            <Kit.OptionCard
               type="button"
               key={name}
               disabled
@@ -2146,7 +2149,7 @@ function CheckoutPage() {
                 <small>Рулон {rollLength()} см не подходит по длине</small>
               </span>
               <span className="unavailable">Недоступно</span>
-            </button>
+            </Kit.OptionCard>
           ) : (
             btn(
               "carrier:" + i,
@@ -2185,7 +2188,7 @@ function CheckoutPage() {
       </div>
       {s.cost ? (
         <>
-          <a href="#pickup" className="pickup-card">
+          <Kit.NavLink href="#pickup" className="pickup-card">
             <span className="map-thumb" />
             <div>
               <b>{s.displayAddress || s.address}</b>
@@ -2194,7 +2197,7 @@ function CheckoutPage() {
               </small>
               <small>Пн–Сб 10:00–20:00 · хранение 7 дней</small>
             </div>
-          </a>
+          </Kit.NavLink>
           <Attribution />
         </>
       ) : (
@@ -2307,11 +2310,13 @@ function CheckoutPage() {
           quote === "empty" ? (
             btn("method:1", "Курьер до двери", "primary")
           ) : quote && quote !== "accepted" ? (
-            <button disabled className="primary">
+            <Kit.Button disabled type="submit" size="lg">
               {quote === "loading" ? "Рассчитываем…" : "Перейти к оплате"}
-            </button>
+            </Kit.Button>
           ) : s.cost ? (
-            <button className="primary">Перейти к оплате</button>
+            <Kit.Button type="submit" size="lg">
+              Перейти к оплате
+            </Kit.Button>
           ) : (
             link("pickup", "Выбрать пункт выдачи", "primary")
           ),
@@ -2430,15 +2435,15 @@ function PaymentPage({ order: o }) {
                 <>
                   <h3>Способ оплаты</h3>
                   {o.state === "failed" ? (
-                    <p
+                    <Kit.Alert
+                      as="p"
                       className="error payment-error"
-                      role="alert"
                       tabIndex="-1"
                     >
                       <b>{icon("circle-alert")} Оплата не прошла</b>Банк
                       отклонил платёж. Заказ сохранён. Повторите оплату или
                       выберите другой способ.
-                    </p>
+                    </Kit.Alert>
                   ) : o.state === "cancel" ? (
                     <p>Вы отменили оплату. Заказ сохранён.</p>
                   ) : (
@@ -2647,10 +2652,10 @@ function LookupPage() {
               </>
             }
             <Region id="lookup-error" />
-            <button className="primary">
+            <Kit.Button type="submit">
               <span className="lookup-normal">Получить код</span>
               <span className="lookup-missing">Найти заказ</span>
-            </button>
+            </Kit.Button>
           </form>
           <small className="lookup-normal">
             Номер заказа и ссылка на отслеживание — в письме-подтверждении.
@@ -2785,7 +2790,7 @@ function TrackingPage({ order: o }) {
                 <>
                   {row(
                     "Трек-номер",
-                    <button
+                    <Kit.LinkButton
                       type="button"
                       className="copy-track"
                       onClick={() =>
@@ -2796,7 +2801,7 @@ function TrackingPage({ order: o }) {
                     >
                       {1529384756 + o.id - 28471}
                       {icon("copy")}
-                    </button>,
+                    </Kit.LinkButton>,
                   )}
                   {o.stage === 6
                     ? row("Получен", orderDate(o.updated || o.created))
@@ -2812,17 +2817,18 @@ function TrackingPage({ order: o }) {
                 o.stage >= 3 &&
                 o.stage < 6 &&
                 s.company === "СДЭК" && (
-                  <a
+                  <Kit.Button
+                    variant="secondary"
                     href="https://www.cdek.ru/ru/tracking/"
-                    className="soft track-link"
+                    className="track-link"
                     target="_blank"
                     rel="noreferrer"
                   >
                     Отследить на сайте СДЭК
-                  </a>
+                  </Kit.Button>
                 )}
               {splitOrder(o)}
-              {o.issue ? <p className="error">{o.issue}</p> : ""}
+              {o.issue ? <Kit.Alert as="p">{o.issue}</Kit.Alert> : ""}
             </>,
           )}
           {wrap(
@@ -3042,14 +3048,14 @@ function ReviewsPage() {
           </div>
           {reviewGrid(arg ? +arg : null, limit)}
           {!arg && !reviewFilter && (
-            <button
+            <Kit.Button
               type="button"
-              className="soft"
+              variant="secondary"
               disabled={limit >= S.reviews.length + demos.length}
               onClick={() => setLimit((n) => n + 6)}
             >
               Показать ещё
-            </button>
+            </Kit.Button>
           )}
           {demoMode && link("lookup", "Оставить отзыв о заказе", "soft")}
         </>,
@@ -3116,15 +3122,11 @@ function ReviewPage({ order: o }) {
           </div>
           <div className="review-photos">
             <Region id="previews" className="flex" />
-            <label className="ui-upload">
-              {icon("plus")} Добавить фото
-              <input
-                type="file"
-                name="photos"
-                accept="image/jpeg,image/png,image/webp"
-                multiple
-              />
-            </label>
+            <Kit.AddPhotoButton
+              icon="plus"
+              name="photos"
+              accept="image/jpeg,image/png,image/webp"
+            />
           </div>
           <Kit.Textarea
             label="Расскажите о ковре"
@@ -3141,7 +3143,7 @@ function ReviewPage({ order: o }) {
             name="publicPhoto"
             label="Можно показать фото на сайте"
           />
-          <button className="primary">Отправить отзыв</button>
+          <Kit.Button type="submit">Отправить отзыв</Kit.Button>
           <small>
             Проверим и опубликуем в течение рабочего дня. Публикуем все отзывы,
             и с низкой оценкой тоже: убираем только личные данные и ссылки.
@@ -3211,16 +3213,9 @@ function ReturnPage() {
             {defect && (
               <div>
                 Фото брака
-                <label className="ui-upload">
-                  {icon("camera")}Добавьте 1–3 фото: весь ковёр и место брака
-                  крупно
-                  <input
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    name="returnFiles"
-                  />
-                </label>
+                <Kit.AddPhotoButton icon="camera" name="returnFiles">
+                  Добавьте 1–3 фото: весь ковёр и место брака крупно
+                </Kit.AddPhotoButton>
                 <small id="fileList" />
               </div>
             )}
@@ -3241,7 +3236,7 @@ function ReturnPage() {
               name="consent"
               label="Согласен на обработку персональных данных"
             />
-            <button className="primary">Отправить заявку</button>
+            <Kit.Button type="submit">Отправить заявку</Kit.Button>
           </form>
         </>,
         "narrow",
@@ -3316,6 +3311,7 @@ function Shop() {
                   name="favOrder"
                   aria-label="Сортировка"
                   defaultValue={favOrder}
+                  onChange={(value) => changeSelection("favOrder", value)}
                   options={[
                     { value: "new", label: "Сначала новые" },
                     { value: "low", label: "Сначала дешевле" },
@@ -3350,9 +3346,7 @@ function Shop() {
                   <>
                     {icon("plus")}
                     <b>Продолжить выбор</b>
-                    <small>
-                      Нажмите на сердечко на странице товара.
-                    </small>
+                    <small>Нажмите на сердечко на странице товара.</small>
                     <span className="blue">Перейти в каталог</span>
                   </>,
                   "add-tile",
@@ -3521,21 +3515,21 @@ function ZoomPhoto({ src, index }) {
         onClick={() => setLevel(level === 100 ? 175 : 100)}
       />
       <div className="zoom-actions">
-        <button
-          aria-label="Уменьшить"
+        <Kit.IconButton
+          label="Уменьшить"
           disabled={level <= 50}
           onClick={() => setLevel(level - 25)}
-        >
-          {icon("minus")}
-        </button>
-        <button onClick={() => setLevel(100)}>{level}%</button>
-        <button
-          aria-label="Увеличить"
+          icon="minus"
+        />
+        <Kit.ActionButton onClick={() => setLevel(100)}>
+          {level}%
+        </Kit.ActionButton>
+        <Kit.IconButton
+          label="Увеличить"
           disabled={level >= 300}
           onClick={() => setLevel(level + 25)}
-        >
-          {icon("plus")}
-        </button>
+          icon="plus"
+        />
       </div>
     </div>
   );
@@ -3553,14 +3547,13 @@ function zoom(i) {
       </small>
       <div className="zoom-strip">
         {zoomImages.map((src, i) => (
-          <button
-            type="button"
+          <Kit.Thumbnail
             key={i}
-            aria-pressed={slide === i}
+            selected={slide === i}
             onClick={() => zoom(i)}
-          >
-            <img src={src} alt={"Фото " + (i + 1)} />
-          </button>
+            src={src}
+            alt={"Фото " + (i + 1)}
+          />
         ))}
       </div>
     </>,
@@ -3619,9 +3612,11 @@ document.addEventListener("click", (e) => {
         <>
           <h2>Выберите город</h2>
           <form id="city" className="stack">
-            <div className="point-search">
-              {icon("search")}
-              {input("city", null, "", "text", {
+            <Kit.SearchField
+              className="point-search"
+              name="city"
+              type="text"
+              {...{
                 placeholder: "Город или населённый пункт",
                 "aria-label": "Город или населённый пункт",
                 onInput: (e) => {
@@ -3633,8 +3628,8 @@ document.addEventListener("click", (e) => {
                       .includes(e.target.value.toLowerCase());
                 },
                 ...required,
-              })}
-            </div>
+              }}
+            />
             <div className="cities">
               {[
                 "Москва",
@@ -3647,15 +3642,16 @@ document.addEventListener("click", (e) => {
                 "Самара",
                 "Тула",
               ].map((v) => (
-                <button
+                <Kit.Chip
                   type="button"
                   key={v}
                   data-a="presetCity"
-                  aria-pressed={S.city === v}
+                  variant="city"
+                  selected={S.city === v}
                 >
                   {v}
                   {S.city === v && icon("check")}
-                </button>
+                </Kit.Chip>
               ))}
             </div>
             <Kit.Button type="submit">Сохранить</Kit.Button>
@@ -3874,21 +3870,8 @@ document.addEventListener("click", (e) => {
       if (S.bag[i].qty > 1) {
         S.bag[i].qty--;
         updateBag();
-        break;
       }
-    case "pickSize": {
-      let select = $(".purchase select[name=size]");
-      select.value = i;
-      select.dispatchEvent(
-        new Event("change", {
-          bubbles: true,
-        }),
-      );
-      $(".purchase select[name=size]").focus({
-        preventScroll: true,
-      });
       break;
-    }
     case "chooseSize":
       $(".purchase select").focus({
         preventScroll: true,
@@ -3906,7 +3889,7 @@ document.addEventListener("click", (e) => {
         msg,
         <>
           {goods[removed.id].name} · Ковёр удалён{" "}
-          <button type="button">Вернуть</button>
+          <Kit.ActionButton type="button">Вернуть</Kit.ActionButton>
         </>,
       );
       msg.className = "on undo";
@@ -4129,7 +4112,7 @@ function showCode(i) {
           required: true,
           inputMode: "numeric",
         })}
-        <button className="primary">Открыть заказ</button>
+        <Kit.Button type="submit">Открыть заказ</Kit.Button>
         {btn("code:" + i, "Отправить код повторно", "blue")}
         {btn("close", "Изменить телефон", "blue")}
       </form>
@@ -4142,15 +4125,9 @@ function previews() {
   if ($("#previews"))
     draw(
       $("#previews"),
-      reviewFiles.map((s, i) =>
-        btn(
-          "removePic:" + i,
-          <>
-            <img alt="Фото" width="56" src={s} />
-            {icon("close")}
-          </>,
-        ),
-      ),
+      reviewFiles.map((src, i) => (
+        <Kit.PhotoThumbnail key={src} src={src} data-a={"removePic:" + i} />
+      )),
     );
 }
 document.addEventListener("input", (e) => {
@@ -4164,6 +4141,29 @@ document.addEventListener("input", (e) => {
   }
   t.setCustomValidity?.("");
 });
+function changeSelection(name, value) {
+  if (name === "favOrder") {
+    favOrder = value;
+    render();
+  } else if (name === "sort") {
+    sort = value;
+    remember();
+    draw($("#results"), results());
+  } else if (route === "product" && (name === "size" || name === "shape")) {
+    product[name] = +value;
+    history.replaceState(
+      null,
+      "",
+      "#product/" + product.id + "/" + product.size + "/" + product.shape,
+    );
+    draw($(".purchase"), purchase());
+  }
+  const field =
+    name === "size"
+      ? ".purchase select[name=size]"
+      : '[data-field="' + name + '"]';
+  document.querySelector(field)?.focus({ preventScroll: true });
+}
 document.addEventListener("change", async (e) => {
   let t = e.target;
   if (t.name === "returnFiles") {
@@ -4172,25 +4172,6 @@ document.addEventListener("change", async (e) => {
       toast("Выберите до трёх фотографий");
     }
     $("#fileList").textContent = Array.from(t.files, (f) => f.name).join(", ");
-  }
-  if (t.name === "favOrder") {
-    favOrder = t.value;
-    render();
-    return;
-  }
-  if (t.name === "sort") {
-    sort = t.value;
-    remember();
-    draw($("#results"), results());
-  }
-  if (["size", "shape"].includes(t.name) && route === "product") {
-    product[t.name] = +t.value;
-    history.replaceState(
-      null,
-      "",
-      "#product/" + product.id + "/" + product.size + "/" + product.shape,
-    );
-    draw($(".purchase"), purchase());
   }
   if (t.name === "floor" && t.form?.id === "checkout") {
     const note = t.form.querySelector(".tick:has([name=lift]) small");
@@ -4486,39 +4467,34 @@ function SearchPanel() {
   return (
     <>
       <form id="search" className="search-bar">
-        <div>
-          {icon("search")}
-          <input
-            ref={field}
-            required
-            name="q"
-            aria-label="Поиск по коврам"
-            placeholder="Поиск по коврам"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
-          {q && (
-            <Kit.IconButton
-              icon="close"
-              size="sm"
-              label="Очистить запрос"
-              onClick={() => {
-                setQ("");
-                field.current.focus();
-              }}
-            />
-          )}
-        </div>
+        <Kit.SearchField
+          className="catalog-query"
+          inputRef={field}
+          required
+          name="q"
+          aria-label="Поиск по коврам"
+          placeholder="Поиск по коврам"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          onClear={
+            q
+              ? () => {
+                  setQ("");
+                  field.current.focus();
+                }
+              : undefined
+          }
+        />
         {btn("close", "Закрыть", "blue")}
       </form>
       <div className="suggestions">
         <div>
           <small>ЗАПРОСЫ</small>
           {proposals.map((t) => (
-            <a key={t} href={href(t)}>
+            <Kit.NavLink key={t} href={href(t)}>
               {icon("search")}
               {t}
-            </a>
+            </Kit.NavLink>
           ))}
           {!proposals.length && <p>Проверьте название или размер.</p>}
         </div>
@@ -4526,10 +4502,10 @@ function SearchPanel() {
           <small>РАЗДЕЛЫ</small>
           {dims.length
             ? dims.map((t) => (
-                <a key={t} href={href(t)}>
+                <Kit.NavLink key={t} href={href(t)}>
                   Ковры {t.replace("×", " × ")}{" "}
                   {t === "200×300" ? "· 64" : t === "200×400" ? "· 48" : ""}
-                </a>
+                </Kit.NavLink>
               ))
             : rooms.slice(0, 4).map((r, i) => link("catalog/" + i, r))}
         </div>
@@ -4542,21 +4518,21 @@ function SearchPanel() {
             ).map((g) => {
               const i = dims.length ? sizes.indexOf(dims[0]) : g.base;
               return (
-                <a key={g.id} href={"#product/" + g.id + "/" + i}>
+                <Kit.NavLink key={g.id} href={"#product/" + g.id + "/" + i}>
                   {pic("rug" + g.id, g.name)}
                   {g.name}
                   <small>{sizes[i]} см</small>
                   <b>{money(price(g.id, i))}</b>
-                </a>
+                </Kit.NavLink>
               );
             })}
           </div>
-          <button form="search" className="blue" type="submit">
+          <Kit.LinkButton form="search" className="blue" type="submit">
             {term === "200"
               ? "Показать все 112 ковров"
               : "Показать все результаты"}{" "}
             {icon("arrow-right")}
-          </button>
+          </Kit.LinkButton>
         </div>
       </div>
     </>

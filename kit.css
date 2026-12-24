@@ -317,14 +317,14 @@ dialog::backdrop {
 }
 .center:has(.contactrow) {
   border-radius: 32px;
-  min-height: 422px;
+  min-height: 326px;
 }
 .center:has(.contactrow) > p {
   margin-top: 16px;
 }
 .contactrow {
   max-width: 1058px;
-  margin: 48px auto !important;
+  margin: 48px auto 0 !important;
   font-size: 14px;
 }
 .contactrow > div {
@@ -584,10 +584,10 @@ footer {
   }
   .center:has(.contactrow) {
     border-radius: 24px;
-    min-height: 464px;
+    min-height: 392px;
   }
   .contactrow {
-    margin: 24px auto !important;
+    margin: 24px auto 0 !important;
     gap: 16px;
   }
   .contactrow strong {
@@ -779,7 +779,7 @@ footer {
     min-height: 54px;
   }
   .center:has(.contactrow) {
-    min-height: 420px;
+    min-height: 352px;
     border-radius: 20px;
   }
   .center:has(.contactrow) > p {
@@ -788,7 +788,7 @@ footer {
   }
   .contactrow {
     gap: 16px;
-    margin: 20px auto !important;
+    margin: 20px auto 0 !important;
   }
   .contactrow strong {
     font-size: 18px;
